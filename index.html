@@ -7,15 +7,21 @@
   <meta name="description" content="Order delicious chicken, wings, tenders, doner, loaded fries and more from The Hungry Fox in Grays, Thurrock. Delivery available. Order direct online.">
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
   <link rel="preload" href="hungry-fox-logo-cream.webp" as="image" type="image/webp">
-  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-  
-  <!-- Google Analytics (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-J6G3YB0GF4"></script>
+  <!-- Optional analytics: never load Google's analytics script until accepted. -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-J6G3YB0GF4');
+  (function(){
+    const key='hf_analytics_choice_v1', measurement='G-J6G3YB0GF4';
+    const sixMonths=180*24*60*60*1000;
+    let loaded=false;
+    function choice(){try{const saved=JSON.parse(localStorage.getItem(key)||'null');return saved&&Date.now()-saved.time<sixMonths&&['accept','reject'].includes(saved.value)?saved.value:null;}catch{return null;}}
+    window['ga-disable-'+measurement]=true;
+    function analytics(){if(loaded)return;loaded=true;window['ga-disable-'+measurement]=false;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config',measurement,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:''});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+measurement;document.head.appendChild(script);}
+    function removeAnalyticsCookies(){for(const entry of document.cookie.split(';')){const name=entry.split('=')[0].trim();if(/^_ga(?:_|$)|^_gid$|^_gat(?:_|$)/.test(name)){for(const domain of ['',location.hostname,'.'+location.hostname,'.thehungryfox.co.uk']){document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'');}}}}
+    window.hfCookieSettings=function(){document.getElementById('hf-cookie-banner').hidden=false;};
+    window.hfSetAnalytics=function(value){if(!['accept','reject'].includes(value))return;try{localStorage.setItem(key,JSON.stringify({value,time:Date.now()}));}catch{}if(value==='accept'){analytics();window['ga-disable-'+measurement]=false;}else{window['ga-disable-'+measurement]=true;removeAnalyticsCookies();}document.getElementById('hf-cookie-banner').hidden=true;};
+    if(choice()==='accept')analytics();else removeAnalyticsCookies();
+    document.addEventListener('DOMContentLoaded',()=>{if(!choice()||new URLSearchParams(location.search).get('cookies')==='1')window.hfCookieSettings();});
+  })();
   </script>
 
   <!-- Tailwind CSS & Google Fonts -->
@@ -469,7 +475,8 @@
             <span id="checkout-final-payable" class="text-orange-400 text-lg">£0.00</span>
           </div>
         </div>
-        <p class="text-[11px] text-slate-400">You will be redirected to Stripe's secure checkout. Your order is confirmed only after payment succeeds.</p>
+        <p class="text-[11px] text-slate-400">You will be redirected to Stripe’s secure checkout. Your order is confirmed only after payment succeeds. Read our <a class="text-orange-300 underline" href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a class="text-orange-300 underline" href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Freshly prepared perishable food generally has no 14-day change-of-mind cancellation right; statutory rights remain unaffected.</p>
+        <label class="flex items-start gap-2 text-xs text-slate-200"><input type="checkbox" id="hf-accept-terms" class="mt-0.5" required> <span>I agree to the <a class="text-orange-300 underline" href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span></label>
         <button id="place-order-btn" type="button" onclick="submitWebsiteOrder()" class="w-full btn-orange py-3 rounded-xl font-extrabold text-sm">Continue to Secure Payment</button>
         <p id="checkout-submit-status" role="status" class="text-xs text-center text-slate-400"></p>
       </div>
@@ -505,7 +512,7 @@
 
       <div>
         <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Compliance & Location</h4>
-        <p class="text-xs text-slate-300">Clarence Road, Grays, RM17 6QJ</p>
+        <p class="text-xs text-slate-300">26A Clarence Road, Grays, RM17 6QJ</p>
         <p class="inline-flex items-center gap-2 rounded-lg border border-emerald-400/70 bg-emerald-500/15 px-3 py-1.5 mt-3 text-sm sm:text-base text-emerald-200 font-extrabold uppercase tracking-wide"><span aria-hidden="true">✓</span> 100% HALAL CERTIFIED</p>
         <p class="text-xs text-slate-400 mt-1">5-Star Food Hygiene Rating</p>
         <p class="text-[11px] text-slate-500 mt-3">Registered food business with Thurrock Council.</p>
@@ -513,8 +520,11 @@
     </div>
 
     <div class="max-w-7xl mx-auto pt-8 mt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
-      <p>© 2026 The Hungry Fox Ltd. All rights reserved.</p>
-      <div class="flex gap-4">
+      <p>© 2026 The Hungry Fox · Sole trader. All rights reserved.</p>
+      <div class="flex flex-wrap justify-center gap-x-4 gap-y-2">
+        <a href="/privacy.html" class="hover:text-white">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-white">Terms &amp; Conditions</a>
+        <button type="button" onclick="hfCookieSettings()" class="hover:text-white underline">Cookie settings</button>
         <a href="/updates.html" class="hover:text-white font-bold text-orange-400">The Fox Updates</a>
         <a href="/contact.html" class="hover:text-white font-bold text-orange-400">Contact Us</a>
         <a href="#allergen-section" class="hover:text-white">Allergen Safety</a>
@@ -522,6 +532,7 @@
       </div>
     </div>
   </footer>
+  <aside id="hf-cookie-banner" hidden aria-label="Cookie choices" style="position:fixed;bottom:12px;left:12px;right:12px;max-width:640px;margin:auto;background:#0d1b32;color:white;border:1px solid #64748b;border-radius:14px;padding:16px;box-shadow:0 6px 30px #0008;z-index:1000;font-size:14px;line-height:1.5"><strong>Cookie choices</strong><p style="margin:6px 0 12px">Essential technologies keep ordering and sign-in working. With your permission, we use Google Analytics to understand visits. Rejecting analytics will not affect your order. <a href="/privacy.html" style="color:#fdba74;text-decoration:underline">Privacy Policy</a></p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" onclick="hfSetAnalytics('accept')" style="flex:1;min-width:120px;background:#17263b;color:white;border:1px solid #94a3b8;border-radius:8px;padding:10px;font-weight:700">Accept analytics</button><button type="button" onclick="hfSetAnalytics('reject')" style="flex:1;min-width:120px;background:#17263b;color:white;border:1px solid #94a3b8;border-radius:8px;padding:10px;font-weight:700">Reject analytics</button></div></aside>
 
   <!-- Self-Contained JavaScript Catalog, Option Rules & Ordering Engine -->
   <script>
@@ -1759,6 +1770,7 @@
       document.getElementById('checkout-quote-status').textContent = 'Enter your postcode to see your delivery rate.';
       const subtotal = state.cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
       selectedCheckoutRewardId='';
+      document.getElementById('hf-accept-terms').checked=false;
       document.getElementById('checkout-loyalty-reward').value='';
       const basketDiscount = getWebsiteBasketDiscount(subtotal, false);
       const surcharge = subtotal > 0 && subtotal < MIN_ORDER_AMOUNT ? 4 : 0;
@@ -1947,6 +1959,7 @@
       if(!hungryFoxOrderingOpen()){refreshOrderingHours();alert('Online ordering is closed. We reopen at 8:00 AM.');return;}
       const btn = document.getElementById('place-order-btn');
       const status = document.getElementById('checkout-submit-status');
+      if(!document.getElementById('hf-accept-terms').checked){status.textContent='Please accept the Terms & Conditions before continuing.';status.className='text-xs text-center text-red-400';document.getElementById('hf-accept-terms').focus();return;}
       const customer = {
         name: document.getElementById('cust-name').value.trim(),
         phone: document.getElementById('cust-phone').value.trim(),
