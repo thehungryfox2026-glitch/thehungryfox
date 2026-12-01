@@ -413,7 +413,18 @@ async function kitchenRefund(req,env,id,cancel=false){
 
 async function sendCancellationNotice(env,order){
  if(!env.RESEND_API_KEY||!order.customer_email)throw new Error("Cancellation email unavailable");
- await sendOrderEmailOnce(env,order.stripe_session_id,"cancellation",{from:"The Hungry Fox <orders@thehungryfox.co.uk>",to:[order.customer_email],subject:"Your Hungry Fox order has been cancelled — "+order.order_reference,text:"Your order #"+order.order_reference+" has been cancelled and will not be prepared or delivered. We are arranging a refund of the full remaining payment to your original payment method. Any refund already issued will not be duplicated. Please allow your payment provider time to process it. We apologise for the inconvenience.\n\nThe Hungry Fox"});
+ const from="The Hungry Fox <orders@thehungryfox.co.uk>";
+ const reference=String(order.order_reference||"");
+ const orderLine="Order reference: #"+reference;
+ const summary="Your order has been cancelled and will not be prepared or delivered.";
+ const refund="We’re arranging a refund to your original payment method. Your payment provider may take time to show it in your account.";
+ const frame=(title,body)=>"<div style='font-family:Arial,sans-serif;color:#242424;max-width:600px;margin:auto'><div style='background:#f7f0e5;padding:18px 24px;text-align:center'><table role='presentation' align='center' cellpadding='0' cellspacing='0' border='0' style='margin:0 auto'><tr><td style='vertical-align:middle;padding-right:12px'><img src='https://thehungryfox.co.uk/hungry-fox-logo-dark.png' width='58' height='58' alt='The Hungry Fox logo' style='display:block;width:58px;height:58px;object-fit:contain;border:0'></td><td style='vertical-align:middle;text-align:left'><h1 style='color:#211b18;font-size:24px;line-height:1.2;margin:0;letter-spacing:1px'>THE HUNGRY FOX</h1></td></tr></table></div><div style='padding:24px'>"+"<h2 style='color:#d87518;font-size:21px;margin:0 0 16px'>"+title+"</h2>"+body+"</div></div>";
+ const refHtml="<p><strong>Order reference:</strong> #"+escapeHtml(reference)+"</p>";
+ const customer=sendOrderEmailOnce(env,order.stripe_session_id,"cancellation",{from,to:[order.customer_email],subject:"Your Hungry Fox order has been cancelled — "+reference,text:["The Hungry Fox","Order cancelled",orderLine,summary,refund,"We’re sorry for the inconvenience."].join("\n\n"),html:frame("Order cancelled",refHtml+"<p>"+summary+"</p><p>"+refund+"</p><p>We’re sorry for the inconvenience.</p>")});
+ const owner=sendOrderEmailOnce(env,order.stripe_session_id,"cancellation-owner",{from,to:["thehungryfox2026@gmail.com"],subject:"Hungry Fox kitchen — order cancelled — "+reference,text:["The Hungry Fox","Kitchen notification: order cancelled",orderLine,"Do not prepare or deliver this order.","Check the kitchen dashboard for the Stripe refund status."].join("\n\n"),html:frame("Kitchen notification: order cancelled",refHtml+"<p><strong>Do not prepare or deliver this order.</strong></p><p>Check the kitchen dashboard for the Stripe refund status.</p>")});
+ const [customerResult,ownerResult]=await Promise.allSettled([customer,owner]);
+ if(ownerResult.status==="rejected")console.error("Owner cancellation email failed:",ownerResult.reason);
+ if(customerResult.status==="rejected")throw customerResult.reason;
 }
 async function cancellationResult(env,order,status){
  let email=true;try{await sendCancellationNotice(env,order)}catch(e){email=false;console.error("Cancellation email needs retry:",e)}
