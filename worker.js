@@ -430,6 +430,10 @@ async function kitchenOrders(env){
   const refunds=await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status='succeeded' THEN amount_pence ELSE 0 END),0) AS refunded_pence, COALESCE(SUM(CASE WHEN status IN ('requested','pending') THEN amount_pence ELSE 0 END),0) AS pending_refund_pence FROM order_refunds WHERE order_id=?").bind(o.id).first();
   o.refunded_pence=refunds?.refunded_pence||0;
   o.pending_refund_pence=refunds?.pending_refund_pence||0;
+  if(o.kitchen_status==="CANCELLED"&&o.pending_refund_pence>0){
+   try{const current=await refundState(env,o);o.refunded_pence=current.refunded_pence;o.pending_refund_pence=current.pending_pence;}
+   catch(err){console.error("Cancelled order refund status could not sync:",err);}
+  }
   if(o.kitchen_status==="CANCELLED"){await env.DB.prepare("CREATE TABLE IF NOT EXISTS order_email_delivery (stripe_session_id TEXT NOT NULL, kind TEXT NOT NULL, sent_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(stripe_session_id,kind))").run();const email=await env.DB.prepare("SELECT 1 AS sent FROM order_email_delivery WHERE stripe_session_id=? AND kind='cancellation'").bind(o.stripe_session_id).first();o.cancellation_email_sent=!!email;}
   o.loyalty_review_count=0;
   if(env.LOYALTY_DB){
