@@ -12,15 +12,21 @@ function constant(name){
 }
 const catalogText=html.slice(html.indexOf('const HUNGRY_FOX_PRODUCTS = [')+'const HUNGRY_FOX_PRODUCTS = '.length);
 const products=Function('const HUNGRY_FOX_PRODUCTS = '+catalogText.slice(0,catalogText.indexOf('const DESSERT_OPTIONS'))+';return HUNGRY_FOX_PRODUCTS')().map(p=>({id:p.Product_ID,name:p.Product_Name,category:p.Category,price:p.Price}));
-test('every product belongs to one of the nine visible menu categories',()=>{
+test('every visible menu product appears once and matches checkout pricing',()=>{
  const categories=constant('CATEGORY_ORDER');
- assert.equal(categories.length,9);
- assert.equal(new Set(categories).size,9);
- assert.equal(products.length, 118);
- for(const p of products){
-  const order=constant('MENU_ITEM_ORDER');
-  assert.equal(categories.filter(c=>order[c].includes(p.id)).length,1,p.id+' must appear in exactly one visible category');
-  assert.ok(Number.isFinite(p.price)&&p.price>=0,p.id+' invalid price');
+ const order=constant('MENU_ITEM_ORDER');
+ const serverMenu=JSON.parse(worker.match(/^const MENU=(\{.+\});$/m)[1]);
+ const visibleIds=categories.flatMap(category=>order[category]);
+ const catalog=new Map(products.map(p=>[p.id,p]));
+ assert.equal(new Set(categories).size,categories.length);
+ assert.equal(visibleIds.length,120);
+ assert.equal(new Set(visibleIds).size,visibleIds.length);
+ assert.equal(catalog.size,products.length);
+ for(const id of visibleIds){
+  const item=catalog.get(id);
+  assert.ok(item,id+' missing from catalog');
+  assert.ok(Number.isFinite(item.price)&&item.price>=0,id+' invalid price');
+  assert.deepEqual(serverMenu[id],[item.name,item.price],id+' checkout mismatch');
  }
 });
 test('all twelve customer-facing chicken flavours are present once and Plain is first',()=>{

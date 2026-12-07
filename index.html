@@ -205,7 +205,7 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-orange-500 selection:text-white">
-<div id="hungryfox-closed-banner" role="status" aria-live="polite" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#261b17;color:#fff;padding:14px 18px;text-align:center;font-weight:700;border-bottom:2px solid #f97316">🌙 We're Currently Closed — Online ordering reopens at 8:00 AM. You can still browse our menu.</div>
+<div id="hungryfox-closed-banner" role="status" aria-live="polite" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#261b17;color:#fff;padding:14px 18px;text-align:center;font-weight:700;border-bottom:2px solid #f97316">🌙 We're Currently Closed — Online ordering reopens at 10:00 AM. You can still browse our menu.</div>
 
   <!-- Top Announcement Bar -->
   <div class="bg-[#060e20] border-b border-slate-800 text-xs py-2 px-4">
@@ -215,7 +215,7 @@
           <span class="text-lg" aria-hidden="true">✓</span> 100% HALAL CERTIFIED
         </span>
         <span class="text-slate-500">|</span>
-        <span class="text-slate-300">Open Daily: 08:00 – 22:30</span>
+        <span class="text-slate-300">Open Daily: 10:00 – 22:30</span>
       </div>
       <div class="flex items-center gap-4 text-slate-300">
         <a href="https://ratings.food.gov.uk/business/1981131/the-hungry-fox" target="_blank" rel="noopener" class="text-amber-400 hover:underline font-bold">
@@ -603,7 +603,7 @@
       <div>
         <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Kitchen Hours</h4>
         <p class="text-xs text-slate-300">Monday – Sunday</p>
-        <p class="text-xs font-bold text-orange-400 mt-0.5">8:00 AM – 10:30 PM</p>
+        <p class="text-xs font-bold text-orange-400 mt-0.5">10:00 AM – 10:30 PM</p>
         <p class="text-[11px] text-slate-400 mt-2">Open 7 days a week for delivery across Grays and Thurrock.</p>
       </div>
 
@@ -645,7 +645,7 @@
       ? 'https://website-loyalty-program-hungryfox-api-preview.thehungryfox2026.workers.dev'
       : 'https://hungryfox-api.thehungryfox2026.workers.dev';
     const MIN_ORDER_AMOUNT = 15.00;
-    function hungryFoxOrderingOpen(now=new Date()){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=480&&hour*60+minute<1350;}
+    function hungryFoxOrderingOpen(now=new Date()){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=600&&hour*60+minute<1350;}
     function refreshOrderingHours(){const open=hungryFoxOrderingOpen();document.getElementById('hungryfox-closed-banner').style.display=open?'none':'block';const checkout=document.getElementById('checkout-btn');if(checkout)checkout.disabled=!open||state.cart.length===0;}
     setInterval(refreshOrderingHours,30000);
     document.addEventListener('DOMContentLoaded',refreshOrderingHours);
@@ -800,27 +800,6 @@
     "Category": "Special Featured",
     "Price": 6.49,
     "Description": "Four wings, baked or fried, served with fries, your choice of flavor, and a dip."
-  },
-  {
-    "Product_ID": "FEA007",
-    "Product_Name": "Doner Deluxe Meal",
-    "Category": "Special Featured",
-    "Price": 9.49,
-    "Description": "Your choice of doner served with coleslaw or beans and a canned drink."
-  },
-  {
-    "Product_ID": "FEA012",
-    "Product_Name": "Doner & Cheese Loaded Fries",
-    "Category": "Fox's Bowls & Platters",
-    "Price": 9.99,
-    "Description": "Crispy fries topped with melted cheese and your choice of Chicken, Meat or Mixed Doner."
-  },
-  {
-    "Product_ID": "FEA006",
-    "Product_Name": "Doner Snack Bundle",
-    "Category": "Special Featured",
-    "Price": 11.99,
-    "Description": "Your choice of doner with fries, a drink and your choice of snack."
   },
   {
     "Product_ID": "FEA003",
@@ -1054,25 +1033,11 @@
     "Description": "15 juicy, tender chicken fillet strips in a crispy golden corn breading, served hot with your choice of 3 dip sauces. Great for sharing!"
   },
   {
-    "Product_ID": "BDL001",
-    "Product_Name": "15 Wings Bundle 🔥",
-    "Category": "Ultimate Share Bundles",
-    "Price": 19.99,
-    "Description": "Fifteen wings, two flavors, two portions of fries, one side, and one bottled drink."
-  },
-  {
     "Product_ID": "BDL002",
     "Product_Name": "20 Wing Party Bundle 🔥",
     "Category": "Ultimate Share Bundles",
     "Price": 23.99,
     "Description": "Twenty wings, two flavors, four portions of fries, one side, and one bottled drink."
-  },
-  {
-    "Product_ID": "BDL003",
-    "Product_Name": "15 Tenders Bundle 🔥",
-    "Category": "Ultimate Share Bundles",
-    "Price": 21.99,
-    "Description": "Fifteen tenders, two flavors, two portions of fries, one side, and one bottled drink."
   },
   {
     "Product_ID": "BDL004",
@@ -1101,13 +1066,6 @@
     "Category": "Ultimate Share Bundles",
     "Price": 18.99,
     "Description": "Half baked chicken, four baked wings, two portions of fries, and two canned drinks."
-  },
-  {
-    "Product_ID": "BDL007",
-    "Product_Name": "Wings, Tender & Fries Duo",
-    "Category": "Ultimate Share Bundles",
-    "Price": 9.99,
-    "Description": "Three wings, three tenders, two portions of fries, and two dips."
   },
   {
     "Product_ID": "BDL008",
@@ -1428,21 +1386,21 @@
     "Product_ID": "DRK001",
     "Product_Name": "Water",
     "Category": "Drinks",
-    "Price": 1,
+    "Price": 0.99,
     "Description": "A refreshing bottle of water."
   },
   {
     "Product_ID": "DRK018",
     "Product_Name": "Blackcurrant Fruit Shoot",
     "Category": "Drinks",
-    "Price": 1,
+    "Price": 0.99,
     "Description": "A refreshing Blackcurrant Fruit Shoot drink."
   },
   {
     "Product_ID": "DRK019",
     "Product_Name": "Orange Fruit Shoot",
     "Category": "Drinks",
-    "Price": 1,
+    "Price": 0.99,
     "Description": "A refreshing Orange Fruit Shoot drink."
   },
   {
@@ -1626,6 +1584,48 @@
     "Price": 3.99,
     "Description": "Four golden hash browns with small fries and a kids drink.",
     "Category": "Kids Menu"
+  },
+  {
+    "Product_ID": "WRP004",
+    "Product_Name": "Chicken Burrito",
+    "Category": "WRAPS & ROLLS",
+    "Price": 8.49,
+    "Description": "A flour tortilla filled with crispy chicken pieces, seasoned rice, fried onion, shredded lettuce and garlic mayo."
+  },
+  {
+    "Product_ID": "WRP005",
+    "Product_Name": "Chicken Shawarma",
+    "Category": "WRAPS & ROLLS",
+    "Price": 9.49,
+    "Description": "A warm wrap filled with spiced chicken, onion, pickles, shredded lettuce, crispy fries and garlic mayo."
+  },
+  {
+    "Product_ID": "BGR004",
+    "Product_Name": "Crispy Chicken Strip Burger",
+    "Category": "BURGERS",
+    "Price": 7.99,
+    "Description": "Crispy chicken strips in a toasted bun with shredded lettuce and sauce."
+  },
+  {
+    "Product_ID": "SD016",
+    "Product_Name": "Hash Brown (4 Pcs)",
+    "Category": "Premium Sides",
+    "Price": 2.99,
+    "Description": "Four golden potato hash browns served hot with your choice of dip."
+  },
+  {
+    "Product_ID": "DRK020",
+    "Product_Name": "Lipton Ice Tea Lemon",
+    "Category": "Drinks",
+    "Price": 1.29,
+    "Description": "Still lemon-flavoured iced tea made with black tea extract."
+  },
+  {
+    "Product_ID": "DRK021",
+    "Product_Name": "Lipton Ice Tea Peach",
+    "Category": "Drinks",
+    "Price": 1.29,
+    "Description": "Peach-flavoured iced tea made with black tea extract."
   }
 ];
 
@@ -1730,7 +1730,7 @@
     }
 
     // Render Menu
-    const MENU_ITEM_ORDER = {"MEAL COMBOS & BOWLS":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","RIC002","FEA012","FEA006","FEA013","FEA010","FEA011","FEA004","FEA007"],"SHARE BUNDLES & PLATTERS":["BDL005","BDL001","BDL002","PLT005","PLT001","BDL006","BND004","BDL003","BDL004","PLT002","PLT004","PLT006","PLT007","PLT003","PLT010","PLT009","BDL007","PLT008"],"KEBAB, HALLOUMI & PLATTERS":["BWL001","BWL005","BWL002","BWL004","BWL003"],"DONER & RICE":["DON001","DON002","DON003","RIC001","RIC008","RIC007"],"BURGERS":["BGR001","BGR002","BGR003"],"WRAPS & ROLLS":["WRP001","WRP002","WRP003"],"CHICKENS":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"KIDS MENU":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"FRIES & WEDGES":["FRS001","FRS002","FRS003","FRS004","FRS005","FRS006","FRS007","FRS008","FRS009"],"PREMIUM SIDES":["SD002","SD003","SD006","SD004","SD010","SD011","SD013","SD007","SD008","SD009","SD012","SD015","SD014","SD001"],"BREADS & SIDES":["BRD001","BRD002","BRD003","BRD004","BRD005","BRD006","BRD007","BRD008","BRD009"],"DESSERTS":["DES001","DES003","DES004","DES005","DES009","DES006","DES007","DES008"],"DRINKS":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
+    const MENU_ITEM_ORDER = {"MEAL COMBOS & BOWLS":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","RIC002","FEA013","FEA010","FEA011","FEA004"],"SHARE BUNDLES & PLATTERS":["BDL005","BDL002","PLT005","PLT001","BDL006","BND004","BDL004","PLT002","PLT004","PLT006","PLT007","PLT003","PLT010","PLT009","PLT008"],"KEBAB, HALLOUMI & PLATTERS":["BWL001","BWL005","BWL002","BWL004","BWL003"],"DONER & RICE":["DON001","DON002","DON003","RIC001","RIC008","RIC007"],"BURGERS":["BGR001","BGR002","BGR003","BGR004"],"WRAPS & ROLLS":["WRP001","WRP002","WRP003","WRP004","WRP005"],"CHICKENS":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"KIDS MENU":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"FRIES & WEDGES":["FRS001","FRS002","FRS003","FRS004","FRS005","FRS006","FRS007","FRS008","FRS009"],"PREMIUM SIDES":["SD002","SD003","SD006","SD004","SD010","SD011","SD013","SD007","SD008","SD009","SD012","SD015","SD014","SD001","SD016"],"BREADS & SIDES":["BRD001","BRD002","BRD003","BRD004","BRD005","BRD006","BRD007","BRD008","BRD009"],"DESSERTS":["DES001","DES003","DES004","DES005","DES009","DES006","DES007","DES008"],"DRINKS":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017","DRK020","DRK021"]};
     function renderMenu() {
       const rawCategories = CATEGORY_ORDER.slice();
       const sortedCategories = rawCategories.sort((a, b) => getCategoryRank(a) - getCategoryRank(b));
@@ -1827,14 +1827,19 @@
     }
 
     const NEW_MENU_OPTIONS = {"sauce":{"No Sauce":0,"Plain Mayo":0,"Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Vegetable":50,"Chicken":100,"Prawn":150}};
+    const MATCHED_MEAL_UPGRADE_ITEMS = new Set(['BGR004', 'WRP004', 'WRP005']);
+
     function customMenuFields(id) {
-      if (id !== 'RIC008' && !/^(BGR|WRP)00[1-3]$/.test(id)) return '';
+      if (id !== 'RIC008' && !MATCHED_MEAL_UPGRADE_ITEMS.has(id) && !/^(BGR|WRP)00[1-3]$/.test(id)) return '';
       const select = (label, choices, placeholder = '') => {
         const options = Object.entries(choices).map(([name, pence]) =>
           `<option value="${esc(name)}" data-pence="${pence}">${esc(name)}${pence ? ' (+' + formatGBP(pence / 100) + ')' : ''}</option>`).join('');
         return `<label class="block space-y-1"><span>${label}</span><select class="w-full bg-[#0b1326] rounded-lg p-2.5" data-menu-option="${label}">${placeholder ? '<option value="">' + placeholder + '</option>' : ''}${options}</select></label>`;
       };
       if (id === 'RIC008') return select('Fried Rice Choice', NEW_MENU_OPTIONS.rice, 'Choose your fried rice');
+      const mealFields = '<label class="block"><input type="checkbox" id="new-menu-meal" data-menu-option="Meal Upgrade" data-pence="199" value="Fries &amp; Drink (+£1.99)"> Make It a Meal (+£1.99) — Fries &amp; Canned Drink</label>' +
+        '<div id="new-menu-meal-fields" hidden>' + select('Meal Drink', Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]))) + '</div>';
+      if (MATCHED_MEAL_UPGRADE_ITEMS.has(id)) return mealFields;
       let fields = id === 'WRP003' ? select('Sheekh Kebab Type', {'Chicken Sheekh':0,'Meat Sheekh':0}, 'Choose chicken or meat') : '';
       fields += select('Choose Your Sauce', NEW_MENU_OPTIONS.sauce, 'Choose one sauce');
       fields += '<fieldset class="space-y-2"><legend>Want Any Extras?</legend><label class="block"><input type="checkbox" id="new-menu-no-extras" checked> No Extras</label>' +
@@ -1842,8 +1847,7 @@
           `<label class="block"><input type="checkbox" data-menu-option="Extra" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`).join('') + '</fieldset>';
       fields += '<fieldset class="space-y-2"><legend>Want Some Dips? Up to 3</legend>' +
         [1,2,3].map(i => select('Extra Dip ' + i, NEW_MENU_OPTIONS.dip)).join('') + '</fieldset>';
-      fields += '<label class="block"><input type="checkbox" id="new-menu-meal" data-menu-option="Meal Upgrade" data-pence="199" value="Fries &amp; Drink (+£1.99)"> Make It a Meal (+£1.99) — Fries &amp; Canned Drink</label>';
-      return fields + '<div id="new-menu-meal-fields" hidden>' + select('Meal Drink', Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]))) + '</div>';
+      return fields + mealFields;
     }
 
     function selectedNewMenuOptions(requireChoices = false) {
@@ -2657,7 +2661,7 @@
 
     // Checkout Flow
     function initiateCheckout() {
-      if(!hungryFoxOrderingOpen()){refreshOrderingHours();alert('Online ordering is closed. We reopen at 8:00 AM.');return;}
+      if(!hungryFoxOrderingOpen()){refreshOrderingHours();alert('Online ordering is closed. We reopen at 10:00 AM.');return;}
       toggleCartDrawer(false);
       state.deliveryQuote = null;
       document.getElementById('checkout-quote-status').textContent = 'Enter your postcode to see your delivery rate.';
@@ -2849,7 +2853,7 @@
     }
 
     async function submitWebsiteOrder() {
-      if(!hungryFoxOrderingOpen()){refreshOrderingHours();alert('Online ordering is closed. We reopen at 8:00 AM.');return;}
+      if(!hungryFoxOrderingOpen()){refreshOrderingHours();alert('Online ordering is closed. We reopen at 10:00 AM.');return;}
       const btn = document.getElementById('place-order-btn');
       const status = document.getElementById('checkout-submit-status');
       if(!document.getElementById('hf-accept-terms').checked){status.textContent='Please accept the Terms & Conditions before continuing.';status.className='text-xs text-center text-red-400';document.getElementById('hf-accept-terms').focus();return;}
