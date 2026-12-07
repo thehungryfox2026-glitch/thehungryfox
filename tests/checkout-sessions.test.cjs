@@ -4,7 +4,7 @@ const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const worker=fs.readFileSync(path.join(__dirname,'../worker.js'),'utf8');
 const menuCode=worker.slice(worker.indexOf('const MENU='),worker.indexOf('};',worker.indexOf('const MENU='))+2);
 const MENU=Function(menuCode+';return MENU')();
-const validator=worker.slice(worker.indexOf('function serverOptionPricePence'),worker.indexOf('function hungryFoxOrderingOpen'));
+const validator=worker.slice(worker.indexOf('const CUSTOM_MENU_OPTIONS='),worker.indexOf('function hungryFoxOrderingOpen'));
 const checkout=worker.slice(worker.indexOf('async function create(req,env,o)'),worker.indexOf('async function verify(raw,sig,secret)'));
 const catalogText=index.slice(index.indexOf('const HUNGRY_FOX_PRODUCTS = [')+'const HUNGRY_FOX_PRODUCTS = '.length);
 const ids=Function('const HUNGRY_FOX_PRODUCTS = '+catalogText.slice(0,catalogText.indexOf('const DESSERT_OPTIONS'))+';return HUNGRY_FOX_PRODUCTS')().map(p=>p.Product_ID);
@@ -18,25 +18,43 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
   value=>value?[value]:[],
   URLSearchParams
 );
+const mealItems=new Set(['BGR004','WRP004','WRP005']);
+function basketOptions(id,variant){
+ if(id==='SD016')return {options:[{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
+ if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
+ if(/^(BGR|WRP)00[1-3]$/.test(id)){
+  const options=[{label:'Choose Your Sauce',value:'No Sauce'}];
+  if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'});
+  return {options,extra:0};
+ }
+ if(mealItems.has(id)){
+  return variant===1
+   ? {options:[{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},{label:'Meal Drink',value:'Coke'}],extra:199}
+   : {options:[],extra:0};
+ }
+ if(variant===1)return {options:[{label:'Bread Choice',value:'Garlic Naan'}],extra:['BWL001','BWL004','BWL005'].includes(id)?0:99};
+ if(variant===2)return {options:[{label:'Drink 1',value:'Red Bull'}],extra:100};
+ return {options:[],extra:0};
+}
 async function checkoutBasket(items){
  const req={json:async()=>({customer:{name:'Test',phone:'07000000000',email:'test@example.com',postcode:'RM17 6QJ',address:'Test address'},items}),headers:{get:()=>null}};
  const result=await create(req,{STRIPE_SECRET_KEY:'mock'},{});
  return {result,form:calls.at(-1)?.form};
 }
-test('all 118 menu products can create a mocked Stripe checkout session',async()=>{
- assert.equal(ids.length, 118);
+test('all menu products can create a mocked Stripe checkout session',async()=>{
+ assert.deepEqual(new Set(ids),new Set(Object.keys(MENU)));
  for(const id of ids){
-  const {result}=await checkoutBasket([{productId:id,quantity:1,options:[]}]);
+  const {result}=await checkoutBasket([{productId:id,quantity:1,options:basketOptions(id,0).options}]);
   assert.equal(result.status,200,id+': '+JSON.stringify(result.data));
  }
 });
 test('1000 varied baskets reach mocked Stripe with exact discounted totals',async()=>{
  for(let i=0;i<1000;i++){
   const id=ids[i%ids.length],quantity=1+i%4;
-  const options=i%3===0?[{label:'Dessert',value:'No Dessert'}]:i%3===1?[{label:'Bread Choice',value:'Garlic Naan'}]:[{label:'Drink 1',value:'Red Bull'}];
+  const {options,extra}=basketOptions(id,i%3);
   const {result,form}=await checkoutBasket([{productId:id,quantity,options}]);
   assert.equal(result.status,200,id+': '+JSON.stringify(result.data));
-  const unit=Math.round(MENU[id][1]*100)+(i%3===1?(['BWL001','BWL004','BWL005'].includes(id)?0:99):i%3===2?100:0);
+  const unit=Math.round(MENU[id][1]*100)+extra;
   const subtotal=unit*quantity,percent=subtotal>=3000?25:subtotal>=2000?20:0;
   const expected=subtotal-Math.round(subtotal*percent/100);
   let total=0;
