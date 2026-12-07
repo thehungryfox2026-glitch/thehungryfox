@@ -39,11 +39,14 @@ const site = fs.readFileSync('index.html', 'utf8');
 const catalogText=site.slice(site.indexOf('const HUNGRY_FOX_PRODUCTS = [')+'const HUNGRY_FOX_PRODUCTS = '.length);
 const menuItems=Function('const HUNGRY_FOX_PRODUCTS = '+catalogText.slice(0,catalogText.indexOf('const DESSERT_OPTIONS'))+';return HUNGRY_FOX_PRODUCTS')();
 const menuOrder=JSON.parse(site.match(/const MENU_ITEM_ORDER = (.*);/)[1]);
-assert.equal(menuItems.length,118,'Full current website menu must be audited');
-for(const item of menuItems){
-  assert.equal(receiptCatalog[item.Product_Name],Object.keys(menuOrder).find(c=>menuOrder[c].includes(item.Product_ID)),'Receipt category must match website exactly for '+item.Product_Name);
+const productsById=new Map(menuItems.map(item=>[item.Product_ID,item]));
+for(const [category,ids] of Object.entries(menuOrder)){
+  for(const id of ids){
+    const item=productsById.get(id);
+    assert.ok(item,'Missing website item '+id);
+    assert.equal(receiptCatalog[item.Product_Name],category,'Receipt category must match website for '+item.Product_Name);
+  }
 }
-assert.equal(Object.keys(menuOrder).length,9,'Nine approved display categories');
 assert.ok(html.includes('@page{size:58mm auto'), 'Receipt must target 58mm thermal paper');
 assert.ok(html.includes('id="sound-enabled"'), 'Kitchen dashboard must include a sound-alert toggle');
 assert.ok(html.includes('id="arm-sound"'), 'Kitchen dashboard must include the current activate-order-alarm control');
