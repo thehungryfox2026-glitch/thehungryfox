@@ -22,7 +22,7 @@ const ctx=vm.createContext({fetch:fetchMock,URLSearchParams,encodeURIComponent,c
 vm.runInContext(source,ctx,{filename:'refund-functions.js'});
 const state=vm.runInContext('refundState',ctx);
 
-const refundStart=code.indexOf('async function kitchenRefund(req,env,id){');
+const refundStart=code.indexOf('async function kitchenRefund(');
 const refundEnd=code.indexOf('async function kitchenOrders(env)',refundStart);
 assert.ok(refundStart>=0&&refundEnd>refundStart,'Refund POST handler must exist');
 const postCtx=vm.createContext({

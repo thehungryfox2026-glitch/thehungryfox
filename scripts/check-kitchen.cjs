@@ -78,7 +78,7 @@ console.log('Kitchen code syntax and route checks passed');
 assert.ok(html.includes("add(c,'button','Refund order')"), 'Paid orders must show a refund control even when completed');
 assert.ok(html.includes("if(!confirm('CONFIRM STRIPE REFUND"), 'Real refund requires explicit confirmation');
 assert.ok(html.includes("if(!/^\\d+(?:\\.\\d{1,2})?$/.test(entered.trim()))"), 'Refund amount must validate pounds and pence');
-assert.ok(code.includes("async function kitchenRefund(req,env,id)"), 'Refund must be server-side');
+assert.match(code, /async function kitchenRefund\(req,env,id(?:,cancel=false)?\)/, 'Refund must be server-side');
 assert.ok(code.includes("async function refundState(env,order)"), 'Refundable balance must come from Stripe');
 assert.ok(code.includes("Idempotency-Key"), 'Stripe refunds must use an idempotency key');
 assert.ok(code.includes("refundMatch&&req.method===\"POST\""), 'Refund API must require POST');
@@ -91,5 +91,5 @@ assert.ok(code.includes('if(refundedPence<order.total_pence)return'), 'Partial r
 assert.ok(code.includes('loyalty_refund_reviews'), 'Previously redeemed rewards must be flagged for review');
 assert.ok(code.includes('INSERT OR IGNORE INTO order_refunds'), 'Stripe-side refunds must be recorded in audit history');
 assert.ok(code.includes("status IN ('requested','pending')"), 'Concurrent refund attempts must be blocked');
-assert.ok(code.includes('if(amount>state.refundable_pence)'), 'Over-refunds must be rejected');
+assert.match(code, /if\(!cancel&&amount>state\.refundable_pence\).*status:409/, 'Over-refunds must be rejected');
 assert.ok(code.includes('if(!await verify(raw,req.headers.get("Stripe-Signature")'), 'Refund webhook updates must require a verified Stripe signature');
