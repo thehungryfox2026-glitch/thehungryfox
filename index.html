@@ -18,10 +18,106 @@
     window['ga-disable-'+measurement]=true;
     function analytics(){if(loaded)return;loaded=true;window['ga-disable-'+measurement]=false;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config',measurement,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:''});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+measurement;document.head.appendChild(script);}
     function removeAnalyticsCookies(){for(const entry of document.cookie.split(';')){const name=entry.split('=')[0].trim();if(/^_ga(?:_|$)|^_gid$|^_gat(?:_|$)/.test(name)){for(const domain of ['',location.hostname,'.'+location.hostname,'.thehungryfox.co.uk']){document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'');}}}}
-    window.hfCookieSettings=function(){document.getElementById('hf-cookie-banner').hidden=false;};
+    window.hfCookieSettings=function(){document.getElementById('hf-analytics-consent').checked=choice()==='accept';window.hfShowMarketingChoice?.();document.getElementById('hf-cookie-banner').hidden=false;};
     window.hfSetAnalytics=function(value){if(!['accept','reject'].includes(value))return;try{localStorage.setItem(key,JSON.stringify({value,time:Date.now()}));}catch{}if(value==='accept'){analytics();window['ga-disable-'+measurement]=false;}else{window['ga-disable-'+measurement]=true;removeAnalyticsCookies();}document.getElementById('hf-cookie-banner').hidden=true;};
     if(choice()==='accept')analytics();else removeAnalyticsCookies();
     document.addEventListener('DOMContentLoaded',()=>{if(!choice()||new URLSearchParams(location.search).get('cookies')==='1')window.hfCookieSettings();});
+  })();
+  </script>
+
+  <script>
+  (function () {
+    if (!['thehungryfox.co.uk', 'www.thehungryfox.co.uk'].includes(location.hostname)) return;
+
+    const pixelId = '3608339186013276';
+    const consentKey = 'hf_meta_ads_choice_v1';
+    const consentDuration = 180 * 24 * 60 * 60 * 1000;
+    let marketingChoice = null;
+    let pageViewSent = false;
+    const purchasesSent = new Set();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(consentKey) || 'null');
+      if (saved && Date.now() - saved.time < consentDuration) marketingChoice = saved.value;
+    } catch {}
+
+    function startPixel() {
+      if (marketingChoice !== 'accept') return false;
+      const params = new URLSearchParams(location.search);
+      if ([...params.keys()].some(key => key !== 'fbclid' && key !== 'cookies') || location.hash) return false;
+
+      if (!window.fbq) {
+        const pixel = window.fbq = function () {
+          if (pixel.callMethod) pixel.callMethod.apply(pixel, arguments);
+          else pixel.queue.push(arguments);
+        };
+        window._fbq = pixel;
+        pixel.push = pixel;
+        pixel.loaded = true;
+        pixel.version = '2.0';
+        pixel.queue = [];
+        pixel('set', 'autoConfig', false, pixelId);
+        pixel('init', pixelId);
+        const script = document.createElement('script');
+        script.async = true;
+        script.referrerPolicy = 'no-referrer';
+        script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(script);
+      }
+
+      if (!pageViewSent) {
+        pageViewSent = true;
+        window.fbq('trackSingle', pixelId, 'PageView');
+      }
+      return true;
+    }
+
+    window.hfTrackConfirmedPurchase = function (result) {
+      const amount = Number(result.amountTotal);
+      const currency = String(result.currency || '').toUpperCase();
+      const reference = result.orderReference;
+      if (result.paid !== true || !reference || purchasesSent.has(reference) ||
+          !Number.isSafeInteger(amount) || amount <= 0 || currency !== 'GBP' || !startPixel()) return;
+
+      const purchaseKey = 'hf_meta_purchase_' + reference;
+      try {
+        if (sessionStorage.getItem(purchaseKey)) return;
+        sessionStorage.setItem(purchaseKey, '1');
+      } catch {}
+      purchasesSent.add(reference);
+      window.fbq('trackSingle', pixelId, 'Purchase', { value: amount / 100, currency });
+    };
+
+    window.hfShowMarketingChoice = function () {
+      document.getElementById('hf-marketing-consent').checked = marketingChoice === 'accept';
+    };
+
+    window.hfSaveMarketingChoice = function (accepted) {
+      const previouslyLoaded = Boolean(window.fbq);
+      marketingChoice = accepted ? 'accept' : 'reject';
+      try {
+        localStorage.setItem(consentKey, JSON.stringify({ value: marketingChoice, time: Date.now() }));
+      } catch {}
+
+      if (accepted) {
+        if (previouslyLoaded) window.fbq('consent', 'grant');
+        startPixel();
+      } else {
+        if (previouslyLoaded) window.fbq('consent', 'revoke');
+        for (const name of ['_fbp', '_fbc']) {
+          document.cookie = name + '=; Max-Age=0; Path=/';
+          document.cookie = name + '=; Max-Age=0; Path=/; Domain=thehungryfox.co.uk';
+        }
+      }
+    };
+
+    startPixel();
+    document.addEventListener('DOMContentLoaded', function () {
+      const settings = new URLSearchParams(location.search);
+      if (marketingChoice === null && !settings.has('payment') && !settings.has('session_id')) {
+        window.hfCookieSettings();
+      }
+    });
   })();
   </script>
 
@@ -533,7 +629,15 @@
       </div>
     </div>
   </footer>
-  <aside id="hf-cookie-banner" hidden aria-label="Cookie choices" style="position:fixed;bottom:12px;left:12px;right:12px;max-width:640px;margin:auto;background:#0d1b32;color:white;border:1px solid #64748b;border-radius:14px;padding:16px;box-shadow:0 6px 30px #0008;z-index:1000;font-size:14px;line-height:1.5"><strong>Cookie choices</strong><p style="margin:6px 0 12px">Essential technologies keep ordering and sign-in working. With your permission, we use Google Analytics to understand visits. Rejecting analytics will not affect your order. <a href="/privacy.html" style="color:#fdba74;text-decoration:underline">Privacy Policy</a></p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" onclick="hfSetAnalytics('accept')" style="flex:1;min-width:120px;background:#17263b;color:white;border:1px solid #94a3b8;border-radius:8px;padding:10px;font-weight:700">Accept analytics</button><button type="button" onclick="hfSetAnalytics('reject')" style="flex:1;min-width:120px;background:#17263b;color:white;border:1px solid #94a3b8;border-radius:8px;padding:10px;font-weight:700">Reject analytics</button></div></aside>
+  <aside id="hf-cookie-banner" hidden aria-label="Cookie choices" style="position:fixed;bottom:12px;left:12px;right:12px;max-width:640px;margin:auto;background:#0d1b32;color:white;border:1px solid #64748b;border-radius:14px;padding:16px;box-shadow:0 6px 30px #0008;z-index:1000;font-size:14px;line-height:1.5"><strong>Cookie choices</strong>
+    <p style="margin:6px 0 12px">Essential technologies keep ordering and sign-in working. The options below are optional. <a href="/privacy.html" style="color:#fdba74;text-decoration:underline">Privacy Policy</a></p>
+    <label style="display:block;margin-bottom:8px"><input type="checkbox" id="hf-analytics-consent"> Google Analytics to understand website visits</label>
+    <label style="display:block;margin-bottom:12px"><input type="checkbox" id="hf-marketing-consent"> Meta Pixel to measure and improve The Hungry Fox ads on Facebook and Instagram</label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <button type="button" onclick="hfSetAnalytics(document.getElementById('hf-analytics-consent').checked?'accept':'reject'); window.hfSaveMarketingChoice?.(document.getElementById('hf-marketing-consent').checked)" style="flex:1;min-width:120px;background:#17263b;color:white;border:1px solid #94a3b8;border-radius:8px;padding:10px;font-weight:700">Save choices</button>
+      <button type="button" onclick="hfSetAnalytics('reject'); window.hfSaveMarketingChoice?.(false)" style="flex:1;min-width:120px;background:#17263b;color:white;border:1px solid #94a3b8;border-radius:8px;padding:10px;font-weight:700">Reject optional</button>
+    </div>
+  </aside>
 
   <!-- Self-Contained JavaScript Catalog, Option Rules & Ordering Engine -->
   <script>
@@ -2865,6 +2969,7 @@
         panel.querySelector('#pay-reference').textContent = result.orderReference || 'Confirmed';
         next.textContent = "What's next? We've received your order, our kitchen will prepare it fresh, and we'll deliver it to your door.";
         window.history.replaceState({}, document.title, window.location.pathname);
+        try { window.hfTrackConfirmedPurchase?.(result); } catch {}
       } catch (error) {
         icon.textContent = '!';
         title.textContent = 'Payment not yet confirmed';
