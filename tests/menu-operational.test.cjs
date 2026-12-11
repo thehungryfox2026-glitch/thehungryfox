@@ -19,7 +19,9 @@ test('every visible menu product appears once and matches checkout pricing',()=>
  const visibleIds=categories.flatMap(category=>order[category]);
  const catalog=new Map(products.map(p=>[p.id,p]));
  assert.equal(new Set(categories).size,categories.length);
- assert.equal(visibleIds.length,120);
+ assert.equal(categories.length,9);
+ assert.equal(visibleIds.length,115);
+ assert.deepEqual(new Set(visibleIds),new Set(products.map(item=>item.id)));
  assert.equal(new Set(visibleIds).size,visibleIds.length);
  assert.equal(catalog.size,products.length);
  for(const id of visibleIds){
