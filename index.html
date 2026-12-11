@@ -651,7 +651,7 @@
     document.addEventListener('DOMContentLoaded',refreshOrderingHours);
 
     // Verified Category Sequence Ordering
-    const CATEGORY_ORDER = ["MEAL COMBOS & BOWLS","SHARE BUNDLES & PLATTERS","KEBAB, HALLOUMI & PLATTERS","DONER & RICE","BURGERS","WRAPS & ROLLS","CHICKENS","KIDS MENU","FRIES & WEDGES","PREMIUM SIDES","BREADS & SIDES","DESSERTS","DRINKS"];
+    const CATEGORY_ORDER = ["🔥 Meals for One","🍔 Burgers & Wraps","🍗 Wings, Tenders & Baked Chicken","💥 Meals for Two & Family Sharing","🥙 Doner, Kebabs & Halloumi","🍟 Sides","🧒 Kids’ Meals","🍰 Desserts","🥤 Drinks"];
 
     function getCategoryRank(catName) {
       const idx = CATEGORY_ORDER.indexOf(catName);
@@ -745,6 +745,20 @@
 
     const KIDS_DRINKS = ['Water', 'Blackcurrant Fruit Shoot', 'Orange Fruit Shoot'];
     const KIDS_FLAVOURS = CHICKEN_FLAVOURS.filter(f => f === 'Plain' || f.includes('(Classic)') || f.includes('(Mild)'));
+    const HALLOUMI_SIDES = [
+      'Mac & Cheese Bites (3 Pcs)', 'Plain Naan', 'Beans', 'Coleslaw', 'Plain Pitta Bread',
+      'Peri Peri Pitta Bread', 'Garlic Naan', 'Halloumi Fries (3 Pcs)', 'Onion Rings (4 Pcs)',
+      'Mozzarella Sticks (2 Pcs)', 'Vegetable Samosa (2 Pcs)', 'Vegetable Spring Roll (2 Pcs)',
+      'Chilli Cheese Bites (3 Pcs)', 'Garlic Bread (2 Pcs)', 'Mini Singara (4 Pcs)', 'Vegetable Bao Buns (2pc)'
+    ];
+    const MIXED_PLATTER_SIDES = [...HALLOUMI_SIDES, 'Zinger Crisper Strips (3 Pcs)', 'Chicken Nuggets (4 Pcs)'];
+    const CHICKEN_SIDE_PRICES = {
+      'Plain Naan':0, 'Beans':0, 'Coleslaw':0, 'Plain Pitta Bread':0, 'Peri Peri Pitta Bread':49, 'Garlic Naan':99,
+      'Halloumi Fries (3 Pcs)':99, 'Zinger Crisper Strips (3 Pcs)':99, 'Onion Rings (4 Pcs)':99,
+      'Mozzarella Sticks (2 Pcs)':99, 'Chicken Nuggets (4 Pcs)':99, 'Garlic Bread (2 Pcs)':99,
+      'Vegetable Samosa (2 Pcs)':119, 'Vegetable Spring Roll (2 Pcs)':119, 'Mini Singara (4 Pcs)':129,
+      'Chilli Cheese Bites (3 Pcs)':149, 'Vegetable Bao Buns (2pc)':199
+    };
 
     const DIP_OPTIONS = [
       'Plain Mayo',
@@ -795,13 +809,6 @@
     "Description": "Bread of your choice topped with Chicken, Meat or Mixed Doner, served with fries, coleslaw and a signature dip."
   },
   {
-    "Product_ID": "FEA004",
-    "Product_Name": "Wings & Fries Combo",
-    "Category": "Special Featured",
-    "Price": 6.49,
-    "Description": "Four wings, baked or fried, served with fries, your choice of flavor, and a dip."
-  },
-  {
     "Product_ID": "FEA003",
     "Product_Name": "Doner Bread Snack Meal",
     "Category": "Special Featured",
@@ -813,35 +820,35 @@
     "Product_Name": "Tenders & Loaded Fries Bundle 🔥",
     "Category": "Special Featured",
     "Price": 11.99,
-    "Description": "Six crispy tenders coated in your choice of flavor, with loaded fries, dip, and canned drink."
+    "Description": "6 chicken tenders tossed in your choice of flavour, with fries topped with cheese sauce, a dip and a canned drink."
   },
   {
     "Product_ID": "FEA009",
     "Product_Name": "Wings & Loaded Fries Bundle 🔥",
     "Category": "Special Featured",
     "Price": 11.99,
-    "Description": "Eight wings, baked or fried, with your choice of flavor, loaded fries, dip, and canned drink."
+    "Description": "8 crispy wings tossed in your choice of flavour, with fries topped with cheese sauce, a dip and a canned drink."
   },
   {
     "Product_ID": "FEA002",
     "Product_Name": "Quarter Chicken & Sides",
     "Category": "Special Featured",
     "Price": 9.49,
-    "Description": "A quarter baked chicken, coated in your choice of flavor and served with fries and your choice of naan or pitta bread."
+    "Description": "A quarter of a baked chicken in your choice of flavour, served with your choice of fries or wedges and a side. Some side choices cost extra."
   },
   {
     "Product_ID": "FEA011",
     "Product_Name": "Quarter Chicken Loaded Fries Bundle 🔥",
     "Category": "Special Featured",
     "Price": 9.99,
-    "Description": "Quarter baked chicken coated in your choice of flavor, served with loaded fries, dip, and canned drink."
+    "Description": "Quarter chicken tossed in your choice of flavour, with fries topped with cheese sauce, a dip and a canned drink."
   },
   {
     "Product_ID": "FEA001",
     "Product_Name": "Half Chicken & Sides",
     "Category": "Special Featured",
     "Price": 12.49,
-    "Description": "A generous half baked chicken, coated in your choice of flavor and served with fries and your choice of naan or pitta bread."
+    "Description": "Half a baked chicken in your choice of flavour, served with your choice of fries or wedges and a side. Some side choices cost extra."
   },
   {
     "Product_ID": "FEA005",
@@ -933,34 +940,6 @@
     "Category": "Signature Rice",
     "Price": 8.49,
     "Description": "Flavour rice with quarter baked chicken, five baked wings or four fried tenders. Add a signature sauce drizzle if you like."
-  },
-  {
-    "Product_ID": "RIC003",
-    "Product_Name": "Egg Fried Rice 🍳🍚",
-    "Category": "Signature Rice",
-    "Price": 4.49,
-    "Description": "Wok-style egg fried rice."
-  },
-  {
-    "Product_ID": "RIC004",
-    "Product_Name": "Vegetable Fried Rice 🥦🍚",
-    "Category": "Signature Rice",
-    "Price": 4.99,
-    "Description": "Fragrant rice fried with mixed garden vegetables."
-  },
-  {
-    "Product_ID": "RIC005",
-    "Product_Name": "Chicken Fried Rice 🍗🍚",
-    "Category": "Signature Rice",
-    "Price": 5.49,
-    "Description": "Wok-tossed rice with tender seasoned chicken pieces."
-  },
-  {
-    "Product_ID": "RIC006",
-    "Product_Name": "Prawn Fried Rice 🍤🍚",
-    "Category": "Signature Rice",
-    "Price": 5.99,
-    "Description": "Wok-tossed rice with succulent prawns."
   },
   {
     "Product_ID": "PLT008",
@@ -1125,24 +1104,10 @@
   },
   {
     "Product_ID": "FRS002",
-    "Product_Name": "Fries",
+    "Product_Name": "Large Fries",
     "Category": "Fries & Wedges",
     "Price": 2.99,
     "Description": "A generous portion of golden, crispy skin-on fries."
-  },
-  {
-    "Product_ID": "FRS003",
-    "Product_Name": "Chicken Loaded Fries",
-    "Category": "Fries & Wedges",
-    "Price": 4.99,
-    "Description": "Fries topped with chicken pieces."
-  },
-  {
-    "Product_ID": "FRS004",
-    "Product_Name": "Chicken & Cheese Loaded Fries",
-    "Category": "Fries & Wedges",
-    "Price": 5.49,
-    "Description": "Fries loaded with chicken and cheese."
   },
   {
     "Product_ID": "FRS005",
@@ -1150,34 +1115,6 @@
     "Category": "Fries & Wedges",
     "Price": 3.49,
     "Description": "Crispy seasoned potato wedges."
-  },
-  {
-    "Product_ID": "FRS006",
-    "Product_Name": "Chicken Loaded Wedges",
-    "Category": "Fries & Wedges",
-    "Price": 5.49,
-    "Description": "Wedges topped with chicken pieces."
-  },
-  {
-    "Product_ID": "FRS007",
-    "Product_Name": "Chicken & Cheese Loaded Wedges",
-    "Category": "Fries & Wedges",
-    "Price": 5.99,
-    "Description": "Wedges loaded with chicken and cheese."
-  },
-  {
-    "Product_ID": "FRS008",
-    "Product_Name": "Cheese Loaded Fries",
-    "Category": "Fries & Wedges",
-    "Price": 3.99,
-    "Description": "Fries topped with cheese."
-  },
-  {
-    "Product_ID": "FRS009",
-    "Product_Name": "Cheese Loaded Wedges",
-    "Category": "Fries & Wedges",
-    "Price": 4.49,
-    "Description": "Wedges topped with cheese."
   },
   {
     "Product_ID": "SD001",
@@ -1206,13 +1143,6 @@
     "Category": "Premium Sides",
     "Price": 3.49,
     "Description": "Eight mini singara with spiced vegetable filling. Includes 1 free dip."
-  },
-  {
-    "Product_ID": "SD006",
-    "Product_Name": "Chilli Cheese Bites (3 Pcs)",
-    "Category": "Premium Sides",
-    "Price": 2.49,
-    "Description": "Three tasty chilli cheese bites. Includes 1 free dip."
   },
   {
     "Product_ID": "SD007",
@@ -1433,7 +1363,7 @@
   },
   {
     "Product_ID": "DRK007",
-    "Product_Name": "Tango/Fanta Orange",
+    "Product_Name": "Tango Orange",
     "Category": "Drinks",
     "Price": 1.29,
     "Description": "A chilled can of Tango Orange."
@@ -1523,13 +1453,6 @@
     "Description": "Ben & Jerry’s Phish Food ice cream, 465ml."
   },
   {
-    "Product_ID": "FEA013",
-    "Product_Name": "Tender & Fries Combo",
-    "Price": 7.49,
-    "Description": "Three crispy chicken tenders with fries and a dip.",
-    "Category": "MEAL COMBOS & BOWLS"
-  },
-  {
     "Product_ID": "RIC008",
     "Product_Name": "Fried Rice",
     "Price": 4.49,
@@ -1541,13 +1464,6 @@
     "Product_Name": "Make Your Chicken Burger",
     "Price": 8.99,
     "Description": "A crispy 120g battered chicken breast fillet in a toasted bun with iceberg lettuce, melted cheese and your choice of sauce.",
-    "Category": "BURGERS"
-  },
-  {
-    "Product_ID": "BGR002",
-    "Product_Name": "Double Fillet Burger",
-    "Price": 10.99,
-    "Description": "Two crispy 120g battered chicken breast fillets in a toasted bun with iceberg lettuce, melted cheese and your choice of sauce.",
     "Category": "BURGERS"
   },
   {
@@ -1626,6 +1542,41 @@
     "Category": "Drinks",
     "Price": 1.29,
     "Description": "Peach-flavoured iced tea made with black tea extract."
+  },
+  {
+    "Product_ID": "FEA014",
+    "Product_Name": "Crispy Chicken Burger Bundle",
+    "Category": "Meals for One",
+    "Price": 10.99,
+    "Description": "A crispy chicken burger with your choice of 3 wings or 2 chicken tenders, small fries, a small dip and a drink."
+  },
+  {
+    "Product_ID": "FEA015",
+    "Product_Name": "Crispy Chicken Wrap Bundle",
+    "Category": "Meals for One",
+    "Price": 10.49,
+    "Description": "A crispy chicken wrap with your choice of 3 wings or 2 chicken tenders, small fries, a small dip and a drink."
+  },
+  {
+    "Product_ID": "FRS010",
+    "Product_Name": "Make Your Own Loaded Fries",
+    "Category": "Fries & Wedges",
+    "Price": 2.99,
+    "Description": "Large fries. Add cheese sauce, 2 chicken tenders, or both."
+  },
+  {
+    "Product_ID": "FRS011",
+    "Product_Name": "Make Your Own Loaded Wedges",
+    "Category": "Fries & Wedges",
+    "Price": 3.49,
+    "Description": "Potato wedges. Add cheese sauce, 2 chicken tenders, or both."
+  },
+  {
+    "Product_ID": "FRS012",
+    "Product_Name": "Chicken Shawarma Loaded Fries",
+    "Category": "Fries & Wedges",
+    "Price": 7.49,
+    "Description": "Fries topped with spiced chicken shawarma, pickles and garlic mayo."
   }
 ];
 
@@ -1730,7 +1681,7 @@
     }
 
     // Render Menu
-    const MENU_ITEM_ORDER = {"MEAL COMBOS & BOWLS":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","RIC002","FEA013","FEA010","FEA011","FEA004"],"SHARE BUNDLES & PLATTERS":["BDL005","BDL002","PLT005","PLT001","BDL006","BND004","BDL004","PLT002","PLT004","PLT006","PLT007","PLT003","PLT010","PLT009","PLT008"],"KEBAB, HALLOUMI & PLATTERS":["BWL001","BWL005","BWL002","BWL004","BWL003"],"DONER & RICE":["DON001","DON002","DON003","RIC001","RIC008","RIC007"],"BURGERS":["BGR001","BGR002","BGR003","BGR004"],"WRAPS & ROLLS":["WRP001","WRP002","WRP003","WRP004","WRP005"],"CHICKENS":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"KIDS MENU":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"FRIES & WEDGES":["FRS001","FRS002","FRS003","FRS004","FRS005","FRS006","FRS007","FRS008","FRS009"],"PREMIUM SIDES":["SD002","SD003","SD006","SD004","SD010","SD011","SD013","SD007","SD008","SD009","SD012","SD015","SD014","SD001","SD016"],"BREADS & SIDES":["BRD001","BRD002","BRD003","BRD004","BRD005","BRD006","BRD007","BRD008","BRD009"],"DESSERTS":["DES001","DES003","DES004","DES005","DES009","DES006","DES007","DES008"],"DRINKS":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017","DRK020","DRK021"]};
+    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","WRP004","WRP005","WRP002","WRP001","WRP003","BGR004"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003"],"🍟 Sides":["FRS001","FRS002","FRS005","FRS010","FRS011","FRS012","RIC001","RIC008","RIC007","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES001","DES003","DES004","DES005","DES009","DES006","DES007","DES008"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017","DRK020","DRK021"]};
     function renderMenu() {
       const rawCategories = CATEGORY_ORDER.slice();
       const sortedCategories = rawCategories.sort((a, b) => getCategoryRank(a) - getCategoryRank(b));
@@ -1820,34 +1771,53 @@
     // Modal Builder per Exact Specification Rules
     const SIDE_CHOICES = [['Fries',0],['Wedges',0.50],['Cheese Loaded Fries',0.99],['Cheese Loaded Wedges',1.49],['Flavour Rice',0.50]];
     function mealSideFields(n, prefix) {
-      return Array.from({length:n},(_,i)=>`<div class="space-y-1"><label class="block text-xs font-bold text-slate-200">Choose Meal Side${n>1?' '+(i+1):''}</label><select class="meal-side-choice w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white" data-prefix="${prefix}" data-portion="${i+1}" onchange="this.nextElementSibling.classList.toggle('hidden',this.value==='Flavour Rice');updateModalPrice()">${SIDE_CHOICES.map(([name,price])=>`<option value="${name}" data-price="${price}">${name}${price?' (+'+formatGBP(price)+')':' (Included)'}</option>`).join('')}</select><div>${renderSelect('Side Seasoning',prefix+'_side_season_'+(i+1),SEASONING_OPTIONS)}</div></div>`).join('');
+      const choices = prefix === 'included' && state.activeItem.product.Product_ID.startsWith('KID')
+        ? [['Fries (Small)',0]] : SIDE_CHOICES;
+      return Array.from({length:n},(_,i)=>`<div class="space-y-1"><label class="block text-xs font-bold text-slate-200">Choose Meal Side${n>1?' '+(i+1):''}</label><select class="meal-side-choice w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white" data-prefix="${prefix}" data-portion="${i+1}" onchange="this.nextElementSibling.classList.toggle('hidden',this.value==='Flavour Rice');updateModalPrice()">${choices.map(([name,price])=>`<option value="${name}" data-price="${price}">${name}${price?' (+'+formatGBP(price)+')':' (Included)'}</option>`).join('')}</select><div>${renderSelect('Side Seasoning',prefix+'_side_season_'+(i+1),SEASONING_OPTIONS)}</div></div>`).join('');
     }
     function activeMealSides() {
       return [...document.querySelectorAll('.meal-side-choice')].filter(el=>el.dataset.prefix==='included'||document.getElementById(el.dataset.prefix+'-upgrade-chk')?.checked);
     }
 
-    const NEW_MENU_OPTIONS = {"sauce":{"No Sauce":0,"Plain Mayo":0,"Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Vegetable":50,"Chicken":100,"Prawn":150}};
+    const NEW_MENU_OPTIONS = {"sauce":{"No Sauce":0,"Plain Mayo":0,"Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30,"Spicy Mayo":0},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Vegetable":50,"Chicken":100,"Prawn":150}};
     const MATCHED_MEAL_UPGRADE_ITEMS = new Set(['BGR004', 'WRP004', 'WRP005']);
+    const CRISPY_BUNDLES = new Set(['FEA014', 'FEA015']);
+    const LOADED_SIDES = new Set(['FRS010', 'FRS011', 'FRS012']);
+    const LOADED_EXTRAS = {'Cheese Sauce':100, '2 Chicken Tenders':200};
 
     function customMenuFields(id) {
-      if (id !== 'RIC008' && !MATCHED_MEAL_UPGRADE_ITEMS.has(id) && !/^(BGR|WRP)00[1-3]$/.test(id)) return '';
+      if (id !== 'RIC008' && !MATCHED_MEAL_UPGRADE_ITEMS.has(id) && !/^(BGR|WRP)00[1-3]$/.test(id) && !CRISPY_BUNDLES.has(id) && !LOADED_SIDES.has(id)) return '';
       const select = (label, choices, placeholder = '') => {
         const options = Object.entries(choices).map(([name, pence]) =>
           `<option value="${esc(name)}" data-pence="${pence}">${esc(name)}${pence ? ' (+' + formatGBP(pence / 100) + ')' : ''}</option>`).join('');
         return `<label class="block space-y-1"><span>${label}</span><select class="w-full bg-[#0b1326] rounded-lg p-2.5" data-menu-option="${label}">${placeholder ? '<option value="">' + placeholder + '</option>' : ''}${options}</select></label>`;
       };
       if (id === 'RIC008') return select('Fried Rice Choice', NEW_MENU_OPTIONS.rice, 'Choose your fried rice');
+      const drinks = Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]));
+      const seasoning = (label = 'Fries Seasoning') => select(label, Object.fromEntries(SEASONING_OPTIONS.map(name => [name,0])));
+      const extraField = (name, pence, label) =>
+        `<label class="block"><input type="checkbox" data-menu-option="${label}" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`;
+      if (CRISPY_BUNDLES.has(id)) {
+        return select('Wings or Tenders', {'3 Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') +
+          seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
+      }
+      if (LOADED_SIDES.has(id)) {
+        return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras</legend>' +
+          Object.entries(LOADED_EXTRAS).map(([name,pence]) => extraField(name,pence,'Loaded Extra')).join('') + '</fieldset>');
+      }
       const mealFields = '<label class="block"><input type="checkbox" id="new-menu-meal" data-menu-option="Meal Upgrade" data-pence="199" value="Fries &amp; Drink (+£1.99)"> Make It a Meal (+£1.99) — Fries &amp; Canned Drink</label>' +
-        '<div id="new-menu-meal-fields" hidden>' + select('Meal Drink', Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]))) + '</div>';
+        '<div id="new-menu-meal-fields" hidden>' + seasoning('Meal Fries Seasoning') + select('Meal Drink', drinks) + '</div>';
       if (MATCHED_MEAL_UPGRADE_ITEMS.has(id)) return mealFields;
       let fields = id === 'WRP003' ? select('Sheekh Kebab Type', {'Chicken Sheekh':0,'Meat Sheekh':0}, 'Choose chicken or meat') : '';
       fields += select('Choose Your Sauce', NEW_MENU_OPTIONS.sauce, 'Choose one sauce');
+      fields += mealFields;
       fields += '<fieldset class="space-y-2"><legend>Want Any Extras?</legend><label class="block"><input type="checkbox" id="new-menu-no-extras" checked> No Extras</label>' +
-        Object.entries(NEW_MENU_OPTIONS.extra).map(([name, pence]) =>
-          `<label class="block"><input type="checkbox" data-menu-option="Extra" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`).join('') + '</fieldset>';
+        Object.entries(NEW_MENU_OPTIONS.extra)
+          .filter(([name]) => id === 'WRP003' || !name.includes(id.startsWith('BGR') ? '(For Wraps)' : '(For Burgers)'))
+          .map(([name,pence]) => extraField(name,pence,'Extra')).join('') + '</fieldset>';
       fields += '<fieldset class="space-y-2"><legend>Want Some Dips? Up to 3</legend>' +
         [1,2,3].map(i => select('Extra Dip ' + i, NEW_MENU_OPTIONS.dip)).join('') + '</fieldset>';
-      return fields + mealFields;
+      return fields;
     }
 
     function selectedNewMenuOptions(requireChoices = false) {
@@ -1858,7 +1828,7 @@
       for (const field of document.querySelectorAll('#modal-options-container [data-menu-option]')) {
         const label = field.dataset.menuOption;
         if (field.type === 'checkbox' && !field.checked) continue;
-        if (label === 'Meal Drink' && !meal?.checked) continue;
+        if ((label === 'Meal Drink' || label === 'Meal Fries Seasoning') && !meal?.checked) continue;
         if (!field.value) {
           if (requireChoices) throw Error('Please select ' + label.toLowerCase() + '.');
           continue;
@@ -1911,8 +1881,6 @@
       if (['BWL001', 'BWL004'].includes(id)) html += renderSelect('Sheekh Kebab Type', 'sheekh_type', id === 'BWL001' ? ['Chicken Sheekh', 'Meat Sheekh'] : ['Chicken Sheekh', 'Meat Sheekh', 'Mixed Sheekh']);
       if (id === 'BWL005') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS);
       if (id === 'BWL004') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS);
-      if (['BWL002', 'BWL003', 'BWL004'].includes(id)) html += renderSelect('Free Premium Side', 'premium_side', state.products.filter(p=>p.Category==='Premium Sides').map(p=>p.Product_Name).filter(name=>!['Chilli Cheese Bites (3 Pcs)','Chilli Cheese Bites (8 Pcs) 🔥','Mac & Cheese Bites (8 Pcs)'].includes(name)).concat(['Chilli Cheese Bites (4 Pcs)','Mac N Cheese Bites (4 Pcs)']));
-      if (id === 'BWL004') html += renderSelect('Second Free Premium Side', 'premium_side_2', state.products.filter(p=>p.Category==='Premium Sides').map(p=>p.Product_Name).filter(name=>!['Chilli Cheese Bites (3 Pcs)','Chilli Cheese Bites (8 Pcs) 🔥','Mac & Cheese Bites (8 Pcs)'].includes(name)).concat(['Chilli Cheese Bites (4 Pcs)','Mac N Cheese Bites (4 Pcs)']));
       if (id === 'RIC002') {
         html += `
           <div class="space-y-1">
@@ -1940,8 +1908,6 @@
       if (['FEA004', 'FEA009', 'BDL008', 'PLT001', 'PLT008', 'PLT009', 'BDL001', 'BDL002', 'BDL005', 'BDL006', 'BDL007', 'KID006'].includes(id)) {
         html += renderSelect('Wing Cooking Type', 'wing_cooking', WING_COOKING_OPTIONS);
       }
-
-      if (id === 'BDL008') html += renderSelect('Wing Flavour', 'flavour_1', CHICKEN_FLAVOURS);
 
       if (id === 'CHK005') html += renderSelect('Chicken Flavour', 'flavour_1', CHICKEN_FLAVOURS);
 
@@ -2031,19 +1997,23 @@
       }
 
       // Cheese-loaded upgrade for regular fries. The selected number is the number of fries portions upgraded.
-      const friesUpgradePortions = { FEA001:1, FEA002:1, FEA004:1, FEA005:1, FEA006:1, KID001:1, KID002:1, KID003:1, KID004:1, KID005:1, KID006:1, BDL001:2, BDL003:2, BDL005:2, BDL006:2, BDL007:2, BND004:2 };
+      const friesUpgradePortions = { FEA005:1, BDL005:2, BDL006:2, BND004:2 };
       if (friesUpgradePortions[id] && !id.startsWith('KID')) {
         const maxLoaded = friesUpgradePortions[id];
         html += '<div class="space-y-1"><label class="block text-xs font-bold text-slate-200 uppercase">Cheese-Loaded Fries Upgrade</label><select id="sel-fries_upgrade_qty" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">' + Array.from({length:maxLoaded+1},(_,n)=>'<option value="'+n+'">'+(n===0?'Keep all regular': 'Load '+n+' portion'+(n===1?'':'s')+' (+'+formatGBP(n*0.99)+')')+'</option>').join('') + '</select><p class="text-[10px] text-slate-400">Adds cheese only. Existing fries seasoning choices remain unchanged. +£0.99 per portion.</p></div>';
       }
 
-      if (id.startsWith('KID') || id === 'BDL008') html += mealSideFields(1,'included');
+      if (id.startsWith('KID') || ['FEA001','FEA002'].includes(id)) html += mealSideFields(1,'included');
+      if (id === 'BDL008') html += renderSelect('Fries Seasoning','seasoning_1',SEASONING_OPTIONS);
       // 5. Choose drizzle (Only for loaded items and Chicken Rice Bowl)
       if (['FRS003', 'FRS004', 'FRS006', 'FRS007', 'FRS008', 'FRS009', 'RIC002', 'FEA009', 'FEA010', 'FEA011'].includes(id)) {
         html += renderSelect('Chicken Drizzle', 'drizzle', DRIZZLE_OPTIONS);
       }
 
       // 6. Choose side
+      if (['FEA001','FEA002'].includes(id)) {
+        html += `<label class="block space-y-1"><span>Choose Included Side</span><select class="w-full bg-[#0b1326] rounded-lg p-2.5" id="sel-bundle_side" onchange="updateModalPrice()">${Object.entries(CHICKEN_SIDE_PRICES).map(([name,pence])=>`<option value="${esc(name)}" data-price="${pence / 100}">${esc(name)}${pence?' (+'+formatGBP(pence / 100)+')':''}</option>`).join('')}</select></label>`;
+      }
       if (id === 'FEA007') {
         html += renderSelect('Choose Side', 'doner_side', ['Coleslaw', 'Beans']);
       } else if (['BDL001', 'BDL002', 'BDL003', 'BDL004'].includes(id)) {
@@ -2059,7 +2029,7 @@
 
       // 7. Choose bread
       const selectedBreadOptions = ['BWL001','BWL004','BWL005'].includes(id) ? BREAD_OPTIONS.map(b=>({...b,price:0})) : BREAD_OPTIONS;
-      if (['FEA001', 'FEA002', 'FEA003', 'BWL001', 'BWL004', 'BWL005'].includes(id)) {
+      if (['FEA003', 'BWL001', 'BWL004', 'BWL005'].includes(id)) {
         html += `
           <div class="space-y-1">
             <label class="block text-xs font-bold text-slate-200 uppercase">Choose Bread</label>
@@ -2070,12 +2040,12 @@
         `;
       }
 
-      if (id === 'BWL004') {
-        html += '<div class="space-y-1"><label class="block text-xs font-bold text-slate-200 uppercase">Choose Second Bread</label><select id="sel-bread_2" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">' + selectedBreadOptions.map(b => '<option value="'+b.name+'" data-price="'+b.price+'">'+b.name+(b.price>0?' (+'+formatGBP(b.price)+')':' (Free)')+'</option>').join('') + '</select></div>';
-      }
-
       if (['BWL001','BWL002','BWL003','BWL004','BWL005'].includes(id)) {
         html += renderSelect('Fries Seasoning', 'seasoning_1', SEASONING_OPTIONS);
+      }
+      if (['BWL002', 'BWL003', 'BWL004'].includes(id)) {
+        html += renderSelect('Included Side', 'premium_side', id === 'BWL004' ? MIXED_PLATTER_SIDES : HALLOUMI_SIDES);
+        if (id === 'BWL004') html += renderSelect('Second Included Side', 'premium_side_2', MIXED_PLATTER_SIDES);
       }
       if (['BWL001','BWL002','BWL005'].includes(id)) html += renderSelect('Included Dip', 'dip_1', DIP_OPTIONS);
       if (['BWL003','BWL004'].includes(id)) { html += renderSelect('Included Dip 1','dip_1',DIP_OPTIONS); if (id === 'BWL004') html += renderSelect('Included Dip 2','dip_2',DIP_OPTIONS); }
@@ -2084,7 +2054,7 @@
         html += renderSelect('Included Dip 1', 'dip_1', DIP_OPTIONS);
         html += renderSelect('Included Dip 2', 'dip_2', DIP_OPTIONS);
         html += renderSelect('Included Dip 3', 'dip_3', DIP_OPTIONS);
-      } else if (['FEA003', 'FEA004', 'FEA008', 'FEA009', 'FEA010', 'FEA011', 'FEA013', 'BRD005', 'BRD006'].includes(id) || id === 'SD015' || product.Category === 'Premium Sides') {
+      } else if (['FEA003', 'FEA009', 'FEA010', 'FEA011', 'BDL008', 'BRD005', 'BRD006'].includes(id) || id === 'SD015' || product.Category === 'Premium Sides') {
         html += renderSelect((id === 'SD015' || product.Category === 'Premium Sides') ? 'Included Free Dip' : 'Choose Dip', 'dip_1', DIP_OPTIONS);
       } else if (['BDL005', 'BDL007'].includes(id)) {
         html += `

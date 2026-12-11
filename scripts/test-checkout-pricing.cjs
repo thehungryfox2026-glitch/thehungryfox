@@ -1,10 +1,10 @@
 const vm=require('node:vm');const assert=require('node:assert/strict');const fs=require('node:fs');const code=fs.readFileSync('worker.js','utf8');
-const ms=code.indexOf('const MENU='),me=code.indexOf(';\nconst cors',ms)+1,hs=code.indexOf('function serverOptionPricePence'),he=code.indexOf('\nasync function create',hs);
+const ms=code.indexOf('const MENU='),me=code.indexOf(';\nconst cors',ms)+1,hs=code.indexOf('const CUSTOM_MENU_OPTIONS='),he=code.indexOf('\nasync function create',hs);
 const context={};vm.runInNewContext(code.slice(ms,me)+'\n'+code.slice(hs,he)+'\nthis.price=serverOptionPricePence;this.menu=MENU;',context);
 const p=context.price;
 assert.equal(p('FEA001',{label:'Bread Choice',value:'Garlic Naan',price:0}),99,'Browser cannot zero a paid bread option');
 assert.equal(p('FEA001',{label:'Bread Choice',value:'Plain Naan',price:999}),0,'Browser cannot inflate a free bread option');
-assert.equal(p('FEA001',{label:'Bundle Side',value:'Vegetable Spring Roll (2 Pcs)',price:0}),149);
+assert.equal(p('FEA001',{label:'Bundle Side',value:'Vegetable Spring Roll (2 Pcs)',price:0}),119);
 assert.equal(p('FEA001',{label:'Meal Drink',value:'Red Bull',price:0}),100);
 assert.equal(p('FEA001',{label:'Drink 1',value:'Bottle Pepsi Max',price:99}),0);
 assert.equal(p('FEA001',{label:'Dessert',value:"Ben & Jerry's Cookie Dough (465ml)",price:0}),649);

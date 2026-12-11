@@ -11,8 +11,8 @@ const MENU = Function('return '+menuMatch[1])();
 const catalogText = index.slice(index.indexOf('const HUNGRY_FOX_PRODUCTS = [') + 'const HUNGRY_FOX_PRODUCTS = '.length);
 const catalog = Function('const HUNGRY_FOX_PRODUCTS = '+catalogText.slice(0,catalogText.indexOf('const DESSERT_OPTIONS'))+';return HUNGRY_FOX_PRODUCTS')();
 const products = catalog.map(p=>[null,p.Product_ID,p.Product_Name,p.Category,String(p.Price)]);
-const priceFunction = worker.slice(worker.indexOf('function serverOptionPricePence'),worker.indexOf('function hungryFoxOrderingOpen'));
-assert.ok(priceFunction.startsWith('function serverOptionPricePence'));
+const priceFunction = worker.slice(worker.indexOf('const CUSTOM_MENU_OPTIONS='),worker.indexOf('function hungryFoxOrderingOpen'));
+assert.ok(priceFunction.includes('function serverOptionPricePence'));
 const serverOptionPricePence = Function('MENU',priceFunction+';return serverOptionPricePence')(MENU);
 function array(name){
  const match=index.match(new RegExp('const '+name+' = ([\\s\\S]*?);'));
@@ -66,38 +66,43 @@ test('unknown checkout option labels are rejected rather than silently free',()=
 });
 
 
-test('free premium side is restricted to the three bowls and platters that include sides',()=>{
- const premium=['Mozzarella Sticks (6 Pcs)','Onion Rings (8 Pcs)','Halloumi Fries (6 Pcs)','Mini Singara (8 Pcs)','Chilli Cheese Bites (3 Pcs)','Vegetable Samosa (4 Pcs)','Vegetable Spring Roll (4 Pcs)','Veg Bao Buns (2 Pcs)','Prawn Gyoza (3 Pcs)','Chilli Cheese Bites (6 Pcs)','Mac N Cheese Bites (8 Pcs)','Medium Singara (4 Pcs)','Zinger Crisper Strips (6 Pcs)'];
- for(const id of ['BWL002','BWL003','BWL004']){
-  for(const value of premium) assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),0,id+': '+value);
+test('halloumi sides have the displayed portions and exclude meat choices',()=>{
+ const vegetarian=array('HALLOUMI_SIDES');
+ for(const id of ['BWL002','BWL003','BWL004']) {
+  for(const value of vegetarian) assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),0,id+': '+value);
  }
- for(const id of ['BWL001','BWL005','PLT008','PLT004','FEA012','BDL008','FEA001','CHK001']){
-  assert.equal(serverOptionPricePence(id,{label:'Premium Side',value:premium[0]}),null,id+' must not receive free side');
+ for(const value of ['Chicken Nuggets (4 Pcs)','Zinger Crisper Strips (3 Pcs)']) {
+  for(const id of ['BWL002','BWL003']) assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),null);
+  assert.equal(serverOptionPricePence('BWL004',{label:'Premium Side',value}),0);
  }
- assert.equal(serverOptionPricePence('BWL001',{label:'Premium Side',value:'Invented Side'}),null);
- assert.match(index,/\['BWL002', 'BWL003', 'BWL004'\]\.includes\(id\)/);
+ for(const id of ['BWL001','BWL005','PLT008','FEA001','CHK001']){
+  assert.equal(serverOptionPricePence(id,{label:'Premium Side',value:vegetarian[0]}),null);
+ }
 });
 
-
-test('only new bowls receive free bread upgrades and four-piece cheese sides',()=>{
- for(const id of ['BWL001','BWL004','BWL005'])for(const value of ['Plain Naan','Plain Pitta Bread','Garlic Naan','Peri Peri Pitta Bread'])assert.equal(serverOptionPricePence(id,{label:'Bread Choice',value}),0);
- assert.equal(serverOptionPricePence('FEA001',{label:'Bread Choice',value:'Garlic Naan'}),99);
- assert.equal(serverOptionPricePence('FEA001',{label:'Bread Choice',value:'Peri Peri Pitta Bread'}),49);
- for(const id of ['BWL002','BWL003','BWL004'])for(const value of ['Chilli Cheese Bites (4 Pcs)','Mac N Cheese Bites (4 Pcs)'])assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),0);
- assert.equal(serverOptionPricePence('PLT008',{label:'Premium Side',value:'Mac N Cheese Bites (4 Pcs)'}),null);
- assert.equal(serverOptionPricePence('PLT008',{label:'Included Dips',value:'1 x Hot Chilli'}),0);
- assert.match(index,/Hot Chilli/);
+test('quarter and half chicken side prices match the options shown',()=>{
+ const choices=array('CHICKEN_SIDE_PRICES');
+ for(const id of ['FEA001','FEA002'])for(const [value,price] of Object.entries(choices)){
+  assert.equal(serverOptionPricePence(id,{label:'Bundle Side',value}),price,id+': '+value);
+ }
+ for(const id of ['BWL001','BWL004','BWL005'])for(const value of ['Plain Naan','Plain Pitta Bread','Garlic Naan','Peri Peri Pitta Bread']){
+  assert.equal(serverOptionPricePence(id,{label:'Bread Choice',value}),0);
+ }
 });
 
-
-test('five new bowls expose fries seasoning and mixed kebab bread choices are together',()=>{
- const start=index.indexOf('function openCustomModal(product)');
- const end=index.indexOf('function renderSelect(',start);
- const modal=index.slice(start,end);
+test('bowls offer seasoning and the mixed kebab platter has one bread choice',()=>{
+ const modal=index.slice(index.indexOf('function openCustomModal(product)'),index.indexOf('function renderSelect(',index.indexOf('function openCustomModal(product)')));
  assert.match(modal,/\['BWL001','BWL002','BWL003','BWL004','BWL005'\]\.includes\(id\)\)\s*\{\s*html \+= renderSelect\('Fries Seasoning'/);
- const first=modal.indexOf('id="sel-bread"');
- const second=modal.indexOf('id="sel-bread_2"');
- const dip=modal.indexOf("renderSelect('Included Dip', 'dip_1'");
- assert.ok(first>=0&&second>first&&dip>second,'Both breads must be adjacent and precede dips');
- for(const id of ['BWL001','BWL005'])assert.equal(serverOptionPricePence(id,{label:'Premium Side',value:'Mac N Cheese Bites (4 Pcs)'}),null);
+ assert.ok(modal.includes('id="sel-bread"'));
+ assert.ok(!modal.includes('id="sel-bread_2"'));
+});
+
+test('burger and wrap extras are distinct and Spicy Mayo is available as a sauce',()=>{
+ assert.equal(serverOptionPricePence('BGR001',{label:'Choose Your Sauce',value:'Spicy Mayo'}),0);
+ const fillet={label:'Extra',value:'Extra Chicken Fillet (For Burgers)'};
+ const strips={label:'Extra',value:'Extra Crispy Chicken Strips (For Wraps)'};
+ assert.equal(serverOptionPricePence('BGR001',fillet),250);
+ assert.equal(serverOptionPricePence('BGR001',strips),null);
+ assert.equal(serverOptionPricePence('WRP001',strips),220);
+ assert.equal(serverOptionPricePence('WRP001',fillet),null);
 });

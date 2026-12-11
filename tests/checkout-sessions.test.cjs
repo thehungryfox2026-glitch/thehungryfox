@@ -20,6 +20,17 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
 );
 const mealItems=new Set(['BGR004','WRP004','WRP005']);
 function basketOptions(id,variant){
+ if(['FEA014','FEA015'].includes(id))return {options:[
+  {label:'Wings or Tenders',value:variant===1?'3 Wings':'2 Chicken Tenders'},
+  {label:'Fries Seasoning',value:'Regular Salt'},
+  {label:'Dip 1',value:'Garlic Mayo'},
+  {label:'Drink 1',value:'Coke'}
+ ],extra:0};
+ if(['FRS010','FRS011','FRS012'].includes(id)){
+  const options=[{label:'Fries Seasoning',value:'Regular Salt'}];
+  if(variant&&id!=='FRS012')options.push({label:'Loaded Extra',value:'Cheese Sauce'},{label:'Loaded Extra',value:'2 Chicken Tenders'});
+  return {options,extra:options.length===3?300:0};
+ }
  if(id==='SD016')return {options:[{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
  if(/^(BGR|WRP)00[1-3]$/.test(id)){
@@ -29,7 +40,7 @@ function basketOptions(id,variant){
  }
  if(mealItems.has(id)){
   return variant===1
-   ? {options:[{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},{label:'Meal Drink',value:'Coke'}],extra:199}
+   ? {options:[{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},{label:'Meal Drink',value:'Coke'},{label:'Meal Fries Seasoning',value:'Regular Salt'}],extra:199}
    : {options:[],extra:0};
  }
  if(variant===1)return {options:[{label:'Bread Choice',value:'Garlic Naan'}],extra:['BWL001','BWL004','BWL005'].includes(id)?0:99};
