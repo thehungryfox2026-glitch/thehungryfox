@@ -813,7 +813,7 @@
     "Product_Name": "Doner Bread Snack Meal",
     "Category": "Special Featured",
     "Price": 13.99,
-    "Description": "Your choice of chicken, meat, or mixed doner served with bread, a snack, drink, and dip."
+    "Description": "Your choice of chicken, meat or mixed doner with bread, one snack, one drink and one large dip."
   },
   {
     "Product_ID": "FEA010",
@@ -2065,7 +2065,7 @@
         html += renderSelect('Included Dip 2', 'dip_2', DIP_OPTIONS);
         html += renderSelect('Included Dip 3', 'dip_3', DIP_OPTIONS);
       } else if (['FEA003', 'FEA009', 'FEA010', 'FEA011', 'BDL008', 'BRD005', 'BRD006'].includes(id) || id === 'SD015' || product.Category === 'Premium Sides') {
-        html += renderSelect((id === 'SD015' || product.Category === 'Premium Sides') ? 'Included Free Dip' : 'Choose Dip', 'dip_1', DIP_OPTIONS);
+        html += renderSelect((id === 'SD015' || product.Category === 'Premium Sides') ? 'Included Free Dip' : id === 'FEA003' ? 'Choose Large Dip' : 'Choose Dip', 'dip_1', DIP_OPTIONS);
       } else if (['BDL005', 'BDL007'].includes(id)) {
         html += `
           <div class="grid grid-cols-2 gap-2">
