@@ -651,7 +651,7 @@
     document.addEventListener('DOMContentLoaded',refreshOrderingHours);
 
     // Verified Category Sequence Ordering
-    const CATEGORY_ORDER = ["🔥 Meals for One","🍔 Burgers & Wraps","🍗 Wings, Tenders & Baked Chicken","💥 Meals for Two & Family Sharing","🥙 Doner, Kebabs & Halloumi","🍟 Sides","🧒 Kids’ Meals","🍰 Desserts","🥤 Drinks"];
+    const CATEGORY_ORDER = ["🔥 Meals for One","🍔 Burgers & Wraps","🍗 Wings, Tenders & Baked Chicken","💥 Meals for Two & Family Sharing","🥙 Doner, Kebabs & Halloumi","🧀 Dirty Loaded Fries & Wedges","🍟 Sides","🧒 Kids’ Meals","🍰 Desserts","🥤 Drinks"];
 
     function getCategoryRank(catName) {
       const idx = CATEGORY_ORDER.indexOf(catName);
@@ -1688,7 +1688,7 @@
     }
 
     // Render Menu
-    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR005","BGR006","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003","BGR004"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003"],"🍟 Sides":["FRS001","FRS002","FRS005","FRS010","FRS011","FRS012","RIC001","RIC008","RIC007","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES001","DES004","DES005","DES009","DES007","DES008"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017","DRK020","DRK021"]};
+    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR005","BGR006","BGR004","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["FRS001","FRS002","FRS005","RIC001","RIC008","RIC007","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES001","DES007","DES008","DES004","DES005","DES009"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
     function renderMenu() {
       const rawCategories = CATEGORY_ORDER.slice();
       const sortedCategories = rawCategories.sort((a, b) => getCategoryRank(a) - getCategoryRank(b));
