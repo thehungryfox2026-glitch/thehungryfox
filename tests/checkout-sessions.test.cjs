@@ -91,3 +91,19 @@ test('direct promo burgers, Volcano Wrap and the chicken rice bowl use a single 
   assert.equal(form.get('line_items[0][quantity]'),'1');
  }
 });
+
+test('rice bowl and mac and cheese meal upgrades preserve options and prices',async()=>{
+ const drink={label:'Meal Drink',value:'Coke'};
+ const upgrade={label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'};
+ const rice=await checkoutBasket([{productId:'RIC002',quantity:1,options:[
+  {label:'Chicken Portion',value:'5 Baked Wings'},upgrade,{label:'Meal Fries Seasoning',value:'Regular Salt'},drink
+ ]}]);
+ assert.equal(rice.result.status,200);
+ assert.equal(rice.form.get('line_items[0][price_data][unit_amount]'),'1048');
+ const bites=await checkoutBasket([{productId:'SD012',quantity:1,options:[
+  {label:'Dip 1',value:'Plain Mayo'},upgrade,{label:'Meal Side 1',value:'Fries'},
+  {label:'Meal Side 1 Seasoning',value:'Regular Salt'},drink
+ ]}]);
+ assert.equal(bites.result.status,200);
+ assert.equal(bites.form.get('line_items[0][price_data][unit_amount]'),'798');
+});

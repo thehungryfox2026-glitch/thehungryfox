@@ -1456,7 +1456,7 @@
     "Product_ID": "BGR001",
     "Product_Name": "Make Your Chicken Burger",
     "Price": 8.99,
-    "Description": "A crispy 120g battered chicken breast fillet in a toasted bun with iceberg lettuce, melted cheese and your choice of sauce.",
+    "Description": "A crispy 120g battered chicken breast fillet in a toasted bun with iceberg lettuce, a melted cheese slice and your choice of sauce, including Spicy Mayo. Add an extra chicken fillet if you like.",
     "Category": "BURGERS"
   },
   {
@@ -1470,7 +1470,7 @@
     "Product_ID": "WRP001",
     "Product_Name": "Make Your Chicken Wrap",
     "Price": 8.99,
-    "Description": "Crispy battered chicken breast strips in a soft tortilla with iceberg lettuce, melted cheese and your choice of sauce.",
+    "Description": "Crispy battered chicken breast strips in a soft tortilla with iceberg lettuce, melted cheese and your choice of sauce, including Spicy Mayo. Add extra crispy chicken strips if you like.",
     "Category": "WRAPS & ROLLS"
   },
   {
@@ -1785,8 +1785,10 @@
     // Modal Builder per Exact Specification Rules
     const SIDE_CHOICES = [['Fries',0],['Wedges',0.50],['Cheese Loaded Fries',0.99],['Cheese Loaded Wedges',1.49],['Flavour Rice',0.50]];
     function mealSideFields(n, prefix) {
-      const choices = prefix === 'included' && state.activeItem.product.Product_ID.startsWith('KID')
-        ? [['Fries (Small)',0]] : SIDE_CHOICES;
+      const id = state.activeItem.product.Product_ID;
+      let choices = SIDE_CHOICES;
+      if (prefix === 'included' && id.startsWith('KID')) choices = [['Fries (Small)',0]];
+      if (prefix === 'included' && ['FEA001','FEA002'].includes(id)) choices = SIDE_CHOICES.filter(([name]) => name !== 'Flavour Rice');
       return Array.from({length:n},(_,i)=>`<div class="space-y-1"><label class="block text-xs font-bold text-slate-200">Choose Meal Side${n>1?' '+(i+1):''}</label><select class="meal-side-choice w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white" data-prefix="${prefix}" data-portion="${i+1}" onchange="this.nextElementSibling.classList.toggle('hidden',this.value==='Flavour Rice');updateModalPrice()">${choices.map(([name,price])=>`<option value="${name}" data-price="${price}">${name}${price?' (+'+formatGBP(price)+')':' (Included)'}</option>`).join('')}</select><div>${renderSelect('Side Seasoning',prefix+'_side_season_'+(i+1),SEASONING_OPTIONS)}</div></div>`).join('');
     }
     function activeMealSides() {
@@ -1899,16 +1901,10 @@
         html += `
           <div class="space-y-1">
             <label class="block text-xs font-bold text-slate-200 uppercase">Choose Chicken Portion</label>
-            <select id="rice-portion-select" onchange="handleRicePortionChange()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
-              <option value="Quarter chicken">Quarter Chicken</option>
-              <option value="4 tenders">4 Tenders</option>
-              <option value="5 wings">5 Wings</option>
-            </select>
-          </div>
-          <div id="rice-wings-cooking-wrap" class="hidden space-y-1">
-            <label class="block text-xs font-bold text-slate-200 uppercase">Wing Cooking Type</label>
-            <select id="rice-wings-cooking" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
-              ${WING_COOKING_OPTIONS.map(w => `<option value="${w}">${w}</option>`).join('')}
+            <select id="rice-portion-select" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
+              <option value="Quarter Baked Chicken">Quarter Baked Chicken</option>
+              <option value="5 Baked Wings">5 Baked Wings</option>
+              <option value="4 Fried Tenders">4 Fried Tenders</option>
             </select>
           </div>
         `;
@@ -1972,7 +1968,7 @@
       }
 
       // 4. Fries / Wedges Seasoning
-      if (['FRS001', 'FRS002', 'FRS005', 'FEA001', 'FEA002', 'FEA004', 'FEA005', 'FEA006', 'FEA012', 'FEA013'].includes(id)) {
+      if (['FRS001', 'FRS002', 'FRS005', 'FEA004', 'FEA005', 'FEA006', 'FEA012', 'FEA013'].includes(id)) {
         html += renderSelect(id.includes('Wedges') || id === 'FRS005' ? 'Wedges Seasoning' : 'Fries Seasoning', 'seasoning_1', SEASONING_OPTIONS);
       } else if (['FRS003', 'FRS004', 'FRS006', 'FRS007', 'FRS008', 'FRS009', 'FEA009', 'FEA010', 'FEA011'].includes(id)) {
         // Enforce exact loaded order: Seasoning -> Drizzle -> Dip -> Drink
@@ -1997,7 +1993,7 @@
       } else if (['PLT002', 'BDL002', 'BDL004'].includes(id)) {
         html += `
           <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-200 uppercase">Fries Seasonings (4 Portions — choose up to 2)</label>
+            <label class="block text-xs font-bold text-slate-200 uppercase">Fries seasonings (2 portions per choice)</label>
             <div class="grid grid-cols-2 gap-2">
               <div><span class="text-[10px] text-slate-400 block mb-0.5">Seasoning 1</span><select id="sel-seasoning_1" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">${SEASONING_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}</select></div>
               <div><span class="text-[10px] text-slate-400 block mb-0.5">Seasoning 2</span><select id="sel-seasoning_2" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">${SEASONING_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}</select></div>
@@ -2170,15 +2166,15 @@
       }
 
       // Solo Chicken Optional Meal Upgrade
-      if (['CHK001', 'CHK002', 'WNG001', 'WNG002', 'TND001', 'SD001', 'SD002', 'SD003', 'SD011', 'SD014', 'SD015'].includes(id)) {
+      if (['CHK001', 'CHK002', 'WNG001', 'WNG002', 'TND001', 'SD001', 'SD002', 'SD003', 'SD011', 'SD012', 'SD014', 'SD015', 'RIC002'].includes(id)) {
         html += `
           <div class="mt-4 p-3.5 bg-[#060e20] border border-slate-800 rounded-xl space-y-3">
             <label class="flex items-center gap-2 cursor-pointer font-bold text-xs text-orange-400">
               <input type="checkbox" id="solo-upgrade-chk" onchange="handleSoloMealToggle()" class="w-4 h-4 text-orange-500 rounded bg-[#0b1326] border-slate-700" />
-              Make it a Meal (+£1.99) — Includes ${id === 'SD014' ? 'Fries' : 'Meal Side'} & Canned Drink
+              Make it a Meal (+£1.99) — Includes ${['SD014','RIC002'].includes(id) ? 'Fries' : 'Meal Side'} & Canned Drink
             </label>
             <div id="solo-upgrade-fields" class="hidden space-y-2 pt-2 border-t border-slate-800">
-              ${id === 'SD014' ? `              <div>
+              ${id === 'RIC002' ? renderSelect('Fries Seasoning','meal_seasoning',SEASONING_OPTIONS) : id === 'SD014' ? `              <div>
                 <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Fries Seasoning</label>
                 <select id="sel-meal_seasoning" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">
                   ${SEASONING_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}
@@ -2265,16 +2261,6 @@
           </select>
         </div>
       `;
-    }
-
-    function handleRicePortionChange() {
-      const val = document.getElementById('rice-portion-select').value;
-      const wrap = document.getElementById('rice-wings-cooking-wrap');
-      if (val === '5 wings') {
-        wrap.classList.remove('hidden');
-      } else {
-        wrap.classList.add('hidden');
-      }
     }
 
     function handleSoloMealToggle() {
@@ -2384,7 +2370,6 @@
         { id: 'sel-premium_side_2', label: 'Premium Side' },
         { id: 'sel-doner_spice', label: 'Doner Spice' },
         { id: 'rice-portion-select', label: 'Chicken Portion' },
-        { id: 'rice-wings-cooking', label: 'Wing Cooking' },
         { id: 'sel-snack_choice', label: 'Snack Choice' },
         { id: 'sel-wing_cooking', label: 'Wing Cooking' },
         { id: 'sel-chicken_1_flavour', label: 'Chicken 1 Flavour' },

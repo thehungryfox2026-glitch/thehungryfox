@@ -43,7 +43,7 @@ function serverOptionPricePence(productId,option){
  if(productId==="WRP003"&&label==="Sheekh Kebab Type")return ["Chicken Sheekh","Meat Sheekh"].includes(value)?0:null;
  const sideMatch=label.match(/^Meal Side ([12])( Seasoning)?$/);
  if(sideMatch){
-  const allowed=["CHK001","CHK002","CHK005","WNG001","WNG002","TND001","SD001","SD002","SD003","SD011","SD015","KID001","KID002","KID003","KID004","KID005","KID006","KID007","BDL008","FEA001","FEA002"];
+  const allowed=["CHK001","CHK002","CHK005","WNG001","WNG002","TND001","SD001","SD002","SD003","SD011","SD012","SD015","KID001","KID002","KID003","KID004","KID005","KID006","KID007","BDL008","FEA001","FEA002"];
   if(!allowed.includes(productId)||(sideMatch[1]==="2"&&productId!=="CHK005"))return null;
   if(sideMatch[2])return value.length>0&&value.length<=80?0:null;
   const prices={"Fries (Small)":0,"Fries":0,"Wedges":50,"Cheese Loaded Fries":99,"Cheese Loaded Wedges":149,"Flavour Rice":50};
