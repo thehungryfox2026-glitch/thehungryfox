@@ -18,7 +18,7 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
   value=>value?[value]:[],
   URLSearchParams
 );
-const mealItems=new Set(['BGR004','WRP004','WRP005']);
+const mealItems=new Set(['BGR004','BGR005','BGR006','WRP004','WRP005']);
 function basketOptions(id,variant){
  if(['FEA014','FEA015'].includes(id))return {options:[
   {label:'Wings or Tenders',value:variant===1?'3 Wings':'2 Chicken Tenders'},
@@ -81,4 +81,13 @@ test('invalid paid options fail before Stripe is contacted',async()=>{
  const {result}=await checkoutBasket([{productId:'DON001',quantity:1,options:[{label:'Optional Add-on',value:'2 x Drink Can (1 x Coke)'}]}]);
  assert.equal(result.status,400);
  assert.equal(calls.length,before);
+});
+
+test('direct promo burgers and the chicken rice bowl use a single £8.49 item at checkout',async()=>{
+ for(const productId of ['BGR005','BGR006','RIC002']){
+  const {result,form}=await checkoutBasket([{productId,quantity:1,options:[]}]);
+  assert.equal(result.status,200,productId);
+  assert.equal(form.get('line_items[0][price_data][unit_amount]'),'849');
+  assert.equal(form.get('line_items[0][quantity]'),'1');
+ }
 });
