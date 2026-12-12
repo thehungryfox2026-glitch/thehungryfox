@@ -57,8 +57,8 @@ function serverOptionPricePence(productId,option){
  if(Object.prototype.hasOwnProperty.call(fixed,label))return fixed[label];
  const bread={"Plain Naan":0,"Plain Pitta Bread":0,"Garlic Naan":99,"Peri Peri Pitta Bread":49};
  const bundle={"Plain Naan":0,"Plain Pitta Bread":0,"Beans":0,"Coleslaw":0,"Mini Singara (4 Pcs)":119,"Vegetable Spring Roll (2 Pcs)":149,"Vegetable Samosa (2 Pcs)":149,"Medium Vegetable Singara (2 Pcs)":149,"Halloumi Fries (2 Pcs)":119,"Mozzarella Sticks (2 Pcs)":119,"Garlic Naan":99,"Peri Peri Pitta Bread":49,"Onion Rings (4 Pcs)":99,"Garlic Bread (2 Pcs)":99};
- const canned={"Water":0,"Coke":0,"Diet Coke":0,"Pepsi":0,"Pepsi Max":0,"Tango Orange":0,"Tango Apple":0,"7UP":0,"Dr Pepper":0,"Blackcurrant Fruit Shoot":0,"Orange Fruit Shoot":0,"Red Bull":100};
- const bottled=new Set(["Water","Bottle Coke","Bottle Diet Coke","Bottle Pepsi","Bottle Pepsi Max","Bottle Tango","Bottle 7UP","Blackcurrant Fruit Shoot","Orange Fruit Shoot"]);
+ const canned={"Water":0,"Coke":0,"Diet Coke":0,"Pepsi":0,"Pepsi Max":0,"Tango Orange":0,"Tango Apple":0,"7UP":0,"Dr Pepper":0,"Lipton Ice Tea Lemon":0,"Lipton Ice Tea Peach":0,"Blackcurrant Fruit Shoot":0,"Orange Fruit Shoot":0,"Red Bull":100};
+ const bottled=new Set(["Bottle Coke","Bottle Diet Coke","Bottle Pepsi","Bottle Pepsi Max","Bottle Tango","Bottle 7UP"]);
  if(label==="Premium Side"){
   if(["BWL002","BWL003"].includes(productId))return HALLOUMI_SIDES.includes(value)?0:null;
   return productId==="BWL004"&&MIXED_PLATTER_SIDES.includes(value)?0:null;
@@ -66,7 +66,11 @@ function serverOptionPricePence(productId,option){
  if(label==="Sheekh Kebab Type")return ["BWL001","BWL004"].includes(productId)&&["Chicken Sheekh","Meat Sheekh","Mixed Sheekh"].includes(value)?0:null;
  if(["Bread Choice","Bread 2 Choice"].includes(label))return Object.prototype.hasOwnProperty.call(bread,value)?(["BWL001","BWL004","BWL005"].includes(productId)?0:bread[value]):null;
  if(label==="Bundle Side")return ["FEA001","FEA002"].includes(productId)?lookup(CHICKEN_SIDE_PRICES):lookup(bundle);
- if(["Drink 1","Drink 2","Meal Drink"].includes(label))return Object.prototype.hasOwnProperty.call(canned,value)?canned[value]:bottled.has(value)?0:null;
+ if(label==="Meal Bottled Drink")return bottled.has(value)?0:null;
+ if(label==="Drink 1"||label==="Drink 2"){
+  if(["PLT002","PLT008","BDL001","BDL002","BDL003","BDL004"].includes(productId))return bottled.has(value)?0:null;
+ }
+ if(["Drink 1","Drink 2","Meal Drink"].includes(label))return lookup(canned);
  if(label==="Dessert"){if(value==="No Dessert")return 0;const match=Object.entries(MENU).find(([id,p])=>id.startsWith("DES")&&p[0]===value);return match?money(match[1][1]):null;}
  if(label==="Included Dips"){
   if(productId!=="PLT008")return null;
@@ -87,7 +91,7 @@ function serverOptionPricePence(productId,option){
   return Object.prototype.hasOwnProperty.call(addon,name)?qty*addon[name]:null;
  }
  // Preserve every existing free customisation label; reject invented labels.
- const freeLabels=new Set(["Doner Type","Doner Spice","Sheekh Kebab Type","Premium Side","Chicken Portion","Wing Cooking","Snack Choice","Flavour 1","Flavour 2","Chicken 1 Flavour","Chicken 2 Flavour","Wings Flavour 1","Wings Flavour 2","Seasoning 1","Seasoning 2","Seasoning 3","Seasoning 4","Drizzle","Side","Dip 1","Dip 2","Dip 3","Dip 4","Dip 5","Dip 6","Meal Fries Seasoning","Fries 1 Seasoning","Fries 2 Seasoning","Meal Bottled Drink"]);
+ const freeLabels=new Set(["Doner Type","Doner Spice","Sheekh Kebab Type","Premium Side","Chicken Portion","Wing Cooking","Snack Choice","Flavour 1","Flavour 2","Chicken 1 Flavour","Chicken 2 Flavour","Wings Flavour 1","Wings Flavour 2","Seasoning 1","Seasoning 2","Seasoning 3","Seasoning 4","Drizzle","Side","Dip 1","Dip 2","Dip 3","Dip 4","Dip 5","Dip 6","Meal Fries Seasoning","Fries 1 Seasoning","Fries 2 Seasoning"]);
  if(freeLabels.has(label))return value&&value.length<=200?0:null;
  return null;
 }

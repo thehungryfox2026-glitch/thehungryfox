@@ -44,7 +44,12 @@ function basketOptions(id,variant){
    : {options:[],extra:0};
  }
  if(variant===1)return {options:[{label:'Bread Choice',value:'Garlic Naan'}],extra:['BWL001','BWL004','BWL005'].includes(id)?0:99};
- if(variant===2)return {options:[{label:'Drink 1',value:'Red Bull'}],extra:100};
+ if(variant===2){
+  if(['PLT002','PLT008','BDL001','BDL002','BDL003','BDL004'].includes(id)){
+   return {options:[{label:'Drink 1',value:'Bottle Coke'}],extra:0};
+  }
+  return {options:[{label:'Drink 1',value:'Red Bull'}],extra:100};
+ }
  return {options:[],extra:0};
 }
 async function checkoutBasket(items){

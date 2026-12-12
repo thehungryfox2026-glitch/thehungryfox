@@ -33,10 +33,22 @@ for(const [name,label] of [['BREAD_OPTIONS','Bread Choice'],['BUNDLE_SIDES','Bun
   for(const option of array(name)){
    const value=typeof option==='string'?option:option.name;
    const expected=typeof option==='string'?0:Math.round(option.price*100);
-   assert.equal(serverOptionPricePence('FEA005',{label,value}),expected,value);
+   assert.equal(serverOptionPricePence(name==='BOTTLED_DRINKS'?'PLT008':'FEA005',{label,value}),expected,value);
   }
  });
 }
+test('included and two-drink choices match, with bottles validated separately',()=>{
+ for(const {name,price} of array('CANNED_DRINKS')){
+  assert.equal(price,name==='Red Bull'?1:0,name);
+  for(const label of ['Drink 1','Drink 2']){
+   assert.equal(serverOptionPricePence('BDL006',{label,value:name}),Math.round(price*100),name);
+   assert.equal(serverOptionPricePence('PLT008',{label,value:name}),null,name);
+  }
+  assert.equal(serverOptionPricePence('CHK005',{label:'Meal Bottled Drink',value:name}),null,name);
+ }
+ assert.equal(array('CANNED_DRINKS').length,14);
+ assert.equal(serverOptionPricePence('BDL006',{label:'Drink 2',value:'Bottle Coke'}),null);
+});
 test('dessert default and all actual desserts pass validation',()=>{
  assert.equal(serverOptionPricePence('FEA005',{label:'Dessert',value:'No Dessert'}),0);
  for(const [id,[name,price]] of Object.entries(MENU).filter(([id])=>id.startsWith('DES'))){
