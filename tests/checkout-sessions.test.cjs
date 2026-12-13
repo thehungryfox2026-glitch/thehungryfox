@@ -37,12 +37,19 @@ function basketOptions(id,variant){
   return {options,extra:variant===2&&['BDL005','BDL006','BND004'].includes(id)?150:50};
  }
  if(id==='BWL004')return {options:[
-  {label:'Doner Type',value:'Mixed Doner'},{label:'Bread Choice',value:'Garlic Naan'},
+  {label:'Doner Type',value:'Mixed Doner'},{label:'Bread Choice',value:'Garlic Naan'},{label:'Seasoning 1',value:'No Seasoning'},
   {label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},{label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},
   {label:'Dip 1',value:'Garlic Mayo'},{label:'Dip 2',value:'Hot Chilli'}
  ],extra:0};
- if(['FEA001','FEA002','FEA005'].includes(id))return {options:[{label:'Meal Side 1',value:'Wedges'}],extra:49};
+ if(['FEA001','FEA002','FEA005'].includes(id))return {options:[{label:'Meal Side 1',value:'Wedges'},{label:'Meal Side 1 Seasoning',value:'Regular Salt'}],extra:49};
  if(id==='FEA003')return {options:[{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'},{label:'Bread Choice',value:'Garlic Naan'}],extra:199};
+ if(['FRS001','FRS002','FRS005','FEA009','FEA010','FEA011','BDL008','BWL001','BWL002','BWL003','BWL005'].includes(id)){
+  return {options:[{label:'Seasoning 1',value:'Chipotle Chilli Salt'}],extra:50};
+ }
+ if(['DON001','DON002','DON003'].includes(id))return {options:[
+  {label:'Doner Spice',value:'Mild'},{label:'Doner Add-on',value:'Peri Peri Pitta Bread'},
+  {label:'Doner Drink',value:variant===2?'Bottle Coke':variant===1?'Red Bull':'No Drink'}
+ ],extra:129+(variant===2?249:variant===1?100:0)};
  if(id==='SD016')return {options:[{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
  if(/^(BGR|WRP)00[1-3]$/.test(id)){
@@ -143,7 +150,10 @@ test('required or nested options cannot be omitted, and repeat platter sides wor
   ['RIC008',[]],['RIC008',[{label:'Fried Rice Choice',value:'Egg'},{label:'Fried Rice Choice',value:'Naga'}]],
   ['RIC001',[standard]],['CHK005',[whole,bottled,season1]],['WRP003',[{label:'Choose Your Sauce',value:'No Sauce'}]],
   ['BWL004',basketOptions('BWL004',0).options.slice(1)],
-  ['FEA005',[]],['FEA003',[]]
+  ['FEA005',[]],['FEA003',[]],
+  ['FEA005',[{label:'Meal Side 1',value:'Fries'}]],
+  ['DON001',[{label:'Doner Spice',value:'Mild'},{label:'Doner Drink',value:'Red Bull'}]],
+  ['BWL004',basketOptions('BWL004',0).options.map(o=>o.label==='Dip 2'?{...o,value:'Garlic Mayo'}:o)]
  ]){
   assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400,productId);
  }

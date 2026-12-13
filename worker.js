@@ -9,7 +9,11 @@ if(outward.startsWith("RM17")){fee=0;zone="Grays";}else if(outward.startsWith("R
 const CUSTOM_MENU_OPTIONS={"sauce":{"No Sauce":0,"Plain Mayo":0,"Hot Honey Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30,"Spicy Mayo":0},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown (1 Pcs)":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Naga":0,"Vegetable":49,"Chicken":99,"Prawn":149}};
 const INCLUDED_SNACK_PRICES={"Mini Singara (Bengali Samosa) (4 Pcs)":0,"Vegetable Spring Roll (3 Pcs)":0,"Vegetable Samosa (3 Pcs)":0,"Halloumi Fries (3 Pcs)":99,"Mozzarella Sticks (2 Pcs)":99,"Prawn Gyoza (3 Pcs)":99,"Vegetable Bao Buns (2pc)":99,"Vegetable Medium Singara (6 Pcs)":199};
 const STANDARD_MEAL_UPGRADE_ITEMS=new Set(["WRP003","SD003","BGR001","WNG001","WRP004","CHK002","SD015","SD001","RIC001","RIC002","WRP001","SD011","WNG002","SD002","WRP005","BGR005","WRP002","BGR003","CHK001","TND001","WRP006","SD012","BGR006","RIC008"]);
-const UPGRADE_SEASONING_PRICES={"No Seasoning":0,"Regular Salt":0,"Chipotle Chilli Salt":50,"Peri Peri":50,"Cajun Dust":50};
+const SEASONING_PRICES={"No Seasoning":0,"Regular Salt":0,"Chipotle Chilli Salt":50,"Peri Peri":50,"Cajun Dust":50};
+const DONER_ITEMS=new Set(["DON001","DON002","DON003"]);
+const DONER_ADD_ON_PRICES={"No Add-on":0,"Fries":99,"Plain Naan":99,"Garlic Naan":99,"Plain Pitta Bread":99,"Peri Peri Pitta Bread":129};
+const DONER_DRINK_PRICES={"No Drink":0,"Water":99,"Coke":99,"Pepsi":99,"Diet Coke":99,"Pepsi Max":99,"Tango Orange":99,"Tango Apple":99,"7UP":99,"Dr Pepper":99,"Red Bull":100,"Lipton Ice Tea Lemon":99,"Lipton Ice Tea Peach":99,"Bottle Coke":249,"Bottle Pepsi":249,"Bottle Pepsi Max":249,"Bottle Diet Coke":249,"Bottle 7UP":249,"Bottle Tango":249};
+const SINGLE_SEASONING_ITEMS=new Set(["FRS001","FRS002","FRS005","FEA009","FEA010","FEA011","BDL008","BWL001","BWL002","BWL003","BWL004","BWL005"]);
 const TWO_SEASONING_ITEMS=new Set(["BDL002","BDL004","BDL005","BDL006","BND004","PLT002"]);
 const STANDALONE_PAID_DIP_ITEMS=new Set(["CHK001","CHK002","WNG001","WNG002","TND001"]);
 const CRISPY_BUNDLES=new Set(["FEA014","FEA015"]);
@@ -42,20 +46,23 @@ function serverOptionPricePence(productId,option){
   if(value==="Hash Brown")return CUSTOM_MENU_OPTIONS.extra["Hash Brown (1 Pcs)"];
   return lookup(CUSTOM_MENU_OPTIONS.extra);
  }
+ if(label==="Doner Add-on")return DONER_ITEMS.has(productId)?lookup(DONER_ADD_ON_PRICES):null;
+ if(label==="Doner Drink")return DONER_ITEMS.has(productId)?lookup(DONER_DRINK_PRICES):null;
+ if(DONER_ITEMS.has(productId)&&label==="Doner Spice")return ["Mild","Chilli and Honey","Hot Naga","MILD","CHILLI & HONEY","NAGA"].includes(value)?0:null;
  if(label==="Wings or Tenders")return CRISPY_BUNDLES.has(productId)&&["3 Wings","2 Chicken Tenders"].includes(value)?0:null;
- if(label==="Fries Seasoning")return (CRISPY_BUNDLES.has(productId)||LOADED_SIDES.has(productId))&&FRIES_SEASONINGS.has(value)?0:null;
+ if(label==="Fries Seasoning")return CRISPY_BUNDLES.has(productId)||LOADED_SIDES.has(productId)?lookup(SEASONING_PRICES):null;
  if(label==="Loaded Extra")return ["FRS010","FRS011"].includes(productId)?lookup(LOADED_EXTRAS):null;
  if(/^Extra Dip [123]$/.test(label))return custom||STANDALONE_PAID_DIP_ITEMS.has(productId)?lookup(CUSTOM_MENU_OPTIONS.dip):null;
  if(label==="Fried Rice Choice")return productId==="RIC008"?lookup(CUSTOM_MENU_OPTIONS.rice):null;
  if(productId==="WRP003"&&label==="Sheekh Kebab Type")return ["Chicken Sheekh","Meat Sheekh"].includes(value)?0:null;
  if(label==="Snack Choice"&&productId==="FEA003")return lookup(INCLUDED_SNACK_PRICES);
- if(TWO_SEASONING_ITEMS.has(productId)&&/^Seasoning [12]$/.test(label))return value==="Peri Peri Salt"?50:lookup(UPGRADE_SEASONING_PRICES);
- if(label==="Meal Fries Seasoning")return STANDARD_MEAL_UPGRADE_ITEMS.has(productId)?lookup(UPGRADE_SEASONING_PRICES):null;
- if(/^Fries [12] Seasoning$/.test(label))return productId==="CHK005"?lookup(UPGRADE_SEASONING_PRICES):null;
+ if(TWO_SEASONING_ITEMS.has(productId)&&/^Seasoning [12]$/.test(label)||SINGLE_SEASONING_ITEMS.has(productId)&&label==="Seasoning 1")return value==="Peri Peri Salt"?50:lookup(SEASONING_PRICES);
+ if(label==="Meal Fries Seasoning")return STANDARD_MEAL_UPGRADE_ITEMS.has(productId)?lookup(SEASONING_PRICES):null;
+ if(/^Fries [12] Seasoning$/.test(label))return productId==="CHK005"?lookup(SEASONING_PRICES):null;
  const sideMatch=label.match(/^Meal Side ([12])( Seasoning)?$/);
  if(sideMatch){
   if(sideMatch[1]!=="1"||!(productId.startsWith("KID")||["FEA001","FEA002","FEA005"].includes(productId)))return null;
-  if(sideMatch[2])return value.length>0&&value.length<=80?0:null;
+  if(sideMatch[2])return productId.startsWith("KID")?(FRIES_SEASONINGS.has(value)?0:null):lookup(SEASONING_PRICES);
   const prices=productId.startsWith("KID")?{"Fries (Small)":0}:{"Fries":0,"Wedges":49,"Cheese Loaded Fries":99,"Cheese Loaded Wedges":149};
   return Object.prototype.hasOwnProperty.call(prices,value)?prices[value]:null;
  }
@@ -72,7 +79,7 @@ function serverOptionPricePence(productId,option){
   if(["BWL002","BWL003"].includes(productId))return HALLOUMI_SIDES.includes(value)?(productId==="BWL002"&&value==="Chilli Cheese Bites (3 Pcs)"?299:0):null;
   return productId==="BWL004"&&MIXED_PLATTER_SIDES.includes(value)?0:null;
  }
- if(label==="Sheekh Kebab Type")return ["BWL001","BWL004"].includes(productId)&&["Chicken Sheekh","Meat Sheekh","Mixed Sheekh"].includes(value)?0:null;
+ if(label==="Sheekh Kebab Type")return ["BWL001","BWL004"].includes(productId)&&["Chicken Sheekh","Meat Sheekh"].includes(value)?0:null;
  if(productId==="BWL004"&&label==="Doner Type")return ["Chicken Doner","Meat Doner","Mixed Doner"].includes(value)?0:null;
  if(productId==="BWL004"&&(label==="Dip 1"||label==="Dip 2"))return INCLUDED_DIP_CHOICES.has(value)?0:null;
  if(["Bread Choice","Bread 2 Choice"].includes(label))return Object.prototype.hasOwnProperty.call(bread,value)?(["FEA003","BWL001","BWL004","BWL005"].includes(productId)?0:bread[value]):null;
@@ -123,6 +130,10 @@ function validNewMenuItemOptions(id,options){
  if(id==="SD016")return options.length===1&&options[0]?.label==="Dip 1"&&INCLUDED_DIP_CHOICES.has(options[0]?.value);
  const count=label=>labels.filter(selected=>selected===label).length;
  if(TWO_SEASONING_ITEMS.has(id)&&[1,2].some(n=>count("Seasoning "+n)!==1))return false;
+ if(SINGLE_SEASONING_ITEMS.has(id)&&count("Seasoning 1")!==1)return false;
+ if(DONER_ITEMS.has(id)&&(count("Doner Add-on")||count("Doner Drink"))){
+  if(["Doner Spice","Doner Add-on","Doner Drink"].some(label=>count(label)!==1)||options.length!==3)return false;
+ }
  if(STANDALONE_PAID_DIP_ITEMS.has(id)&&[1,2,3].some(n=>count("Extra Dip "+n)>1))return false;
  const custom=/^(BGR|WRP)00[1-3]$/.test(id);
  if(custom){
@@ -137,9 +148,9 @@ function validNewMenuItemOptions(id,options){
  if(id==="RIC008"&&(count("Fried Rice Choice")!==1||
     labels.some(label=>!["Fried Rice Choice","Meal Upgrade","Meal Fries Seasoning","Meal Drink"].includes(label))))return false;
  if(id==="FEA003"&&count("Snack Choice")!==1)return false;
- if(["FEA001","FEA002","FEA005"].includes(id)&&count("Meal Side 1")!==1)return false;
+ if(["FEA001","FEA002","FEA005"].includes(id)&&["Meal Side 1","Meal Side 1 Seasoning"].some(label=>count(label)!==1))return false;
  if(id==="BWL004"&&["Doner Type","Bread Choice","Dip 1","Dip 2"].some(label=>count(label)!==1))return false;
- if(id==="BWL004"&&count("Premium Side")!==2)return false;
+ if(id==="BWL004"&&(count("Premium Side")!==2||options.find(o=>o.label==="Dip 1")?.value===options.find(o=>o.label==="Dip 2")?.value))return false;
  const mealLabels=STANDARD_MEAL_UPGRADE_ITEMS.has(id)?["Meal Upgrade","Meal Fries Seasoning","Meal Drink"]:
   id==="CHK005"?["Whole Chicken Meal Upgrade","Fries 1 Seasoning","Fries 2 Seasoning","Meal Bottled Drink"]:[];
  const mealCounts=mealLabels.map(count);

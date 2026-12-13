@@ -107,7 +107,10 @@ test('quarter and half chicken side prices match the options shown',()=>{
 
 test('bowls offer seasoning and the mixed kebab platter has one bread choice',()=>{
  const modal=index.slice(index.indexOf('function openCustomModal(product)'),index.indexOf('function renderSelect(',index.indexOf('function openCustomModal(product)')));
- assert.match(modal,/\['BWL001','BWL002','BWL003','BWL004','BWL005'\]\.includes\(id\)\)\s*\{\s*html \+= renderSelect\('Fries Seasoning'/);
+ for (const id of ['BWL001','BWL002','BWL003','BWL004','BWL005']) {
+  assert.ok(array('SINGLE_SEASONING_ITEMS').has(id));
+  assert.equal(serverOptionPricePence(id,{label:'Seasoning 1',value:'Cajun Dust'}),50);
+ }
  assert.ok(modal.includes('id="sel-bread"'));
  assert.ok(!modal.includes('id="sel-bread_2"'));
 });
@@ -157,5 +160,26 @@ test('new portions, rice, side and roll prices match the website choices',()=>{
  assert.equal(serverOptionPricePence('WRP003',{label:'Choose Your Sauce',value:'Hot Honey Sriracha'}),0);
  for(const dip of ['Plain Mayo','Garlic Mayo','BBQ','Tomato Ketchup','Peri Mayo','Spicy Mayo','Sweet Chilli','Hot Chilli']){
   assert.equal(serverOptionPricePence('WRP003',{label:'Extra Dip 1',value:dip}),30);
+ }
+});
+
+test('all three doners apply the customer menu add-on and drink charges',()=>{
+ const adds={'No Add-on':0,'Fries':99,'Plain Naan':99,'Garlic Naan':99,'Plain Pitta Bread':99,'Peri Peri Pitta Bread':129};
+ assert.deepEqual(array('DONER_ADD_ON_PRICES'),adds);
+ const drinks=array('DONER_DRINK_PRICES');
+ assert.equal(Object.keys(drinks).length,19);
+ for(const id of ['DON001','DON002','DON003']){
+  for(const [value,price] of Object.entries(adds)){
+   assert.equal(serverOptionPricePence(id,{label:'Doner Add-on',value}),price);
+  }
+  for(const [value,price] of Object.entries(drinks)){
+   assert.equal(price,value==='No Drink'?0:value==='Red Bull'?100:value.startsWith('Bottle ')?249:99);
+   assert.equal(serverOptionPricePence(id,{label:'Doner Drink',value}),price);
+  }
+  assert.equal(serverOptionPricePence(id,{label:'Doner Drink',value:'Orange Fruit Shoot'}),null);
+ }
+ for(const id of ['FEA001','FEA002','FEA005']){
+  assert.equal(serverOptionPricePence(id,{label:'Meal Side 1 Seasoning',value:'Regular Salt'}),0);
+  assert.equal(serverOptionPricePence(id,{label:'Meal Side 1 Seasoning',value:'Chipotle Chilli Salt'}),50);
  }
 });
