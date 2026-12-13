@@ -1,0 +1,17 @@
+name: Clear the stalled Fox Rewards publication
+on:
+  push:
+    branches: [recover-fox-rewards-pages]
+permissions:
+  pages: write
+jobs:
+  cancel-stalled-deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Cancel the old deployment
+        run: gh api --method POST repos/thehungryfox2026-glitch/thehungryfox/pages/deployments/f42e6cc6c5e502bf0be541c491e67b7486815d45/cancel
+      - name: Check the old deployment status
+        run: gh api repos/thehungryfox2026-glitch/thehungryfox/pages/deployments/f42e6cc6c5e502bf0be541c491e67b7486815d45 --jq .status
