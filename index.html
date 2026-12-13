@@ -695,30 +695,7 @@
       { name: 'Peri Peri Pitta Bread', price: 0.49 }
     ];
 
-    const SNACK_OPTIONS = [
-      'Mini Singara (Bengali Samosa) (4 Pcs)',
-      'Vegetable Spring Roll (2 Pcs)',
-      'Vegetable Samosa (2 Pcs)',
-      'Medium Singara (2 Pcs)'
-    ];
-
-    const BUNDLE_SIDES = [
-      { name: 'Plain Naan', price: 0 },
-      { name: 'Plain Pitta Bread', price: 0 },
-      { name: 'Beans', price: 0 },
-      { name: 'Coleslaw', price: 0 },
-      { name: 'Mini Singara (4 Pcs)', price: 1.19 },
-      { name: 'Vegetable Spring Roll (2 Pcs)', price: 1.49 },
-      { name: 'Vegetable Samosa (2 Pcs)', price: 1.49 },
-      { name: 'Medium Vegetable Singara (2 Pcs)', price: 1.49 },
-
-      { name: 'Halloumi Fries (2 Pcs)', price: 1.19 },
-      { name: 'Mozzarella Sticks (2 Pcs)', price: 1.19 },
-      { name: 'Garlic Naan', price: 0.99 },
-      { name: 'Peri Peri Pitta Bread', price: 0.49 },
-      { name: 'Onion Rings (4 Pcs)', price: 0.99 },
-      { name: 'Garlic Bread (2 Pcs)', price: 0.99 }
-    ];
+    const SNACK_OPTIONS = {"Mini Singara (Bengali Samosa) (4 Pcs)":0,"Vegetable Spring Roll (3 Pcs)":0,"Vegetable Samosa (3 Pcs)":0,"Halloumi Fries (3 Pcs)":99,"Mozzarella Sticks (2 Pcs)":99,"Prawn Gyoza (3 Pcs)":99,"Vegetable Bao Buns (2pc)":99,"Vegetable Medium Singara (6 Pcs)":199};
 
     const CANNED_DRINKS = [
       { name: 'Water', price: 0 },
@@ -750,7 +727,7 @@
     const HALLOUMI_SIDES = [
       'Mac & Cheese Bites (3 Pcs)', 'Plain Naan', 'Beans', 'Coleslaw', 'Plain Pitta Bread',
       'Peri Peri Pitta Bread', 'Garlic Naan', 'Halloumi Fries (3 Pcs)', 'Onion Rings (4 Pcs)',
-      'Mozzarella Sticks (2 Pcs)', 'Vegetable Samosa (2 Pcs)', 'Vegetable Spring Roll (2 Pcs)',
+      'Mozzarella Sticks (2 Pcs)', 'Vegetable Samosa (3 Pcs)', 'Vegetable Spring Roll (3 Pcs)',
       'Chilli Cheese Bites (3 Pcs)', 'Garlic Bread (2 Pcs)', 'Mini Singara (4 Pcs)', 'Vegetable Bao Buns (2pc)'
     ];
     const MIXED_PLATTER_SIDES = [...HALLOUMI_SIDES, 'Zinger Crisper Strips (3 Pcs)', 'Chicken Nuggets (4 Pcs)'];
@@ -758,9 +735,11 @@
       'Plain Naan':0, 'Beans':0, 'Coleslaw':0, 'Plain Pitta Bread':0, 'Peri Peri Pitta Bread':49, 'Garlic Naan':99,
       'Halloumi Fries (3 Pcs)':99, 'Zinger Crisper Strips (3 Pcs)':99, 'Onion Rings (4 Pcs)':99,
       'Mozzarella Sticks (2 Pcs)':99, 'Chicken Nuggets (4 Pcs)':99, 'Garlic Bread (2 Pcs)':99,
-      'Vegetable Samosa (2 Pcs)':119, 'Vegetable Spring Roll (2 Pcs)':119, 'Mini Singara (4 Pcs)':129,
+      'Vegetable Samosa (3 Pcs)':119, 'Vegetable Spring Roll (3 Pcs)':119, 'Mini Singara (4 Pcs)':129,
       'Chilli Cheese Bites (3 Pcs)':149, 'Vegetable Bao Buns (2pc)':199
     };
+
+    const BUNDLE_SIDES = Object.entries(CHICKEN_SIDE_PRICES).map(([name,pence]) => ({name,price:pence / 100}));
 
     const DIP_OPTIONS = [
       'Plain Mayo',
@@ -1148,17 +1127,17 @@
   },
   {
     "Product_ID": "SD007",
-    "Product_Name": "Vegetable Samosa (4 Pcs)",
+    "Product_Name": "Vegetable Samosa (5 Pcs)",
     "Category": "Premium Sides",
     "Price": 3.49,
-    "Description": "Four vegetable samosas with aromatic spiced filling. Includes 1 free dip."
+    "Description": "Five vegetable samosas with aromatic spiced filling. Includes 1 free dip."
   },
   {
     "Product_ID": "SD008",
-    "Product_Name": "Vegetable Spring Roll (4 Pcs)",
+    "Product_Name": "Vegetable Spring Roll (5 Pcs)",
     "Category": "Premium Sides",
     "Price": 3.49,
-    "Description": "Four vegetable spring rolls. Includes 1 free dip."
+    "Description": "Five vegetable spring rolls. Includes 1 free dip."
   },
   {
     "Product_ID": "SD009",
@@ -1190,10 +1169,10 @@
   },
   {
     "Product_ID": "SD013",
-    "Product_Name": "Medium Singara (4 Pcs)",
+    "Product_Name": "Vegetable Medium Singara (6 Pcs)",
     "Category": "Premium Sides",
     "Price": 3.49,
-    "Description": "Four medium singaras. Includes 1 free dip."
+    "Description": "Six vegetable medium singaras. Includes 1 free dip."
   },
   {
     "Product_ID": "SD014",
@@ -1736,7 +1715,7 @@
     }
 
     function needsModal(productId) {
-      const nonModal = ['RIC001', 'RIC003', 'RIC004', 'RIC005', 'RIC006', 'RIC007', 'BRD001', 'BRD002', 'BRD003', 'BRD004', 'BRD007', 'BRD008', 'BRD009', 'SD005'];
+      const nonModal = ['BGR004', 'RIC003', 'RIC004', 'RIC005', 'RIC006', 'RIC007', 'BRD001', 'BRD002', 'BRD003', 'BRD004', 'BRD007', 'BRD008', 'BRD009', 'SD005'];
       if (productId.startsWith('DES') || productId.startsWith('DRK')) return false;
       return !nonModal.includes(productId);
     }
@@ -1778,34 +1757,66 @@
     }
 
     // Modal Builder per Exact Specification Rules
-    const SIDE_CHOICES = [['Fries',0],['Wedges',0.50],['Cheese Loaded Fries',0.99],['Cheese Loaded Wedges',1.49],['Flavour Rice',0.50]];
-    function mealSideFields(n, prefix) {
-      const id = state.activeItem.product.Product_ID;
-      let choices = SIDE_CHOICES;
-      if (prefix === 'included' && id.startsWith('KID')) choices = [['Fries (Small)',0]];
-      if (prefix === 'included' && ['FEA001','FEA002'].includes(id)) choices = SIDE_CHOICES.filter(([name]) => name !== 'Flavour Rice');
-      return Array.from({length:n},(_,i)=>`<div class="space-y-1"><label class="block text-xs font-bold text-slate-200">Choose Meal Side${n>1?' '+(i+1):''}</label><select class="meal-side-choice w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white" data-prefix="${prefix}" data-portion="${i+1}" onchange="this.nextElementSibling.classList.toggle('hidden',this.value==='Flavour Rice');updateModalPrice()">${choices.map(([name,price])=>`<option value="${name}" data-price="${price}">${name}${price?' (+'+formatGBP(price)+')':' (Included)'}</option>`).join('')}</select><div>${renderSelect('Side Seasoning',prefix+'_side_season_'+(i+1),SEASONING_OPTIONS)}</div></div>`).join('');
-    }
-    function activeMealSides() {
-      return [...document.querySelectorAll('.meal-side-choice')].filter(el=>el.dataset.prefix==='included'||document.getElementById(el.dataset.prefix+'-upgrade-chk')?.checked);
+    const SIDE_CHOICES = [['Fries',0],['Wedges',0.49],['Cheese Loaded Fries',0.99],['Cheese Loaded Wedges',1.49]];
+    function mealSideFields(id) {
+      const kids = id.startsWith('KID');
+      const choices = kids ? [['Fries (Small)',0]] : SIDE_CHOICES;
+      const placeholder = kids ? '' : '<option value="" data-price="0">Choose one side</option>';
+      return `<div class="space-y-1"><label class="block text-xs font-bold text-slate-200" for="meal-side-choice">Choose Meal Side</label><select id="meal-side-choice" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white" onchange="updateModalPrice()">${placeholder}${choices.map(([name,price])=>`<option value="${name}" data-price="${price}">${name}${price?' (+'+formatGBP(price)+')':' (Included)'}</option>`).join('')}</select>${kids ? renderSelect('Side Seasoning','meal-side-seasoning',SEASONING_OPTIONS) :
+        `<div id="included-side-seasoning" hidden>${pricedChoice('Meal Side 1 Seasoning', SEASONING_PRICES, 'Choose seasoning')}</div>`}</div>`;
     }
 
-    const NEW_MENU_OPTIONS = {"sauce":{"No Sauce":0,"Plain Mayo":0,"Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30,"Spicy Mayo":0},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Vegetable":50,"Chicken":100,"Prawn":150}};
-    const MATCHED_MEAL_UPGRADE_ITEMS = new Set(['BGR004', 'BGR005', 'BGR006', 'WRP004', 'WRP005', 'WRP006']);
+    const NEW_MENU_OPTIONS = {"sauce":{"No Sauce":0,"Plain Mayo":0,"Hot Honey Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30,"Spicy Mayo":0},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown (1 Pcs)":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Naga":0,"Vegetable":49,"Chicken":99,"Prawn":149}};
+    const STANDARD_MEAL_UPGRADE_ITEMS = new Set(["WRP003","SD003","BGR001","WNG001","WRP004","CHK002","SD015","SD001","RIC001","RIC002","WRP001","SD011","WNG002","SD002","WRP005","BGR005","WRP002","BGR003","CHK001","TND001","WRP006","SD012","BGR006","RIC008"]);
+    const SEASONING_PRICES = {"No Seasoning":0,"Regular Salt":0,"Chipotle Chilli Salt":50,"Peri Peri":50,"Cajun Dust":50};
+    const DONER_ITEMS = new Set(["DON001","DON002","DON003"]);
+    const DONER_ADD_ON_PRICES = {"No Add-on":0,"Fries":99,"Plain Naan":99,"Garlic Naan":99,"Plain Pitta Bread":99,"Peri Peri Pitta Bread":129};
+    const DONER_DRINK_PRICES = {"No Drink":0,"Water":99,"Coke":99,"Pepsi":99,"Diet Coke":99,"Pepsi Max":99,"Tango Orange":99,"Tango Apple":99,"7UP":99,"Dr Pepper":99,"Red Bull":100,"Lipton Ice Tea Lemon":99,"Lipton Ice Tea Peach":99,"Bottle Coke":249,"Bottle Pepsi":249,"Bottle Pepsi Max":249,"Bottle Diet Coke":249,"Bottle 7UP":249,"Bottle Tango":249};
+    const SINGLE_SEASONING_ITEMS = new Set(["FRS001","FRS002","FRS005","FEA009","FEA010","FEA011","BDL008","BWL001","BWL002","BWL003","BWL004","BWL005"]);
+    const TWO_SEASONING_ITEMS = new Set(['BDL002','BDL004','BDL005','BDL006','BND004','PLT002']);
+    const STANDALONE_PAID_DIP_ITEMS = new Set(['CHK001','CHK002','WNG001','WNG002','TND001']);
+    const DESSERT_ADDON_ITEMS = new Set(['FEA001','FEA002','FEA003','FEA005','BDL002','BDL004','BDL006','BND004','PLT001','PLT002','PLT003']);
     const CRISPY_BUNDLES = new Set(['FEA014', 'FEA015']);
     const LOADED_SIDES = new Set(['FRS010', 'FRS011', 'FRS012']);
     const LOADED_EXTRAS = {'Cheese Sauce':100, '2 Chicken Tenders':200};
 
+    function pricedChoice(label, choices, placeholder = '') {
+      const options = Object.entries(choices).map(([name, pence]) =>
+        `<option value="${esc(name)}" data-pence="${pence}">${esc(name)}${pence ? ' (+' + formatGBP(pence / 100) + ')' : ''}</option>`).join('');
+      return `<label class="block space-y-1"><span>${label}</span><select class="w-full bg-[#0b1326] rounded-lg p-2.5" data-menu-option="${label}">${placeholder ? '<option value="">' + placeholder + '</option>' : ''}${options}</select></label>`;
+    }
+
+    function mealUpgradeFields(id) {
+      const whole = id === 'CHK005';
+      if (!whole && !STANDARD_MEAL_UPGRADE_ITEMS.has(id)) return '';
+      const label = whole ? 'Whole Chicken Meal Upgrade' : 'Meal Upgrade';
+      const name = whole ? '2 Fries & Bottled Drink (+£6.50)' : 'Fries & Drink (+£1.99)';
+      const drinks = whole
+        ? Object.fromEntries(BOTTLED_DRINKS.map(name => [name,0]))
+        : Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]));
+      return `<fieldset class="mt-4 space-y-2"><label class="block"><input type="checkbox" id="new-menu-meal" data-menu-option="${label}" data-pence="${whole ? 650 : 199}" value="${esc(name)}"> Make It a Meal — ${esc(name)}</label><div id="new-menu-meal-fields" hidden>` +
+        (whole ? pricedChoice('Fries 1 Seasoning', SEASONING_PRICES, 'Choose seasoning for fries 1') +
+          pricedChoice('Fries 2 Seasoning', SEASONING_PRICES, 'Choose seasoning for fries 2')
+          : pricedChoice('Meal Fries Seasoning', SEASONING_PRICES, 'Choose fries seasoning')) +
+        pricedChoice(whole ? 'Meal Bottled Drink' : 'Meal Drink', drinks, 'Choose your drink') + '</div></fieldset>';
+    }
+
+    function paidDipFields() {
+      return '<fieldset class="space-y-2"><legend>Want Some Dips? Up to 3</legend>' +
+        [1,2,3].map(i => pricedChoice('Extra Dip ' + i, NEW_MENU_OPTIONS.dip)).join('') + '</fieldset>';
+    }
+
     function customMenuFields(id) {
-      if (id !== 'RIC008' && !MATCHED_MEAL_UPGRADE_ITEMS.has(id) && !/^(BGR|WRP)00[1-3]$/.test(id) && !CRISPY_BUNDLES.has(id) && !LOADED_SIDES.has(id)) return '';
-      const select = (label, choices, placeholder = '') => {
-        const options = Object.entries(choices).map(([name, pence]) =>
-          `<option value="${esc(name)}" data-pence="${pence}">${esc(name)}${pence ? ' (+' + formatGBP(pence / 100) + ')' : ''}</option>`).join('');
-        return `<label class="block space-y-1"><span>${label}</span><select class="w-full bg-[#0b1326] rounded-lg p-2.5" data-menu-option="${label}">${placeholder ? '<option value="">' + placeholder + '</option>' : ''}${options}</select></label>`;
-      };
-      if (id === 'RIC008') return select('Fried Rice Choice', NEW_MENU_OPTIONS.rice, 'Choose your fried rice');
+      if (id !== 'RIC008' && !DONER_ITEMS.has(id) && !/^(BGR00[56]|WRP00[456])$/.test(id) && !/^(BGR|WRP)00[1-3]$/.test(id) && !CRISPY_BUNDLES.has(id) && !LOADED_SIDES.has(id)) return '';
+      const select = pricedChoice;
+      if (id === 'RIC008') return select('Fried Rice Choice', NEW_MENU_OPTIONS.rice, 'Choose your fried rice') + mealUpgradeFields(id);
+      if (DONER_ITEMS.has(id)) {
+        return select('Doner Spice', {'Mild':0,'Chilli and Honey':0,'Hot Naga':0}, 'Choose spice') +
+          select('Doner Add-on', DONER_ADD_ON_PRICES) + select('Doner Drink', DONER_DRINK_PRICES);
+      }
+      if (/^(BGR00[56]|WRP00[456])$/.test(id)) return mealUpgradeFields(id);
       const drinks = Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]));
-      const seasoning = (label = 'Fries Seasoning') => select(label, Object.fromEntries(SEASONING_OPTIONS.map(name => [name,0])));
+      const seasoning = () => select('Fries Seasoning', SEASONING_PRICES, 'Choose fries seasoning');
       const extraField = (name, pence, label) =>
         `<label class="block"><input type="checkbox" data-menu-option="${label}" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`;
       if (CRISPY_BUNDLES.has(id)) {
@@ -1816,30 +1827,31 @@
         return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras</legend>' +
           Object.entries(LOADED_EXTRAS).map(([name,pence]) => extraField(name,pence,'Loaded Extra')).join('') + '</fieldset>');
       }
-      const mealFields = '<label class="block"><input type="checkbox" id="new-menu-meal" data-menu-option="Meal Upgrade" data-pence="199" value="Fries &amp; Drink (+£1.99)"> Make It a Meal (+£1.99) — Fries &amp; Canned Drink</label>' +
-        '<div id="new-menu-meal-fields" hidden>' + seasoning('Meal Fries Seasoning') + select('Meal Drink', drinks) + '</div>';
-      if (MATCHED_MEAL_UPGRADE_ITEMS.has(id)) return mealFields;
       let fields = id === 'WRP003' ? select('Sheekh Kebab Type', {'Chicken Sheekh':0,'Meat Sheekh':0}, 'Choose chicken or meat') : '';
       fields += select('Choose Your Sauce', NEW_MENU_OPTIONS.sauce, 'Choose one sauce');
-      fields += mealFields;
-      fields += '<fieldset class="space-y-2"><legend>Want Any Extras?</legend><label class="block"><input type="checkbox" id="new-menu-no-extras" checked> No Extras</label>' +
+      fields += mealUpgradeFields(id);
+      fields += `<fieldset class="space-y-2"><legend>Want Any Extras?</legend><label class="block"><input type="checkbox" id="new-menu-no-extras"${id === 'WRP003' ? ' data-menu-option="Extra" data-pence="0" value="No Extras"' : ' checked'}> No Extras</label>` +
         Object.entries(NEW_MENU_OPTIONS.extra)
-          .filter(([name]) => id === 'WRP003' || !name.includes(id.startsWith('BGR') ? '(For Wraps)' : '(For Burgers)'))
+          .filter(([name]) => id === 'WRP003' ? !name.includes('(For ') : !name.includes(id.startsWith('BGR') ? '(For Wraps)' : '(For Burgers)'))
           .map(([name,pence]) => extraField(name,pence,'Extra')).join('') + '</fieldset>';
-      fields += '<fieldset class="space-y-2"><legend>Want Some Dips? Up to 3</legend>' +
-        [1,2,3].map(i => select('Extra Dip ' + i, NEW_MENU_OPTIONS.dip)).join('') + '</fieldset>';
-      return fields;
+      return fields + paidDipFields();
     }
 
     function selectedNewMenuOptions(requireChoices = false) {
       const meal = document.getElementById('new-menu-meal');
       const mealFields = document.getElementById('new-menu-meal-fields');
       if (mealFields) mealFields.hidden = !meal.checked;
+      const sideSeasoning = document.getElementById('included-side-seasoning');
+      if (sideSeasoning) sideSeasoning.hidden = !document.getElementById('meal-side-choice').value;
       const options = [];
+      if (requireChoices && state.activeItem.product.Product_ID === 'WRP003' &&
+          !document.querySelector('#modal-options-container [data-menu-option="Extra"]:checked')) {
+        throw Error('Please choose your extras or select No Extras.');
+      }
       for (const field of document.querySelectorAll('#modal-options-container [data-menu-option]')) {
         const label = field.dataset.menuOption;
         if (field.type === 'checkbox' && !field.checked) continue;
-        if ((label === 'Meal Drink' || label === 'Meal Fries Seasoning') && !meal?.checked) continue;
+        if (field.closest('#new-menu-meal-fields[hidden], #included-side-seasoning[hidden]')) continue;
         if (!field.value) {
           if (requireChoices) throw Error('Please select ' + label.toLowerCase() + '.');
           continue;
@@ -1868,9 +1880,10 @@
         c.onchange = event => {
           const noExtras = document.getElementById('new-menu-no-extras');
           if (noExtras) {
-            const extras = [...c.querySelectorAll('[data-menu-option="Extra"]')];
+            const extras = [...c.querySelectorAll('[data-menu-option="Extra"]')].filter(extra => extra !== noExtras);
             if (event.target === noExtras && noExtras.checked) extras.forEach(extra => { extra.checked = false; });
-            noExtras.checked = !extras.some(extra => extra.checked);
+            if (id !== 'WRP003') noExtras.checked = !extras.some(extra => extra.checked);
+            else if (extras.some(extra => extra.checked)) noExtras.checked = false;
           }
           updateModalPrice();
         };
@@ -1879,19 +1892,17 @@
         document.getElementById('custom-modal').classList.add('flex');
         return;
       }
-      c.onchange = null;
+      c.onchange = updateModalPrice;
 
       // 1. Product-specific choices
-      if (['DON001', 'DON002', 'DON003'].includes(id)) {
-        html += renderSelect('Doner Spice', 'doner_spice', DONER_SPICE_OPTIONS);
-      } else if (['FEA003', 'FEA006', 'FEA007', 'FEA012', 'BDL008'].includes(id)) {
+      if (['FEA003', 'FEA006', 'FEA007', 'FEA012', 'BDL008'].includes(id)) {
         html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS);
         html += renderSelect('Doner Spice', 'doner_spice', DONER_SPICE_OPTIONS);
       }
 
-      if (['BWL001', 'BWL004'].includes(id)) html += renderSelect('Sheekh Kebab Type', 'sheekh_type', id === 'BWL001' ? ['Chicken Sheekh', 'Meat Sheekh'] : ['Chicken Sheekh', 'Meat Sheekh', 'Mixed Sheekh']);
+      if (['BWL001', 'BWL004'].includes(id)) html += renderSelect('Sheekh Kebab Type', 'sheekh_type', ['Chicken Sheekh', 'Meat Sheekh']);
       if (id === 'BWL005') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS);
-      if (id === 'BWL004') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS);
+      if (id === 'BWL004') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS, 'Choose doner meat');
       if (id === 'RIC002') {
         html += `
           <div class="space-y-1">
@@ -1906,7 +1917,9 @@
       }
 
       if (['FEA003', 'FEA006', 'FEA008'].includes(id)) {
-        html += renderSelect('Snack Choice', 'snack_choice', SNACK_OPTIONS);
+        html += id === 'FEA003' ? pricedChoice('Snack Choice', SNACK_OPTIONS, 'Choose one snack') : renderSelect('Snack Choice', 'snack_choice', [
+          'Mini Singara (Bengali Samosa) (4 Pcs)', 'Vegetable Spring Roll (3 Pcs)', 'Vegetable Samosa (3 Pcs)', 'Vegetable Medium Singara (6 Pcs)'
+        ]);
       }
 
       // 2. Wing cooking type
@@ -1925,7 +1938,9 @@
         html += renderSelect('Tender Flavour', 'flavour_1', CHICKEN_FLAVOURS);
       } else if (id === 'KID005') {
         html += renderSelect('Chicken Flavour', 'flavour_1', KIDS_FLAVOURS);
-      } else if (['PLT001', 'PLT003', 'PLT009', 'BDL001', 'BDL002', 'BDL003', 'BDL004', 'BDL005'].includes(id)) {
+      } else if (['BDL002','BDL004'].includes(id)) {
+        html += renderSelect('Choose Your Flavour', 'flavour_1', CHICKEN_FLAVOURS);
+      } else if (['PLT001', 'PLT003', 'PLT009', 'BDL001', 'BDL003', 'BDL005'].includes(id)) {
         html += `
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -1963,12 +1978,17 @@
       }
 
       // 4. Fries / Wedges Seasoning
-      if (['FRS001', 'FRS002', 'FRS005', 'FEA004', 'FEA005', 'FEA006', 'FEA012', 'FEA013'].includes(id)) {
+      if (TWO_SEASONING_ITEMS.has(id)) {
+        html += pricedChoice('Seasoning 1', SEASONING_PRICES, 'Choose fries seasoning 1');
+        html += pricedChoice('Seasoning 2', SEASONING_PRICES, 'Choose fries seasoning 2');
+      } else if (SINGLE_SEASONING_ITEMS.has(id)) {
+        html += pricedChoice('Seasoning 1', SEASONING_PRICES, 'Choose seasoning');
+      } else if (['FEA004', 'FEA006', 'FEA012', 'FEA013'].includes(id)) {
         html += renderSelect(id.includes('Wedges') || id === 'FRS005' ? 'Wedges Seasoning' : 'Fries Seasoning', 'seasoning_1', SEASONING_OPTIONS);
-      } else if (['FRS003', 'FRS004', 'FRS006', 'FRS007', 'FRS008', 'FRS009', 'FEA009', 'FEA010', 'FEA011'].includes(id)) {
+      } else if (['FRS003', 'FRS004', 'FRS006', 'FRS007', 'FRS008', 'FRS009'].includes(id)) {
         // Enforce exact loaded order: Seasoning -> Drizzle -> Dip -> Drink
         html += renderSelect(id.includes('Wedges') ? 'Wedges Seasoning' : 'Fries Seasoning', 'seasoning_1', SEASONING_OPTIONS);
-      } else if (['BDL001', 'BDL003', 'BDL005', 'BDL006', 'BDL007', 'BND004'].includes(id)) {
+      } else if (['BDL001', 'BDL003', 'BDL007'].includes(id)) {
         html += `
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -1985,16 +2005,6 @@
             </div>
           </div>
         `;
-      } else if (['PLT002', 'BDL002', 'BDL004'].includes(id)) {
-        html += `
-          <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-200 uppercase">Fries seasonings (2 portions per choice)</label>
-            <div class="grid grid-cols-2 gap-2">
-              <div><span class="text-[10px] text-slate-400 block mb-0.5">Seasoning 1</span><select id="sel-seasoning_1" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">${SEASONING_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}</select></div>
-              <div><span class="text-[10px] text-slate-400 block mb-0.5">Seasoning 2</span><select id="sel-seasoning_2" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">${SEASONING_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}</select></div>
-            </div>
-          </div>
-        `;
       }
 
       if (id === 'PLT008') {
@@ -2002,14 +2012,13 @@
       }
 
       // Cheese-loaded upgrade for regular fries. The selected number is the number of fries portions upgraded.
-      const friesUpgradePortions = { FEA005:1, BDL005:2, BDL006:2, BND004:2 };
+      const friesUpgradePortions = { BDL005:2, BDL006:2, BND004:2 };
       if (friesUpgradePortions[id] && !id.startsWith('KID')) {
         const maxLoaded = friesUpgradePortions[id];
         html += '<div class="space-y-1"><label class="block text-xs font-bold text-slate-200 uppercase">Cheese-Loaded Fries Upgrade</label><select id="sel-fries_upgrade_qty" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">' + Array.from({length:maxLoaded+1},(_,n)=>'<option value="'+n+'">'+(n===0?'Keep all regular': 'Load '+n+' portion'+(n===1?'':'s')+' (+'+formatGBP(n*0.99)+')')+'</option>').join('') + '</select><p class="text-[10px] text-slate-400">Adds cheese only. Existing fries seasoning choices remain unchanged. +£0.99 per portion.</p></div>';
       }
 
-      if (id.startsWith('KID') || ['FEA001','FEA002'].includes(id)) html += mealSideFields(1,'included');
-      if (id === 'BDL008') html += renderSelect('Fries Seasoning','seasoning_1',SEASONING_OPTIONS);
+      if (id.startsWith('KID') || ['FEA001','FEA002','FEA005'].includes(id)) html += mealSideFields(id);
       // 5. Choose drizzle (Only for loaded items and Chicken Rice Bowl)
       if (['FRS003', 'FRS004', 'FRS006', 'FRS007', 'FRS008', 'FRS009', 'RIC002', 'FEA009', 'FEA010', 'FEA011'].includes(id)) {
         html += renderSelect('Chicken Drizzle', 'drizzle', DRIZZLE_OPTIONS);
@@ -2033,34 +2042,40 @@
       }
 
       // 7. Choose bread
-      const selectedBreadOptions = ['BWL001','BWL004','BWL005'].includes(id) ? BREAD_OPTIONS.map(b=>({...b,price:0})) : BREAD_OPTIONS;
+      const selectedBreadOptions = ['FEA003','BWL001','BWL004','BWL005'].includes(id) ? BREAD_OPTIONS.map(b=>({...b,price:0})) : BREAD_OPTIONS;
       if (['FEA003', 'BWL001', 'BWL004', 'BWL005'].includes(id)) {
         html += `
           <div class="space-y-1">
             <label class="block text-xs font-bold text-slate-200 uppercase">Choose Bread</label>
             <select id="sel-bread" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
+              ${id === 'BWL004' ? '<option value="" data-price="0">Choose one bread</option>' : ''}
               ${selectedBreadOptions.map(b => `<option value="${b.name}" data-price="${b.price}">${b.name} ${b.price > 0 ? '(+' + formatGBP(b.price) + ')' : '(Free)'}</option>`).join('')}
             </select>
           </div>
         `;
       }
 
-      if (['BWL001','BWL002','BWL003','BWL004','BWL005'].includes(id)) {
-        html += renderSelect('Fries Seasoning', 'seasoning_1', SEASONING_OPTIONS);
-      }
       if (['BWL002', 'BWL003', 'BWL004'].includes(id)) {
-        html += renderSelect('Included Side', 'premium_side', id === 'BWL004' ? MIXED_PLATTER_SIDES : HALLOUMI_SIDES);
-        if (id === 'BWL004') html += renderSelect('Second Included Side', 'premium_side_2', MIXED_PLATTER_SIDES);
+        if (id === 'BWL002') {
+          html += pricedChoice('Premium Side', Object.fromEntries(HALLOUMI_SIDES.map(name => [name, name === 'Chilli Cheese Bites (3 Pcs)' ? 299 : 0])));
+        } else {
+          html += renderSelect('Included Side', 'premium_side', id === 'BWL004' ? MIXED_PLATTER_SIDES : HALLOUMI_SIDES, id === 'BWL004' ? 'Choose your first side' : '');
+          if (id === 'BWL004') html += renderSelect('Second Included Side', 'premium_side_2', MIXED_PLATTER_SIDES, 'Choose your second side');
+        }
       }
       if (['BWL001','BWL002','BWL005'].includes(id)) html += renderSelect('Included Dip', 'dip_1', DIP_OPTIONS);
-      if (['BWL003','BWL004'].includes(id)) { html += renderSelect('Included Dip 1','dip_1',DIP_OPTIONS); if (id === 'BWL004') html += renderSelect('Included Dip 2','dip_2',DIP_OPTIONS); }
+      if (id === 'BWL003') html += renderSelect('Included Dip', 'dip_1', DIP_OPTIONS);
+      if (id === 'BWL004') {
+        html += renderSelect('Included Dip 1', 'dip_1', DIP_OPTIONS, 'Choose your first dip');
+        html += renderSelect('Included Dip 2', 'dip_2', DIP_OPTIONS, 'Choose your second dip');
+      }
       // 8. Choose dip
       if (['PLT004', 'PLT005', 'PLT006', 'PLT007'].includes(id)) {
         html += renderSelect('Included Dip 1', 'dip_1', DIP_OPTIONS);
         html += renderSelect('Included Dip 2', 'dip_2', DIP_OPTIONS);
         html += renderSelect('Included Dip 3', 'dip_3', DIP_OPTIONS);
-      } else if (['FEA003', 'FEA009', 'FEA010', 'FEA011', 'BDL008', 'BRD005', 'BRD006'].includes(id) || id === 'SD015' || product.Category === 'Premium Sides') {
-        html += renderSelect((id === 'SD015' || product.Category === 'Premium Sides') ? 'Included Free Dip' : id === 'FEA003' ? 'Choose Large Dip' : 'Choose Dip', 'dip_1', DIP_OPTIONS);
+      } else if (['FEA003', 'FEA009', 'FEA010', 'FEA011', 'BDL008', 'BRD005', 'BRD006'].includes(id) || ['SD014','SD015'].includes(id) || product.Category === 'Premium Sides') {
+        html += renderSelect((['SD014','SD015'].includes(id) || product.Category === 'Premium Sides') ? 'Included Free Dip' : id === 'FEA003' ? 'Choose Large Dip' : 'Choose Dip', 'dip_1', DIP_OPTIONS);
       } else if (['BDL005', 'BDL007'].includes(id)) {
         html += `
           <div class="grid grid-cols-2 gap-2">
@@ -2122,9 +2137,8 @@
         html += renderSelect('Bottled Drink 2', 'drink_2', BOTTLED_DRINKS);
       }
 
-      // Unified optional paid add-ons for Solo Buldak Fire Noodles and all three doner kebabs.
-      // All add-ons are optional, start at quantity zero, and have no maximum quantity.
-      if (['NDL001', 'NDL002', 'DON001', 'DON002', 'DON003'].includes(id)) {
+      // Website noodle add-ons remain independent of the doner menu.
+      if (['NDL001', 'NDL002'].includes(id)) {
         const addOns = [
           ['Fried Egg', 0.99],
           ['Fries', 0.99],
@@ -2134,9 +2148,9 @@
           ['Garlic Naan', 1.49],
           ['Peri Peri Pitta Bread', 0.99],
           ['Mini Singara (4 Pcs)', 1.19],
-          ['Vegetable Spring Roll (2 Pcs)', 1.49],
-          ['Vegetable Samosa (2 Pcs)', 1.49],
-          ['Medium Vegetable Singara (2 Pcs)', 1.49]
+          ['Vegetable Spring Roll (3 Pcs)', 1.49],
+          ['Vegetable Samosa (3 Pcs)', 1.49],
+          ['Vegetable Medium Singara (6 Pcs)', 1.49]
         ];
         html += '<div class="mt-4 p-3.5 bg-[#060e20] border border-slate-800 rounded-xl space-y-3"><div><p class="font-bold text-xs text-orange-400">Choose your add-ons</p><p class="text-[11px] text-slate-400 mt-1">All extras are optional and charged at the prices shown. Select No Add-on or enter a quantity for any extras you want.</p></div><label class="flex items-center gap-2 text-xs text-slate-200 font-semibold"><input type="checkbox" id="no-optional-addons" checked onchange="handleNoOptionalAddonsChange(this)" class="w-4 h-4 rounded bg-[#0b1326] border-slate-700" /> No Add-on</label><div id="optional-addon-list" class="max-h-56 overflow-y-auto overscroll-contain pr-1 space-y-2">' +
           addOns.map(a => {
@@ -2147,8 +2161,7 @@
           '</div></div>';
       }
 
-      // Optional dessert choice for Special Featured, Sharing Platters and Ultimate Share Bundles only.
-      if (['Special Featured', "Fox's Bowls & Platters", 'Ultimate Share Bundles'].includes(product.Category)) {
+      if (DESSERT_ADDON_ITEMS.has(id)) {
         html += `
           <div class="space-y-1">
             <label class="block text-xs font-bold text-slate-200 uppercase">Got Room For Dessert?</label>
@@ -2160,55 +2173,8 @@
         `;
       }
 
-      // Solo Chicken Optional Meal Upgrade
-      if (['CHK001', 'CHK002', 'WNG001', 'WNG002', 'TND001', 'SD001', 'SD002', 'SD003', 'SD011', 'SD012', 'SD014', 'SD015', 'RIC002'].includes(id)) {
-        html += `
-          <div class="mt-4 p-3.5 bg-[#060e20] border border-slate-800 rounded-xl space-y-3">
-            <label class="flex items-center gap-2 cursor-pointer font-bold text-xs text-orange-400">
-              <input type="checkbox" id="solo-upgrade-chk" onchange="handleSoloMealToggle()" class="w-4 h-4 text-orange-500 rounded bg-[#0b1326] border-slate-700" />
-              Make it a Meal (+£1.99) — Includes ${['SD014','RIC002'].includes(id) ? 'Fries' : 'Meal Side'} & Canned Drink
-            </label>
-            <div id="solo-upgrade-fields" class="hidden space-y-2 pt-2 border-t border-slate-800">
-              ${id === 'RIC002' ? renderSelect('Fries Seasoning','meal_seasoning',SEASONING_OPTIONS) : id === 'SD014' ? `              <div>
-                <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Fries Seasoning</label>
-                <select id="sel-meal_seasoning" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">
-                  ${SEASONING_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Cheese-Loaded Fries Upgrade</label>
-                <select id="sel-meal_fries_upgrade_qty" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white"><option value="0">Keep regular fries</option><option value="1">Loaded Fries (+£0.99)</option></select>
-              </div>
-` : mealSideFields(1,'solo')}
-              <div>
-                <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Canned Drink</label>
-                <select id="sel-meal_drink" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">
-                  ${CANNED_DRINKS.map(d => `<option value="${d.name}" data-price="${d.price}">${d.name} ${d.price > 0 ? '(+' + formatGBP(d.price) + ')' : ''}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      } else if (id === 'CHK005') {
-        // Whole Chicken Meal Upgrade (+£6.50)
-        html += `
-          <div class="mt-4 p-3.5 bg-[#060e20] border border-slate-800 rounded-xl space-y-3">
-            <label class="flex items-center gap-2 cursor-pointer font-bold text-xs text-orange-400">
-              <input type="checkbox" id="whole-upgrade-chk" onchange="handleWholeMealToggle()" class="w-4 h-4 text-orange-500 rounded bg-[#0b1326] border-slate-700" />
-              Whole Chicken Meal (+£6.50) — Includes 2 Meal Sides & Bottled Drink
-            </label>
-            <div id="whole-upgrade-fields" class="hidden space-y-2 pt-2 border-t border-slate-800">
-              ${mealSideFields(2,'whole')}
-              <div>
-                <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Bottled Drink</label>
-                <select id="sel-whole_drink" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2 text-xs text-white">
-                  ${BOTTLED_DRINKS.map(b => `<option value="${b}">${b}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }
+      html += mealUpgradeFields(id);
+      if (STANDALONE_PAID_DIP_ITEMS.has(id)) html += paidDipFields();
 
       c.innerHTML = html;
       c.scrollTop = 0;
@@ -2247,29 +2213,16 @@
       updateModalPrice();
     }
 
-    function renderSelect(label, id, options) {
+    function renderSelect(label, id, options, placeholder = '') {
       return `
         <div class="space-y-1">
           <label class="block text-xs font-bold text-slate-200 uppercase">${esc(label)}</label>
           <select id="sel-${id}" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-orange-500">
+            ${placeholder ? `<option value="">${esc(placeholder)}</option>` : ''}
             ${options.map(opt => `<option value="${esc(opt)}">${esc(opt)}</option>`).join('')}
           </select>
         </div>
       `;
-    }
-
-    function handleSoloMealToggle() {
-      const chk = document.getElementById('solo-upgrade-chk').checked;
-      const f = document.getElementById('solo-upgrade-fields');
-      if (chk) f.classList.remove('hidden'); else f.classList.add('hidden');
-      updateModalPrice();
-    }
-
-    function handleWholeMealToggle() {
-      const chk = document.getElementById('whole-upgrade-chk').checked;
-      const f = document.getElementById('whole-upgrade-fields');
-      if (chk) f.classList.remove('hidden'); else f.classList.add('hidden');
-      updateModalPrice();
     }
 
     function changeModalQuantity(delta) {
@@ -2308,29 +2261,11 @@
       const generalFriesUpgrade = document.getElementById('sel-fries_upgrade_qty');
       if (generalFriesUpgrade) total += Math.max(0, Number(generalFriesUpgrade.value) || 0) * 0.99;
 
-      const soloChk = document.getElementById('solo-upgrade-chk');
-      if (soloChk && soloChk.checked) {
-        total += 1.99;
-        const mDrink = document.getElementById('sel-meal_drink');
-        if (mDrink) {
-          total += Number(mDrink.options[mDrink.selectedIndex]?.getAttribute('data-price') || 0);
-        }
-      }
-
       document.querySelectorAll('.optional-addon-qty').forEach(input => { total += Math.max(0, Math.floor(Number(input.value) || 0)) * Number(input.dataset.price || 0); });
       document.querySelectorAll('.addon-drink-qty').forEach(input => { total += Math.max(0, Math.floor(Number(input.value) || 0)) * Number(input.dataset.surcharge || 0); });
 
-      const mealFriesUpgrade = document.getElementById('sel-meal_fries_upgrade_qty');
-      if (soloChk && soloChk.checked && mealFriesUpgrade) total += Math.max(0, Number(mealFriesUpgrade.value) || 0) * 0.99;
-
-      const wholeChk = document.getElementById('whole-upgrade-chk');
-      if (wholeChk && wholeChk.checked) {
-        total += 6.50;
-        const wholeFriesUpgrade = document.getElementById('sel-whole_fries_upgrade_qty');
-        if (wholeFriesUpgrade) total += Math.max(0, Number(wholeFriesUpgrade.value) || 0) * 0.99;
-      }
-
-      activeMealSides().forEach(el=>{total += Number(el.selectedOptions[0].dataset.price);});
+      const mealSide = document.getElementById('meal-side-choice');
+      if (mealSide) total += Number(mealSide.selectedOptions[0].dataset.price);
       const dessertSel = document.getElementById('sel-dessert');
       if (dessertSel) total += Number(dessertSel.options[dessertSel.selectedIndex]?.getAttribute('data-price') || 0);
 
@@ -2348,6 +2283,19 @@
       const p = state.activeItem.product;
       let opts;
       try { opts = selectedNewMenuOptions(true); } catch (error) { alert(error.message); return; }
+      if (document.getElementById('meal-side-choice')?.value === '') {
+        alert('Please choose one meal side.');
+        return;
+      }
+      if (p.Product_ID === 'BWL004' &&
+          ['doner_type','bread','premium_side','premium_side_2','dip_1','dip_2'].some(id => !document.getElementById('sel-' + id).value)) {
+        alert('Please choose your doner meat, one bread, two sides and two dips.');
+        return;
+      }
+      if (p.Product_ID === 'BWL004' && document.getElementById('sel-dip_1').value === document.getElementById('sel-dip_2').value) {
+        alert('Please choose two different dips.');
+        return;
+      }
       if (p.Product_ID === 'PLT008') {
         const dips = [...document.querySelectorAll('.mega-dip-qty')];
         const total = dips.reduce((sum, el) => sum + Number(el.value), 0);
@@ -2402,45 +2350,12 @@
         }
       });
 
-      const soloChk = document.getElementById('solo-upgrade-chk');
-      if (soloChk && soloChk.checked) {
-        opts.push({ label: 'Meal Upgrade', value: 'Fries & Drink (+£1.99)', price: 1.99 });
-        const sSeason = document.getElementById('sel-meal_seasoning');
-        if (sSeason) opts.push({ label: 'Meal Fries Seasoning', value: sSeason.value, price: 0 });
-        const mealFriesUpgrade = document.getElementById('sel-meal_fries_upgrade_qty');
-        if (mealFriesUpgrade) {
-          const count = Math.max(0, Number(mealFriesUpgrade.value) || 0);
-          if (count) opts.push({ label: 'Cheese-Loaded Fries Upgrade', value: count + ' portion' + (count === 1 ? '' : 's'), price: count * 0.99 });
-        }
-        const sDrink = document.getElementById('sel-meal_drink');
-        if (sDrink) {
-          const extraD = Number(sDrink.options[sDrink.selectedIndex]?.getAttribute('data-price') || 0);
-          opts.push({ label: 'Meal Drink', value: sDrink.value, price: extraD });
-        }
+      const mealSide = document.getElementById('meal-side-choice');
+      if (mealSide) {
+        opts.push({label:'Meal Side 1',value:mealSide.value,price:Number(mealSide.selectedOptions[0].dataset.price)});
+        const kidsSeasoning = document.getElementById('sel-meal-side-seasoning');
+        if (kidsSeasoning) opts.push({label:'Meal Side 1 Seasoning',value:kidsSeasoning.value,price:0});
       }
-
-      const wholeChk = document.getElementById('whole-upgrade-chk');
-      if (wholeChk && wholeChk.checked) {
-        opts.push({ label: 'Whole Chicken Meal Upgrade', value: '2 Fries & Bottled Drink (+£6.50)', price: 6.50 });
-        const w1 = document.getElementById('sel-whole_seasoning_1');
-        const w2 = document.getElementById('sel-whole_seasoning_2');
-        const wholeFriesUpgrade = document.getElementById('sel-whole_fries_upgrade_qty');
-        if (wholeFriesUpgrade) {
-          const count = Math.max(0, Number(wholeFriesUpgrade.value) || 0);
-          if (count) opts.push({ label: 'Cheese-Loaded Fries Upgrade', value: count + ' portion' + (count === 1 ? '' : 's'), price: count * 0.99 });
-        }
-        const wd = document.getElementById('sel-whole_drink');
-        if (w1) opts.push({ label: 'Fries 1 Seasoning', value: w1.value, price: 0 });
-        if (w2) opts.push({ label: 'Fries 2 Seasoning', value: w2.value, price: 0 });
-        if (wd) opts.push({ label: 'Meal Bottled Drink', value: wd.value, price: 0 });
-      }
-
-      activeMealSides().forEach(el=>{
-        const n=el.dataset.portion;
-        opts.push({label:'Meal Side '+n,value:el.value,price:Number(el.selectedOptions[0].dataset.price)});
-        const seasoning=document.getElementById('sel-'+el.dataset.prefix+'_side_season_'+n);
-        if(el.value!=='Flavour Rice'&&seasoning) opts.push({label:'Meal Side '+n+' Seasoning',value:seasoning.value,price:0});
-      });
       const genericFriesUpgrade = document.getElementById('sel-fries_upgrade_qty');
       if (genericFriesUpgrade) {
         const count = Math.max(0, Number(genericFriesUpgrade.value) || 0);

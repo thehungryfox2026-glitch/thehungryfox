@@ -18,7 +18,7 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
   value=>value?[value]:[],
   URLSearchParams
 );
-const mealItems=new Set(['BGR004','BGR005','BGR006','WRP004','WRP005','WRP006']);
+const mealItems=new Set(['BGR005','BGR006','WRP004','WRP005','WRP006']);
 function basketOptions(id,variant){
  if(['FEA014','FEA015'].includes(id))return {options:[
   {label:'Wings or Tenders',value:variant===1?'3 Wings':'2 Chicken Tenders'},
@@ -31,11 +31,30 @@ function basketOptions(id,variant){
   if(variant&&id!=='FRS012')options.push({label:'Loaded Extra',value:'Cheese Sauce'},{label:'Loaded Extra',value:'2 Chicken Tenders'});
   return {options,extra:options.length===3?300:0};
  }
+ if(['BDL002','BDL004','BDL005','BDL006','BND004','PLT002'].includes(id)){
+  const options=[{label:'Seasoning 1',value:'Regular Salt'},{label:'Seasoning 2',value:'Cajun Dust'}];
+  if(variant===2)options.push({label:'Drink 1',value:['BDL002','BDL004','PLT002'].includes(id)?'Bottle Coke':'Red Bull'});
+  return {options,extra:variant===2&&['BDL005','BDL006','BND004'].includes(id)?150:50};
+ }
+ if(id==='BWL004')return {options:[
+  {label:'Doner Type',value:'Mixed Doner'},{label:'Bread Choice',value:'Garlic Naan'},{label:'Seasoning 1',value:'No Seasoning'},
+  {label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},{label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},
+  {label:'Dip 1',value:'Garlic Mayo'},{label:'Dip 2',value:'Hot Chilli'}
+ ],extra:0};
+ if(['FEA001','FEA002','FEA005'].includes(id))return {options:[{label:'Meal Side 1',value:'Wedges'},{label:'Meal Side 1 Seasoning',value:'Regular Salt'}],extra:49};
+ if(id==='FEA003')return {options:[{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'},{label:'Bread Choice',value:'Garlic Naan'}],extra:199};
+ if(['FRS001','FRS002','FRS005','FEA009','FEA010','FEA011','BDL008','BWL001','BWL002','BWL003','BWL005'].includes(id)){
+  return {options:[{label:'Seasoning 1',value:'Chipotle Chilli Salt'}],extra:50};
+ }
+ if(['DON001','DON002','DON003'].includes(id))return {options:[
+  {label:'Doner Spice',value:'Mild'},{label:'Doner Add-on',value:'Peri Peri Pitta Bread'},
+  {label:'Doner Drink',value:variant===2?'Bottle Coke':variant===1?'Red Bull':'No Drink'}
+ ],extra:129+(variant===2?249:variant===1?100:0)};
  if(id==='SD016')return {options:[{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
  if(/^(BGR|WRP)00[1-3]$/.test(id)){
   const options=[{label:'Choose Your Sauce',value:'No Sauce'}];
-  if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'});
+  if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'},{label:'Extra',value:'No Extras'});
   return {options,extra:0};
  }
  if(mealItems.has(id)){
@@ -106,9 +125,37 @@ test('rice bowl and mac and cheese meal upgrades preserve options and prices',as
  assert.equal(rice.result.status,200);
  assert.equal(rice.form.get('line_items[0][price_data][unit_amount]'),'1048');
  const bites=await checkoutBasket([{productId:'SD012',quantity:1,options:[
-  {label:'Dip 1',value:'Plain Mayo'},upgrade,{label:'Meal Side 1',value:'Fries'},
-  {label:'Meal Side 1 Seasoning',value:'Regular Salt'},drink
+  {label:'Dip 1',value:'Plain Mayo'},upgrade,{label:'Meal Fries Seasoning',value:'Regular Salt'},drink
  ]}]);
  assert.equal(bites.result.status,200);
  assert.equal(bites.form.get('line_items[0][price_data][unit_amount]'),'798');
+});
+
+test('required or nested options cannot be omitted, and repeat platter sides work',async()=>{
+ const standard={label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'};
+ const whole={label:'Whole Chicken Meal Upgrade',value:'2 Fries & Bottled Drink (+£6.50)'};
+ const bottled={label:'Meal Bottled Drink',value:'Bottle Coke'};
+ const season1={label:'Fries 1 Seasoning',value:'Cajun Dust'};
+ const season2={label:'Fries 2 Seasoning',value:'Cajun Dust'};
+ const {result,form}=await checkoutBasket([{productId:'CHK005',quantity:1,options:[whole,bottled,season1,season2]}]);
+ assert.equal(result.status,200);
+ assert.equal(form.get('line_items[0][price_data][unit_amount]'),'1999');
+ const riceUpgrade=await checkoutBasket([{productId:'RIC008',quantity:1,options:[
+  {label:'Fried Rice Choice',value:'Prawn'},standard,{label:'Meal Fries Seasoning',value:'Peri Peri'},{label:'Meal Drink',value:'Red Bull'}
+ ]}]);
+ assert.equal(riceUpgrade.result.status,200,JSON.stringify(riceUpgrade.result.data));
+ assert.equal(riceUpgrade.form.get('line_items[0][price_data][unit_amount]'),'947');
+ const before=calls.length;
+ for(const [productId,options] of [
+  ['RIC008',[]],['RIC008',[{label:'Fried Rice Choice',value:'Egg'},{label:'Fried Rice Choice',value:'Naga'}]],
+  ['RIC001',[standard]],['CHK005',[whole,bottled,season1]],['WRP003',[{label:'Choose Your Sauce',value:'No Sauce'}]],
+  ['BWL004',basketOptions('BWL004',0).options.slice(1)],
+  ['FEA005',[]],['FEA003',[]],
+  ['FEA005',[{label:'Meal Side 1',value:'Fries'}]],
+  ['DON001',[{label:'Doner Spice',value:'Mild'},{label:'Doner Drink',value:'Red Bull'}]],
+  ['BWL004',basketOptions('BWL004',0).options.map(o=>o.label==='Dip 2'?{...o,value:'Garlic Mayo'}:o)]
+ ]){
+  assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400,productId);
+ }
+ assert.equal(calls.length,before);
 });
