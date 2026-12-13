@@ -14,10 +14,13 @@ const products = catalog.map(p=>[null,p.Product_ID,p.Product_Name,p.Category,Str
 const priceFunction = worker.slice(worker.indexOf('const CUSTOM_MENU_OPTIONS='),worker.indexOf('function hungryFoxOrderingOpen'));
 assert.ok(priceFunction.includes('function serverOptionPricePence'));
 const serverOptionPricePence = Function('MENU',priceFunction+';return serverOptionPricePence')(MENU);
-function array(name){
+function declaration(name){
  const match=index.match(new RegExp('const '+name+' = ([\\s\\S]*?);'));
  assert.ok(match,name+' missing');
- return Function('return '+match[1])();
+ return match[1];
+}
+function array(name){
+ return Function('CHICKEN_SIDE_PRICES','return '+declaration(name))(name==='BUNDLE_SIDES'?array('CHICKEN_SIDE_PRICES'):undefined);
 }
 test('all menu products exist with exactly matching names and prices',()=>{
  assert.ok(products.length >= 100, 'unexpected loss of customer-facing menu products');
@@ -33,7 +36,7 @@ for(const [name,label] of [['BREAD_OPTIONS','Bread Choice'],['BUNDLE_SIDES','Bun
   for(const option of array(name)){
    const value=typeof option==='string'?option:option.name;
    const expected=typeof option==='string'?0:Math.round(option.price*100);
-   assert.equal(serverOptionPricePence(name==='BOTTLED_DRINKS'?'PLT008':'FEA005',{label,value}),expected,value);
+   assert.equal(serverOptionPricePence(name==='BOTTLED_DRINKS'?'PLT008':name==='BUNDLE_SIDES'?'BDL002':'FEA005',{label,value}),expected,value);
   }
  });
 }
@@ -74,14 +77,14 @@ test('unknown checkout option labels are rejected rather than silently free',()=
  assert.equal(serverOptionPricePence('CHK001',{label:'Invented free upgrade',value:'Extra chicken'}),null);
  assert.equal(serverOptionPricePence('CHK001',{label:'Flavour 1',value:'Plain'}),0);
  assert.equal(serverOptionPricePence('CHK001',{label:'Seasoning 1',value:'Regular Salt'}),0);
- assert.equal(serverOptionPricePence('CHK001',{label:'Meal Bottled Drink',value:'Bottle Coke'}),0);
+ assert.equal(serverOptionPricePence('CHK001',{label:'Meal Bottled Drink',value:'Bottle Coke'}),null);
 });
 
 
 test('halloumi sides have the displayed portions and exclude meat choices',()=>{
  const vegetarian=array('HALLOUMI_SIDES');
  for(const id of ['BWL002','BWL003','BWL004']) {
-  for(const value of vegetarian) assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),0,id+': '+value);
+  for(const value of vegetarian) assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),id==='BWL002'&&value==='Chilli Cheese Bites (3 Pcs)'?299:0,id+': '+value);
  }
  for(const value of ['Chicken Nuggets (4 Pcs)','Zinger Crisper Strips (3 Pcs)']) {
   for(const id of ['BWL002','BWL003']) assert.equal(serverOptionPricePence(id,{label:'Premium Side',value}),null);
@@ -117,4 +120,42 @@ test('burger and wrap extras are distinct and Spicy Mayo is available as a sauce
  assert.equal(serverOptionPricePence('BGR001',strips),null);
  assert.equal(serverOptionPricePence('WRP001',strips),220);
  assert.equal(serverOptionPricePence('WRP001',fillet),null);
+});
+
+test('the confirmed 24 dishes have the standard upgrade and Whole Baked Chicken has its own upgrade',()=>{
+ const eligible=['WRP003','SD003','BGR001','WNG001','WRP004','CHK002','SD015','SD001','RIC001','RIC002','WRP001','SD011','WNG002','SD002','WRP005','BGR005','WRP002','BGR003','CHK001','TND001','WRP006','SD012','BGR006','RIC008'];
+ assert.deepEqual(array('STANDARD_MEAL_UPGRADE_ITEMS'), new Set(eligible));
+ for(const id of Object.keys(MENU)){
+  assert.equal(serverOptionPricePence(id,{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'}),eligible.includes(id)?199:null,id);
+  assert.equal(serverOptionPricePence(id,{label:'Whole Chicken Meal Upgrade',value:'2 Fries & Bottled Drink (+£6.50)'}),id==='CHK005'?650:null,id);
+ }
+});
+
+test('new portions, rice, side and roll prices match the website choices',()=>{
+ const names={SD007:'Vegetable Samosa (5 Pcs)',SD008:'Vegetable Spring Roll (5 Pcs)',SD013:'Vegetable Medium Singara (6 Pcs)'};
+ for(const [id,name] of Object.entries(names))assert.equal(MENU[id][0],name);
+ for(const [value,price] of Object.entries({Egg:0,Naga:0,Vegetable:49,Chicken:99,Prawn:149})){
+  assert.equal(serverOptionPricePence('RIC008',{label:'Fried Rice Choice',value}),price);
+ }
+ for(const id of ['FEA001','FEA002','FEA005']){
+  for(const [value,price] of array('SIDE_CHOICES')){
+   assert.equal(serverOptionPricePence(id,{label:'Meal Side 1',value}),Math.round(price*100));
+  }
+  assert.equal(serverOptionPricePence(id,{label:'Meal Side 1',value:'Flavour Rice'}),null);
+ }
+ for(const name of ['Vegetable Spring Roll (3 Pcs)','Vegetable Samosa (3 Pcs)']){
+  assert.equal(serverOptionPricePence('BWL004',{label:'Premium Side',value:name}),0);
+  assert.equal(serverOptionPricePence('BDL002',{label:'Bundle Side',value:name}),119);
+ }
+ for(const [value,price] of Object.entries(array('SNACK_OPTIONS'))){
+  assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value}),price,value);
+ }
+ assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'}),199);
+ for(const [value,price] of Object.entries({'No Extras':0,'Extra Cheese Slice':79,'Hash Brown (1 Pcs)':99,'Extra Chicken Fillet (For Burgers)':null,'Extra Crispy Chicken Strips (For Wraps)':null})){
+  assert.equal(serverOptionPricePence('WRP003',{label:'Extra',value}),price,value);
+ }
+ assert.equal(serverOptionPricePence('WRP003',{label:'Choose Your Sauce',value:'Hot Honey Sriracha'}),0);
+ for(const dip of ['Plain Mayo','Garlic Mayo','BBQ','Tomato Ketchup','Peri Mayo','Spicy Mayo','Sweet Chilli','Hot Chilli']){
+  assert.equal(serverOptionPricePence('WRP003',{label:'Extra Dip 1',value:dip}),30);
+ }
 });
