@@ -50,6 +50,7 @@ function serverOptionPricePence(productId,option){
  if(label==="Doner Drink")return DONER_ITEMS.has(productId)?lookup(DONER_DRINK_PRICES):null;
  if(DONER_ITEMS.has(productId)&&label==="Doner Spice")return ["Mild","Chilli and Honey","Hot Naga","MILD","CHILLI & HONEY","NAGA"].includes(value)?0:null;
  if(label==="Wings or Tenders")return CRISPY_BUNDLES.has(productId)&&["3 Wings","2 Chicken Tenders"].includes(value)?0:null;
+ if(label==="Wings Type")return CRISPY_BUNDLES.has(productId)&&["Baked","Fried"].includes(value)?0:null;
  if(label==="Fries Seasoning")return CRISPY_BUNDLES.has(productId)||LOADED_SIDES.has(productId)?lookup(SEASONING_PRICES):null;
  if(label==="Loaded Extra")return ["FRS010","FRS011"].includes(productId)?lookup(LOADED_EXTRAS):null;
  if(/^Extra Dip [123]$/.test(label))return custom||STANDALONE_PAID_DIP_ITEMS.has(productId)?lookup(CUSTOM_MENU_OPTIONS.dip):null;
@@ -120,6 +121,7 @@ function validNewMenuItemOptions(id,options){
  const labels=options.map(option=>option?.label);
  if(CRISPY_BUNDLES.has(id)){
   const expected=["Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"];
+  if(options.find(option=>option?.label==="Wings or Tenders")?.value==="3 Wings")expected.push("Wings Type");
   return options.length===expected.length&&expected.every(label=>labels.includes(label))&&INCLUDED_DIP_CHOICES.has(options.find(option=>option.label==="Dip 1")?.value);
  }
  if(LOADED_SIDES.has(id)){
@@ -158,7 +160,12 @@ function validNewMenuItemOptions(id,options){
 }
 function hungryFoxOrderingOpen(now=new Date()){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=600&&hour*60+minute<1350;}
 async function create(req,env,o){if(!hungryFoxOrderingOpen())return out({error:'Online ordering is currently closed. We reopen at 10:00 AM UK time.'},403,o);if(!env.STRIPE_SECRET_KEY)return out({error:"Stripe secret key is not configured on this Worker."},503,o);let b;try{b=await req.json();}catch{return out({error:"Invalid order details."},400,o);}const c=b.customer||{},items=b.items;if(!c.name||!c.phone||!c.email||!c.postcode||!c.address||!Array.isArray(items)||!items.length)return out({error:"Complete your delivery details and basket."},400,o);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))return out({error:"Enter a valid email address."},400,o);
-let subtotal=0,rows=[];for(const it of items){const p=MENU[it.productId],q=Number(it.quantity);if(!p||!Number.isInteger(q)||q<1||q>30)return out({error:"An item in your basket could not be verified. Refresh and try again."},400,o);let extra=0;const pricedOptions=[];const opts=Array.isArray(it.options)?it.options:[];if(it.options!==undefined&&!Array.isArray(it.options))return out({error:"Item options could not be verified."},400,o);if(!validNewMenuItemOptions(it.productId,opts))return out({error:"Check your item choices before checkout."},400,o);for(const x of opts){if(!x||typeof x!=="object"||typeof x.label!=="string"||typeof x.value!=="string")return out({error:"An item option could not be verified."},400,o);const cents=serverOptionPricePence(it.productId,x);if(!Number.isInteger(cents)||cents<0)return out({error:"An item option could not be verified. Please refresh your basket and try again."},400,o);extra+=cents;
+let subtotal=0,rows=[];for(const it of items){const p=MENU[it.productId],q=Number(it.quantity);if(!p||!Number.isInteger(q)||q<1||q>30)return out({error:"An item in your basket could not be verified. Refresh and try again."},400,o);let extra=0;const pricedOptions=[];const opts=Array.isArray(it.options)?it.options:[];if(it.options!==undefined&&!Array.isArray(it.options))return out({error:"Item options could not be verified."},400,o);if(!validNewMenuItemOptions(it.productId,opts)){
+ if(CRISPY_BUNDLES.has(it.productId)&&opts.some(option=>option?.label==="Wings or Tenders"&&option.value==="3 Wings")&&!opts.some(option=>option?.label==="Wings Type")){
+  return out({error:"Please remove and re-add your crispy chicken bundle, then choose baked or fried wings."},400,o);
+ }
+ return out({error:"Check your item choices before checkout."},400,o);
+}for(const x of opts){if(!x||typeof x!=="object"||typeof x.label!=="string"||typeof x.value!=="string")return out({error:"An item option could not be verified."},400,o);const cents=serverOptionPricePence(it.productId,x);if(!Number.isInteger(cents)||cents<0)return out({error:"An item option could not be verified. Please refresh your basket and try again."},400,o);extra+=cents;
  pricedOptions.push(x.label+": "+x.value+" — £"+(cents/100).toFixed(2)+(cents===0?" included":" add-on"));
 }const unit=Math.round(p[1]*100)+extra;subtotal+=unit*q;const optionDescription=opts.map(x=>String(x.label||"")+": "+String(x.value||"")).join(", ");rows.push({name:p[0],description:optionDescription,receiptDescription:pricedOptions.join("\n"),unit,quantity:q});}
 let reward=null,reservedRewardId="";
