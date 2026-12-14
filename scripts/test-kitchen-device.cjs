@@ -23,7 +23,8 @@ db.exec(`
     unit_price_pence INT, options TEXT
   );
 `);
-const env = { DASHBOARD_PASSWORD: 'fixture-password', DB: {
+const fixturePassword = crypto.randomUUID();
+const env = { DASHBOARD_PASSWORD: fixturePassword, DB: {
   prepare(sql) {
     const statement = db.prepare(sql);
     const query = (...values) => ({
@@ -37,7 +38,8 @@ const env = { DASHBOARD_PASSWORD: 'fixture-password', DB: {
 const base = 'https://hungryfox.example';
 const link = '/kitchen/device/link';
 const feed = '/kitchen/device/orders';
-const admin = { Authorization: 'Basic ' + btoa('owner:fixture-password') };
+const active = '/kitchen/device/active';
+const admin = { Authorization: 'Basic ' + btoa('owner:' + fixturePassword) };
 const call = (path, init) => context.worker.fetch(new Request(base + path, init), env);
 const id = n => '123e4567-e89b-12d3-a456-' + String(n).padStart(12, '0');
 function insert(n, createdAt, payment, status) {
@@ -80,6 +82,21 @@ async function generateCode() {
   assert.equal(db.prepare('SELECT kitchen_status AS s FROM orders WHERE id=?').get(id(4)).s, 'PREPARING');
   assert.equal((await call(feed + '/' + id(4) + '/prepare', { method: 'POST', headers })).status, 409);
   assert.equal((await (await call(feed, { headers })).json()).order.id, id(5));
+  const activeOrders = async () => (await (await call(active, { headers })).json()).orders;
+  const cards = await activeOrders();
+  assert.deepEqual(cards.map(o => [o.id, o.kitchen_status]), [[id(5), 'NEW'], [id(4), 'PREPARING']]);
+  assert.deepEqual(Object.keys(cards[0]).sort(), ['id', 'kitchen_status', 'order_reference']);
+  assert.equal((await call(active)).status, 401);
+  assert.equal((await call(feed + '/' + id(4), { headers })).status, 200);
+  assert.equal((await call(feed + '/' + id(1), { headers })).status, 409);
+  assert.equal((await call(feed + '/' + id(2), { headers })).status, 409);
+  const change = db.prepare('UPDATE orders SET kitchen_status=? WHERE id=?');
+  change.run('READY', id(4));
+  assert.equal((await activeOrders())[1].kitchen_status, 'READY');
+  change.run('COMPLETED', id(4));
+  assert.deepEqual((await activeOrders()).map(o => o.id), [id(5)]);
+  assert.equal((await call(feed + '/' + id(4), { headers })).status, 409);
+
   await generateCode();
   assert.equal((await call(feed, { headers })).status, 401);
   console.log('Kitchen phone pairing, paid order filtering, order choices, permissions and preparing checks passed');

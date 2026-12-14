@@ -637,14 +637,20 @@ async function kitchenDevice(req,env,path){
  try{phone=await env.DB.prepare("SELECT starts_at FROM kitchen_phone WHERE slot=1 AND token_hash=?").bind(await deviceDigest(token)).first();}
  catch(err){if(!String(err).includes("no such table"))throw err;}
  if(!phone)return deviceReply({error:"Connection code is invalid or was replaced"},401);
+ if(path===DEVICE_BASE+"/active"&&req.method==="GET"){
+  const active=await env.DB.prepare("SELECT id,order_reference,kitchen_status FROM orders WHERE payment_status='paid' AND kitchen_status IN ('NEW','PREPARING','READY') AND created_at >= ? ORDER BY CASE kitchen_status WHEN 'NEW' THEN 0 WHEN 'PREPARING' THEN 1 ELSE 2 END,created_at,id").bind(phone.starts_at).all();
+  return deviceReply({orders:active.results||[]});
+ }
+ const receipt=path.match(/^\/kitchen\/device\/orders\/([a-f0-9-]{36})$/);
+ if(receipt&&req.method==="GET"){
+  const order=await env.DB.prepare("SELECT id,order_reference,customer_name,customer_phone,delivery_address,postcode,notes,created_at,delivery_pence,total_pence FROM orders WHERE id=? AND payment_status='paid' AND kitchen_status IN ('NEW','PREPARING','READY') AND created_at >= ?").bind(receipt[1],phone.starts_at).first();
+  if(!order)return deviceReply({error:"Order is no longer active"},409);
+  return deviceReply({order:await deviceOrderItems(env,order)});
+ }
  if(path===DEVICE_BASE+"/orders"&&req.method==="GET"){
   const orders=await env.DB.prepare("SELECT id,order_reference,customer_name,customer_phone,delivery_address,postcode,notes,created_at,delivery_pence,total_pence FROM orders WHERE payment_status='paid' AND kitchen_status='NEW' AND created_at >= ? ORDER BY created_at,id LIMIT 1").bind(phone.starts_at).all();
   const next=orders.results?.[0]||null;
-  if(next){
-   const items=await env.DB.prepare("SELECT product_name,quantity,unit_price_pence,options FROM order_items WHERE order_id=? ORDER BY id").bind(next.id).all();
-   next.items=items.results||[];
-  }
-  return deviceReply({order:next});
+  return deviceReply({order:next?await deviceOrderItems(env,next):null});
  }
  const match=path.match(/^\/kitchen\/device\/orders\/([a-f0-9-]{36})\/prepare$/);
  if(match&&req.method==="POST"){
@@ -653,6 +659,11 @@ async function kitchenDevice(req,env,path){
   return deviceReply({ok:true});
  }
  return deviceReply({error:"Not found"},404);
+}
+
+async function deviceOrderItems(env,order){
+ const items=await env.DB.prepare("SELECT product_name,quantity,unit_price_pence,options FROM order_items WHERE order_id=? ORDER BY id").bind(order.id).all();
+ return {...order,items:items.results||[]};
 }
 
 export default{async fetch(req,env){const u=new URL(req.url),o=req.headers.get("Origin")||"";if((u.pathname==="/kitchen"||u.pathname.startsWith("/kitchen/"))&&req.method==="OPTIONS")return new Response(null,{status:405,headers:{"Cache-Control":"no-store","Allow":"GET, POST"}});if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors(o)});if(u.pathname===DEVICE_LINK)return kitchenDeviceLink(req,env);if(u.pathname.startsWith(DEVICE_BASE+"/"))return kitchenDevice(req,env,u.pathname);if(u.pathname==="/kitchen"||u.pathname.startsWith("/kitchen/")){if(!kitchenAuthorized(req,env))return kitchenUnauthorized();if(u.pathname==="/kitchen"&&req.method==="GET")return new Response(KITCHEN_HTML,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});if(u.pathname==="/kitchen/api/orders"&&req.method==="GET")return kitchenOrders(env);const refundMatch=u.pathname.match(/^\/kitchen\/api\/orders\/([a-f0-9-]+)\/refund$/);if(refundMatch&&req.method==="GET")return kitchenRefundDetails(env,refundMatch[1]);if(refundMatch&&req.method==="POST")return kitchenRefund(req,env,refundMatch[1]);const cancelMatch=u.pathname.match(/^\/kitchen\/api\/orders\/([a-f0-9-]+)\/cancel-refund$/);if(cancelMatch&&req.method==="POST")return kitchenRefund(req,env,cancelMatch[1],true);const m=u.pathname.match(/^\/kitchen\/api\/orders\/([a-f0-9-]+)\/status$/);if(m&&req.method==="POST")return kitchenStatus(req,env,m[1]);return new Response("Not found",{status:404});}if(u.pathname==="/stripe-webhook"&&req.method==="POST")return hook(req,env);if(u.pathname==="/health"&&req.method==="GET")return out({ok:true,checkoutConfigured:!!env.STRIPE_SECRET_KEY,webhookConfigured:!!env.STRIPE_WEBHOOK_SECRET,emailConfigured:!!env.RESEND_API_KEY},200,o);if(u.pathname==="/delivery-quote"&&req.method==="GET"){const q=await quote(u.searchParams.get("postcode"),Number(u.searchParams.get("basketSubtotal")||0));return out(q,q.available?200:400,o);}if(u.pathname==="/verify-session"&&req.method==="GET")return verifySession(u.searchParams.get("session_id"),env,o);if(u.pathname==="/loyalty/request-code"&&req.method==="POST")return loyaltyRequestCode(req,env,o);if(u.pathname==="/loyalty/verify-code"&&req.method==="POST")return loyaltyVerifyCode(req,env,o);if(u.pathname==="/loyalty/account"&&req.method==="GET")return loyaltyAccount(req,env,o);if(u.pathname==="/create-checkout-session"&&req.method==="POST")return create(req,env,o);return out({error:"Not found"},404,o);}};

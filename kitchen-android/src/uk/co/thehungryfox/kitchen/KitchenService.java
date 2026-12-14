@@ -35,6 +35,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -61,11 +62,12 @@ public final class KitchenService extends Service {
     static final String CODE = "device_code";
     static final String PAUSE = "pause";
     static final String CONNECTED = "connection_status";
-    static final String LIVE_ID = "live_order_id";
-    static final String LIVE_REFERENCE = "live_reference";
-    static final String LIVE_PRINT = "live_print_status";
-    static final String LIVE_PRINT_DETAIL = "live_print_detail";
-    private static final String LIVE_RESULT_PREFIX = "receipt_for_";
+    static final String LIVE_ORDERS = "active_website_orders";
+    static final String ORDER_ID = "website_order_id";
+    static final String LIVE_PRINTING = "website_order_printing";
+    static final String LIVE_PREPARING = "website_order_preparing";
+    static final String LIVE_RESULT_PREFIX = "receipt_for_";
+    static final String LIVE_DETAIL_PREFIX = "receipt_detail_for_";
     private static final long POLL_INTERVAL = 15_000;
     private static final String CHANNEL = "kitchen_test";
     private static final int NOTIFICATION = 51;
@@ -76,11 +78,11 @@ public final class KitchenService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ScheduledExecutorService worker = Executors.newScheduledThreadPool(2);
     private final ExecutorService network = Executors.newSingleThreadExecutor();
-    private final Runnable pollTask = () -> poll(false);
+    private final Runnable pollTask = this::poll;
     private SharedPreferences prefs;
-    private JSONObject liveOrder;
+    private JSONArray activeOrders = new JSONArray();
     private boolean networkBusy;
-    private boolean preparing;
+    private String preparingId = "";
     private String retryOrder = "";
     private long connectionGeneration;
     private MediaPlayer kitchenAlarm;
@@ -98,9 +100,7 @@ public final class KitchenService extends Service {
         if (SENDING.equals(prefs.getString(PRINT, ""))) {
             prefs.edit().putString(PRINT, CHECK_PAPER).commit();
         }
-        if (SENDING.equals(prefs.getString(LIVE_PRINT, ""))) {
-            prefs.edit().putString(LIVE_PRINT, CHECK_PAPER).commit();
-        }
+        prefs.edit().remove(LIVE_PRINTING).remove(LIVE_PREPARING).commit();
         NotificationChannel channel = new NotificationChannel(CHANNEL,
             "Kitchen test orders", NotificationManager.IMPORTANCE_DEFAULT);
         channel.setSound(null, null);
@@ -115,11 +115,12 @@ public final class KitchenService extends Service {
                 pauseLive();
                 return START_NOT_STICKY;
             }
-            if (PREPARE.equals(action)) acknowledgeLive();
+            if (lock == null && !printBusy) startLive();
+            String orderId = intent == null ? null : intent.getStringExtra(ORDER_ID);
+            if (PREPARE.equals(action) && orderId != null) acknowledgeLive(orderId);
             else {
-                if (lock == null && !printBusy) startLive();
-                if (RETRY.equals(action) && !printBusy) retryOrder = prefs.getString(LIVE_ID, "");
-                poll(false);
+                if (RETRY.equals(action) && orderId != null && !printBusy) retryOrder = orderId;
+                poll();
             }
             return prefs.getBoolean(LIVE, false) ? START_STICKY : START_NOT_STICKY;
         }
@@ -161,21 +162,21 @@ public final class KitchenService extends Service {
     }
 
     private void pauseLive() {
-        if (printBusy || preparing) return;
+        if (printBusy || !preparingId.isEmpty()) return;
         ++connectionGeneration;
         handler.removeCallbacks(pollTask);
         retryOrder = "";
         stopAlarm();
-        liveOrder = null;
-        prefs.edit().putBoolean(LIVE, false).remove(LIVE_REFERENCE).remove(CONNECTED).commit();
+        activeOrders = new JSONArray();
+        prefs.edit().putBoolean(LIVE, false).remove(LIVE_ORDERS).remove(CONNECTED).commit();
         finishIfIdle();
     }
 
-    private void poll(boolean immediateAfterPrepare) {
+    private void poll() {
         if (!prefs.getBoolean(LIVE, false)) return;
         handler.removeCallbacks(pollTask);
-        if (networkBusy || printBusy) {
-            handler.postDelayed(pollTask, immediateAfterPrepare ? 1000 : POLL_INTERVAL);
+        if (networkBusy || printBusy || !preparingId.isEmpty()) {
+            handler.postDelayed(pollTask, POLL_INTERVAL);
             return;
         }
         String code = prefs.getString(CODE, "");
@@ -183,77 +184,126 @@ public final class KitchenService extends Service {
         networkBusy = true;
         network.execute(() -> {
             try {
-                JSONObject snapshot = KitchenConnection.orders(code);
+                JSONArray orders = KitchenConnection.orders(code).getJSONArray("orders");
                 handler.post(() -> {
                     networkBusy = false;
                     if (generation != connectionGeneration) return;
-                    applyOrders(snapshot);
+                    if (preparingId.isEmpty()) {
+                        publishOrders(orders);
+                        setConnected("Connected · Watching for paid website orders");
+                        fetchNextReceipt();
+                    }
                     handler.postDelayed(pollTask, POLL_INTERVAL);
                 });
             } catch (IOException | JSONException failure) {
-                handler.post(() -> {
-                    networkBusy = false;
-                    if (generation != connectionGeneration) return;
-                    prefs.edit().putString(CONNECTED, failure instanceof IOException
-                        ? failure.getMessage() : "Could not read website orders.").apply();
-                    handler.postDelayed(pollTask, POLL_INTERVAL);
-                });
+                networkFailure(generation, failure, "Could not read website orders.");
             }
         });
     }
 
-    private void applyOrders(JSONObject snapshot) {
-        setConnected("Connected · Watching for paid website orders");
-        JSONObject next = snapshot.optJSONObject("order");
-        liveOrder = next;
-        if (next == null) {
-            stopAlarm();
-            retryOrder = "";
-            if (prefs.contains(LIVE_REFERENCE)) prefs.edit().remove(LIVE_REFERENCE).apply();
-            updateNotification();
-            return;
+    private void publishOrders(JSONArray orders) {
+        activeOrders = orders;
+        String cards = orders.toString();
+        if (!cards.equals(prefs.getString(LIVE_ORDERS, ""))) {
+            prefs.edit().putString(LIVE_ORDERS, cards).apply();
         }
-        String id = next.optString("id");
-        if (!id.matches("[a-f0-9-]{36}")) return;
-        boolean firstSeen = !id.equals(prefs.getString(LIVE_ID, ""));
-        if (firstSeen) {
-            String lastResult = prefs.getString(LIVE_RESULT_PREFIX + id, "");
-            prefs.edit().putString(LIVE_ID, id)
-                .putString(LIVE_PRINT, SENDING.equals(lastResult) ? CHECK_PAPER : lastResult)
-                .remove(LIVE_PRINT_DETAIL)
-                .putString(LIVE_REFERENCE, next.optString("order_reference")).commit();
-        } else if (!prefs.contains(LIVE_REFERENCE)) {
-            prefs.edit().putString(LIVE_REFERENCE, next.optString("order_reference")).commit();
-        }
-        startAlarm();
+        if (hasNewOrder()) startAlarm();
+        else stopAlarm();
         updateNotification();
-        String printed = prefs.getString(LIVE_PRINT, "");
-        boolean retry = id.equals(retryOrder) && (FAILED.equals(printed) || CHECK_PAPER.equals(printed));
-        retryOrder = "";
-        if (printed.isEmpty() || retry) print(next);
     }
 
-    private void acknowledgeLive() {
-        if (liveOrder == null || preparing) return;
-        String id = liveOrder.optString("id");
+    private boolean hasNewOrder() {
+        for (int i = 0; i < activeOrders.length(); i++) {
+            JSONObject order = activeOrders.optJSONObject(i);
+            if (order != null && isNew(order)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isNew(JSONObject order) {
+        return "NEW".equals(order.optString("kitchen_status"));
+    }
+
+    private JSONObject activeOrder(String id) {
+        for (int i = 0; i < activeOrders.length(); i++) {
+            JSONObject order = activeOrders.optJSONObject(i);
+            if (order != null && id.equals(order.optString("id"))) return order;
+        }
+        return null;
+    }
+
+    private void fetchNextReceipt() {
+        String requested = retryOrder;
+        retryOrder = "";
+        JSONObject retry = activeOrder(requested);
+        String status = getLivePrintStatus(prefs, requested);
+        if (retry != null && (FAILED.equals(status) || CHECK_PAPER.equals(status))) {
+            fetchReceipt(requested);
+            return;
+        }
+        for (int i = 0; i < activeOrders.length(); i++) {
+            JSONObject order = activeOrders.optJSONObject(i);
+            if (order == null || !isNew(order)) continue;
+            String id = order.optString("id");
+            if (!id.isEmpty() && getLivePrintStatus(prefs, id).isEmpty()) {
+                fetchReceipt(id);
+                return;
+            }
+        }
+    }
+
+    private void fetchReceipt(String id) {
+        long generation = connectionGeneration;
         String code = prefs.getString(CODE, "");
-        preparing = true;
-        setConnected("Updating order…");
+        networkBusy = true;
+        network.execute(() -> {
+            try {
+                JSONObject order = KitchenConnection.receipt(code, id);
+                handler.post(() -> {
+                    networkBusy = false;
+                    if (generation == connectionGeneration) print(order);
+                });
+            } catch (IOException | JSONException failure) {
+                networkFailure(generation, failure, "Could not load the receipt.");
+            }
+        });
+    }
+
+    private void networkFailure(long generation, Exception failure, String fallback) {
+        handler.post(() -> {
+            networkBusy = false;
+            if (generation != connectionGeneration) return;
+            setConnected(failure instanceof IOException ? failure.getMessage() : fallback);
+            handler.removeCallbacks(pollTask);
+            handler.postDelayed(pollTask, POLL_INTERVAL);
+        });
+    }
+
+    private void acknowledgeLive(String id) {
+        JSONObject order = activeOrder(id);
+        if (order == null || !isNew(order) || !preparingId.isEmpty()
+                || getLivePrintStatus(prefs, id).isEmpty()) return;
+        String code = prefs.getString(CODE, "");
+        preparingId = id;
+        prefs.edit().putString(LIVE_PREPARING, id).apply();
         network.execute(() -> {
             try {
                 KitchenConnection.prepare(code, id);
                 handler.post(() -> {
-                    preparing = false;
-                    liveOrder = null;
-                    prefs.edit().remove(LIVE_REFERENCE).apply();
-                    stopAlarm();
-                    setConnected("Order marked preparing");
-                    updateNotification();
-                    poll(true);
+                    preparingId = "";
+                    try {
+                        order.put("kitchen_status", "PREPARING");
+                        publishOrders(activeOrders);
+                    } catch (JSONException invalid) {
+                        setConnected("Refreshing order status…");
+                    }
+                    prefs.edit().remove(LIVE_PREPARING).apply();
+                    poll();
                 });
             } catch (IOException | JSONException failure) {
                 handler.post(() -> {
-                    preparing = false;
+                    preparingId = "";
+                    prefs.edit().remove(LIVE_PREPARING).apply();
                     setConnected(failure instanceof IOException ? failure.getMessage() : "Could not update order.");
                     handler.removeCallbacks(pollTask);
                     handler.postDelayed(pollTask, 2_000);
@@ -262,12 +312,18 @@ public final class KitchenService extends Service {
         });
     }
 
+    static String getLivePrintStatus(SharedPreferences prefs, String id) {
+        String status = prefs.getString(LIVE_RESULT_PREFIX + id, "");
+        if (SENDING.equals(status) && !id.equals(prefs.getString(LIVE_PRINTING, ""))) return CHECK_PAPER;
+        return status;
+    }
+
     private void setConnected(String message) {
         if (!message.equals(prefs.getString(CONNECTED, ""))) prefs.edit().putString(CONNECTED, message).apply();
     }
 
     private boolean alarmNeeded() {
-        return prefs.getBoolean(LIVE, false) ? liveOrder != null : NEW.equals(prefs.getString(STATE, ""));
+        return prefs.getBoolean(LIVE, false) ? hasNewOrder() : NEW.equals(prefs.getString(STATE, ""));
     }
 
     private void queueTest() {
@@ -291,7 +347,7 @@ public final class KitchenService extends Service {
         String message = WAITING.equals(state) ? "Test order due in 15 seconds"
             : NEW.equals(state) ? "New test order · Open to start preparing" : "Kitchen printer test";
         boolean live = prefs.getBoolean(LIVE, false);
-        if (live) message = liveOrder == null ? "Watching for paid website orders" : "New website order";
+        if (live) message = hasNewOrder() ? "New website order" : "Watching for paid website orders";
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, KitchenActivity.class),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
@@ -362,19 +418,22 @@ public final class KitchenService extends Service {
     }
 
     private void print(JSONObject websiteOrder) {
-        String statusKey = websiteOrder == null ? PRINT : LIVE_PRINT;
-        String detailKey = websiteOrder == null ? PRINT_DETAIL : LIVE_PRINT_DETAIL;
+        String id = websiteOrder == null ? "" : websiteOrder.optString("id");
+        String statusKey = websiteOrder == null ? PRINT : LIVE_RESULT_PREFIX + id;
+        String detailKey = websiteOrder == null ? PRINT_DETAIL : LIVE_DETAIL_PREFIX + id;
         String address = prefs.getString(PRINTER, "");
         if (address.isEmpty()) {
             prefs.edit().putString(statusKey, FAILED)
                 .putString(detailKey, "Choose the paired Xprinter first.").commit();
-            finishIfIdle();
+            if (websiteOrder != null) handler.post(pollTask);
+            else finishIfIdle();
             return;
         }
         long number = prefs.getLong(ORDER, 0);
-        String resultKey = websiteOrder == null ? statusKey : LIVE_RESULT_PREFIX + websiteOrder.optString("id");
-        if (!prefs.edit().putString(statusKey, SENDING).putString(resultKey, SENDING).remove(detailKey).commit()) {
-            prefs.edit().putString(statusKey, FAILED).apply();
+        SharedPreferences.Editor sending = prefs.edit().putString(statusKey, SENDING).remove(detailKey);
+        if (websiteOrder != null) sending.putString(LIVE_PRINTING, id);
+        if (!sending.commit()) {
+            prefs.edit().putString(statusKey, FAILED).remove(LIVE_PRINTING).apply();
             finishIfIdle();
             return;
         }
@@ -440,10 +499,11 @@ public final class KitchenService extends Service {
             final String status = result;
             final String message = detail;
             handler.post(() -> {
-                prefs.edit().putString(statusKey, status).putString(resultKey, status)
-                    .putString(detailKey, message).commit();
+                prefs.edit().putString(statusKey, status).putString(detailKey, message)
+                    .remove(LIVE_PRINTING).commit();
                 printBusy = false;
-                finishIfIdle();
+                if (websiteOrder != null) poll();
+                else finishIfIdle();
             });
         });
     }
@@ -514,9 +574,7 @@ public final class KitchenService extends Service {
         if (SENDING.equals(prefs.getString(PRINT, ""))) {
             prefs.edit().putString(PRINT, CHECK_PAPER).commit();
         }
-        if (SENDING.equals(prefs.getString(LIVE_PRINT, ""))) {
-            prefs.edit().putString(LIVE_PRINT, CHECK_PAPER).commit();
-        }
+        prefs.edit().remove(LIVE_PRINTING).remove(LIVE_PREPARING).commit();
         super.onDestroy();
     }
 

@@ -35,6 +35,9 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class KitchenActivity extends Activity {
     private static final int PAGE = Color.rgb(24, 21, 19);
@@ -102,14 +105,15 @@ public final class KitchenActivity extends Activity {
         addHeader();
         String printer = prefs.getString(PRINTER_NAME, "");
         boolean live = prefs.getBoolean(LIVE, false);
-        String printStatus = prefs.getString(live ? LIVE_PRINT : PRINT, "");
+        String printStatus = prefs.getString(PRINT, "");
+        boolean printing = live ? prefs.contains(LIVE_PRINTING) : SENDING.equals(printStatus);
         LinearLayout printerCard = card();
         text(printerCard, "Bluetooth printer", 14, MUTED, true);
         button(printerCard, printer.isEmpty() ? "Choose printer" : printer + " · Change printer",
-            !SENDING.equals(printStatus), false, this::choosePrinter);
+            !printing, false, this::choosePrinter);
 
         if (live) {
-            renderLive(printStatus);
+            renderLive(printing);
             return;
         }
         String state = prefs.getString(STATE, "");
@@ -129,7 +133,7 @@ public final class KitchenActivity extends Activity {
             text(order, "2 × Crispy Chicken Burger Bundle", 23, CREAM, true);
             text(order, "3 Wings · Cajun Dust\nGarlic Mayo · Tango Apple", 16, MUTED, false);
             if (isNew) button(order, "Start Preparing", true, true, () -> send(PREPARE));
-            renderPrintStatus(order, printStatus);
+            renderPrintStatus(order, printStatus, prefs.getString(PRINT_DETAIL, ""), this::retry);
             if (isNew) return;
         }
 
@@ -138,20 +142,40 @@ public final class KitchenActivity extends Activity {
             true, this::testOrder);
     }
 
-    private void renderLive(String printStatus) {
+    private void renderLive(boolean printing) {
         LinearLayout status = card();
         String connection = prefs.getString(CONNECTED, "Connecting to website…");
         text(status, connection, 17, CREAM, true);
-        String reference = prefs.getString(LIVE_REFERENCE, "");
-        if (!reference.isEmpty()) {
-            LinearLayout order = card();
-            text(order, "NEW WEBSITE ORDER", 15, ORANGE, true);
-            text(order, "#" + reference, 29, CREAM, true);
-            button(order, "Start Preparing", !connection.equals("Updating order…"), true, () -> send(PREPARE));
-            renderPrintStatus(order, printStatus);
+        boolean updating = prefs.contains(LIVE_PREPARING);
+        button(status, "Pause Website Orders", !printing && !updating, false, () -> send(PAUSE));
+
+        JSONArray orders;
+        try {
+            orders = new JSONArray(prefs.getString(LIVE_ORDERS, "[]"));
+        } catch (JSONException invalid) {
+            return;
         }
-        button(status, "Pause Website Orders", !SENDING.equals(printStatus)
-            && !connection.equals("Updating order…"), false, () -> send(PAUSE));
+        for (String stage : new String[] {"NEW", "PREPARING", "READY"}) {
+            for (int i = 0; i < orders.length(); i++) {
+                JSONObject summary = orders.optJSONObject(i);
+                if (summary != null && stage.equals(summary.optString("kitchen_status"))) {
+                    renderLiveOrder(summary, stage, updating);
+                }
+            }
+        }
+    }
+
+    private void renderLiveOrder(JSONObject summary, String stage, boolean updating) {
+        String id = summary.optString("id");
+        boolean isNew = "NEW".equals(stage);
+        LinearLayout order = card();
+        text(order, isNew ? "NEW WEBSITE ORDER" : stage, 15, isNew ? ORANGE : GREEN, true);
+        text(order, "#" + summary.optString("order_reference"), 29, CREAM, true);
+        String receipt = getLivePrintStatus(prefs, id);
+        renderPrintStatus(order, receipt, prefs.getString(LIVE_DETAIL_PREFIX + id, ""), () -> retry(id));
+        if (isNew) {
+            button(order, "Start Preparing", !updating && !receipt.isEmpty(), true, () -> send(PREPARE, id));
+        }
     }
 
     private void connect() {
@@ -219,7 +243,7 @@ public final class KitchenActivity extends Activity {
         mode.setLetterSpacing(0.09f);
     }
 
-    private void renderPrintStatus(LinearLayout order, String status) {
+    private void renderPrintStatus(LinearLayout order, String status, String detail, Runnable retryPrint) {
         switch (status) {
             case SENDING:
                 text(order, "Sending receipt…", 16, MUTED, false);
@@ -228,18 +252,17 @@ public final class KitchenActivity extends Activity {
                 text(order, "Receipt sent to printer", 16, GREEN, true);
                 break;
             case FAILED:
-                String detail = prefs.getString(prefs.getBoolean(LIVE, false) ? LIVE_PRINT_DETAIL : PRINT_DETAIL, "");
                 text(order, "Receipt not sent", 16, ERROR, true);
                 text(order, detail.isEmpty() ? "Check that the printer is on and paired." : detail,
                     15, MUTED, false);
-                button(order, "Retry Print", true, false, this::retry);
+                button(order, "Retry Print", true, false, retryPrint);
                 break;
             case CHECK_PAPER:
                 text(order, "Check the paper before retrying", 16, ERROR, true);
                 button(order, "Retry Print", true, false, () -> new AlertDialog.Builder(this)
                     .setMessage("Only retry if no complete receipt printed.")
                     .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Retry Print", (dialog, which) -> retry()).show());
+                    .setPositiveButton("Retry Print", (dialog, which) -> retryPrint.run()).show());
                 break;
             default:
                 break;
@@ -247,7 +270,13 @@ public final class KitchenActivity extends Activity {
     }
 
     private void send(String action) {
-        startForegroundService(new Intent(this, KitchenService.class).setAction(action));
+        send(action, null);
+    }
+
+    private void send(String action, String id) {
+        Intent command = new Intent(this, KitchenService.class).setAction(action);
+        if (id != null) command.putExtra(ORDER_ID, id);
+        startForegroundService(command);
     }
 
     private void testOrder() {
@@ -261,10 +290,14 @@ public final class KitchenActivity extends Activity {
     }
 
     private void retry() {
+        retry(null);
+    }
+
+    private void retry(String id) {
         if (prefs.getString(PRINTER, "").isEmpty() || !checkSelfPermissionBluetooth()) {
             choosePrinter();
         } else {
-            send(RETRY);
+            send(RETRY, id);
         }
     }
 
