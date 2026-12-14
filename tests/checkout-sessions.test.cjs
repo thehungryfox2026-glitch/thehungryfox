@@ -21,7 +21,8 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
 const mealItems=new Set(['BGR005','BGR006','WRP004','WRP005','WRP006']);
 function basketOptions(id,variant){
  if(['FEA014','FEA015'].includes(id))return {options:[
-  {label:'Wings or Tenders',value:variant===1?'3 Wings':'2 Chicken Tenders'},
+  {label:'Wings or Tenders',value:variant?'3 Wings':'2 Chicken Tenders'},
+  ...(variant?[{label:'Wings Type',value:variant===1?'Baked':'Fried'}]:[]),
   {label:'Fries Seasoning',value:'Regular Salt'},
   {label:'Dip 1',value:'Garlic Mayo'},
   {label:'Drink 1',value:'Coke'}
@@ -158,4 +159,26 @@ test('required or nested options cannot be omitted, and repeat platter sides wor
   assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400,productId);
  }
  assert.equal(calls.length,before);
+});
+
+test('bundle wings require one cooking choice and pass it to the kitchen receipt at no extra charge',async()=>{
+ for(const productId of ['FEA014','FEA015']){
+  for(const [variant,type] of [[1,'Baked'],[2,'Fried']]){
+   const options=basketOptions(productId,variant).options;
+   const {result,form}=await checkoutBasket([{productId,quantity:1,options}]);
+   assert.equal(result.status,200,productId);
+   assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100));
+   const receiptOptions=Array.from(form).find(([key])=>key.endsWith('[metadata][receipt_option_00]'))?.[1];
+   assert.match(receiptOptions||'',new RegExp('Wings Type: '+type+' — £0[.]00 included'));
+  }
+  const wings=basketOptions(productId,1).options;
+  const tenders=basketOptions(productId,0).options;
+  const before=calls.length;
+  const legacy=await checkoutBasket([{productId,quantity:1,options:wings.filter(option=>option.label!=='Wings Type')}]);
+  assert.equal(legacy.result.status,400);
+  assert.match(legacy.result.data.error,/remove and re-add/);
+  const rejected=await checkoutBasket([{productId,quantity:1,options:[...tenders,{label:'Wings Type',value:'Baked'}]}]);
+  assert.equal(rejected.result.status,400);
+  assert.equal(calls.length,before);
+ }
 });

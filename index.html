@@ -1538,14 +1538,14 @@
     "Product_Name": "Crispy Chicken Burger Bundle",
     "Category": "Meals for One",
     "Price": 10.99,
-    "Description": "A crispy chicken burger with your choice of 3 wings or 2 chicken tenders, small fries, a small dip and a drink."
+    "Description": "A crispy chicken burger with your choice of 3 baked wings, 3 fried wings or 2 chicken tenders, small fries, a small dip and a drink."
   },
   {
     "Product_ID": "FEA015",
     "Product_Name": "Crispy Chicken Wrap Bundle",
     "Category": "Meals for One",
     "Price": 10.49,
-    "Description": "A crispy chicken wrap with your choice of 3 wings or 2 chicken tenders, small fries, a small dip and a drink."
+    "Description": "A crispy chicken wrap with your choice of 3 baked wings, 3 fried wings or 2 chicken tenders, small fries, a small dip and a drink."
   },
   {
     "Product_ID": "FRS010",
@@ -1823,7 +1823,9 @@
         `<label class="block"><input type="checkbox" data-menu-option="${label}" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`;
       if (CRISPY_BUNDLES.has(id)) {
         return select('Wings or Tenders', {'3 Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') +
-          seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
+          '<div id="bundle-wings-type" hidden>' +
+          select('Wings Type', Object.fromEntries(WING_COOKING_OPTIONS.map(type => [type, 0])), 'Choose baked or fried') +
+          '</div>' + seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
       }
       if (LOADED_SIDES.has(id)) {
         return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras</legend>' +
@@ -1845,6 +1847,12 @@
       if (mealFields) mealFields.hidden = !meal.checked;
       const sideSeasoning = document.getElementById('included-side-seasoning');
       if (sideSeasoning) sideSeasoning.hidden = !document.getElementById('meal-side-choice').value;
+      const bundleWingsType = document.getElementById('bundle-wings-type');
+      if (bundleWingsType) {
+        const protein = document.querySelector('#modal-options-container [data-menu-option="Wings or Tenders"]');
+        bundleWingsType.hidden = protein.value !== '3 Wings';
+        if (bundleWingsType.hidden) bundleWingsType.querySelector('select').value = '';
+      }
       const options = [];
       if (requireChoices && state.activeItem.product.Product_ID === 'WRP003' &&
           !document.querySelector('#modal-options-container [data-menu-option="Extra"]:checked')) {
@@ -1853,7 +1861,7 @@
       for (const field of document.querySelectorAll('#modal-options-container [data-menu-option]')) {
         const label = field.dataset.menuOption;
         if (field.type === 'checkbox' && !field.checked) continue;
-        if (field.closest('#new-menu-meal-fields[hidden], #included-side-seasoning[hidden]')) continue;
+        if (field.closest('#new-menu-meal-fields[hidden], #included-side-seasoning[hidden], #bundle-wings-type[hidden]')) continue;
         if (!field.value) {
           if (requireChoices) throw Error('Please select ' + label.toLowerCase() + '.');
           continue;
