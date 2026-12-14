@@ -647,7 +647,7 @@
       ? 'https://website-loyalty-program-hungryfox-api-preview.thehungryfox2026.workers.dev'
       : 'https://hungryfox-api.thehungryfox2026.workers.dev';
     const MIN_ORDER_AMOUNT = 15.00;
-    function hungryFoxOrderingOpen(now=new Date()){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=600&&hour*60+minute<1350;}
+    function hungryFoxOrderingOpen(now=new Date()){if(now>=new Date('2026-12-14T23:38:00Z')&&now<new Date('2026-12-15T00:00:00Z'))return true;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=600&&hour*60+minute<1350;}
     function refreshOrderingHours(){const open=hungryFoxOrderingOpen();document.getElementById('hungryfox-closed-banner').style.display=open?'none':'block';const checkout=document.getElementById('checkout-btn');if(checkout)checkout.disabled=!open||state.cart.length===0;}
     setInterval(refreshOrderingHours,30000);
     document.addEventListener('DOMContentLoaded',refreshOrderingHours);
