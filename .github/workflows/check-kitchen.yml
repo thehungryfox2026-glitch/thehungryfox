@@ -19,6 +19,8 @@ jobs:
 
       - name: Test kitchen authentication and order routes
         run: node scripts/test-kitchen.cjs
+      - name: Test the kitchen phone order connection
+        run: node --experimental-sqlite scripts/test-kitchen-device.cjs
       - name: Test Stripe order storage and webhook retries
         run: node scripts/test-stripe-kitchen.cjs
       - name: Test server-side checkout option pricing
