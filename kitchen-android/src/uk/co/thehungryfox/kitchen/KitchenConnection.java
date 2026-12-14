@@ -14,12 +14,20 @@ final class KitchenConnection {
     private static final String API = LINK.substring(0, LINK.lastIndexOf('/'));
 
     static JSONObject orders(String code) throws IOException, JSONException {
-        return request(code, "/orders", "GET");
+        return request(code, "/active", "GET");
+    }
+
+    static JSONObject receipt(String code, String id) throws IOException, JSONException {
+        return request(code, "/orders/" + orderId(id), "GET").getJSONObject("order");
     }
 
     static void prepare(String code, String id) throws IOException, JSONException {
+        request(code, "/orders/" + orderId(id) + "/prepare", "POST");
+    }
+
+    private static String orderId(String id) throws IOException {
         if (!id.matches("[a-f0-9-]{36}")) throw new IOException("Invalid order reference.");
-        request(code, "/orders/" + id + "/prepare", "POST");
+        return id;
     }
 
     private static JSONObject request(String code, String path, String method)
@@ -33,7 +41,7 @@ final class KitchenConnection {
             connection.setRequestProperty("Authorization", "Bearer " + code);
             int status = connection.getResponseCode();
             if (status == 401) throw new IOException("Connection code rejected. Connect the phone again.");
-            if (status == 409) throw new IOException("This order is no longer new.");
+            if (status == 409) throw new IOException("This order has already changed on the website.");
             if (status != 200) throw new IOException("Website connection unavailable (HTTP " + status + ").");
             try (InputStream input = connection.getInputStream();
                  ByteArrayOutputStream body = new ByteArrayOutputStream()) {
