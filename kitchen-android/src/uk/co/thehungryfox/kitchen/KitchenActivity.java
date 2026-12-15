@@ -26,8 +26,10 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.IOException;
@@ -113,7 +115,7 @@ public final class KitchenActivity extends Activity {
             !printing, false, this::choosePrinter);
 
         if (live) {
-            renderLive(printing);
+            renderLive();
             return;
         }
         String state = prefs.getString(STATE, "");
@@ -131,7 +133,7 @@ public final class KitchenActivity extends Activity {
             text(order, isNew ? "NEW TEST ORDER" : "PREPARING", 15, isNew ? ORANGE : GREEN, true);
             text(order, Receipt.reference(prefs.getLong(ORDER, 0)), 29, CREAM, true);
             text(order, "2 × Crispy Chicken Burger Bundle", 23, CREAM, true);
-            text(order, "3 Wings · Cajun Dust\nGarlic Mayo · Tango Apple", 16, MUTED, false);
+            text(order, "3 wings · Baked · Cajun Dust\nGarlic Mayo · Red Bull", 16, MUTED, false);
             if (isNew) button(order, "Start Preparing", true, true, () -> send(PREPARE));
             renderPrintStatus(order, printStatus, prefs.getString(PRINT_DETAIL, ""), this::retry);
             if (isNew) return;
@@ -142,12 +144,11 @@ public final class KitchenActivity extends Activity {
             true, this::testOrder);
     }
 
-    private void renderLive(boolean printing) {
+    private void renderLive() {
         LinearLayout status = card();
         String connection = prefs.getString(CONNECTED, "Connecting to website…");
         text(status, connection, 17, CREAM, true);
         boolean updating = prefs.contains(LIVE_PREPARING);
-        button(status, "Pause Website Orders", !printing && !updating, false, () -> send(PAUSE));
 
         JSONArray orders;
         try {
@@ -239,8 +240,36 @@ public final class KitchenActivity extends Activity {
         label.setOrientation(LinearLayout.VERTICAL);
         row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
         text(label, "Hungry Fox Kitchen", 26, CREAM, true);
-        TextView mode = text(label, prefs.getBoolean(LIVE, false) ? "WEBSITE ORDERS" : "TEST MODE", 13, ORANGE, true);
+        boolean live = prefs.getBoolean(LIVE, false);
+        TextView mode = text(label, live ? "WEBSITE ORDERS" : "TEST MODE", 13, ORANGE, true);
         mode.setLetterSpacing(0.09f);
+        if (live) {
+            ImageButton settings = new ImageButton(this);
+            settings.setImageResource(android.R.drawable.ic_menu_preferences);
+            settings.setImageTintList(ColorStateList.valueOf(MUTED));
+            settings.setContentDescription("Settings");
+            settings.setBackground(new RippleDrawable(ColorStateList.valueOf(PANEL), null, null));
+            settings.setPadding(dp(12), dp(12), dp(12), dp(12));
+            settings.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            row.addView(settings, new LinearLayout.LayoutParams(dp(46), dp(46)));
+            settings.setOnClickListener(this::showSettings);
+        }
+    }
+
+    private void showSettings(android.view.View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add("Pause alerts and printing on this phone")
+            .setEnabled(!prefs.contains(LIVE_PRINTING) && !prefs.contains(LIVE_PREPARING));
+        menu.setOnMenuItemClickListener(item -> {
+            new AlertDialog.Builder(this).setTitle("Pause this phone?")
+                .setMessage("Website orders will still appear in the browser dashboard.")
+                .setNegativeButton("Keep connected", null)
+                .setPositiveButton("Pause", (dialog, which) -> {
+                    if (!prefs.contains(LIVE_PRINTING) && !prefs.contains(LIVE_PREPARING)) send(PAUSE);
+                }).show();
+            return true;
+        });
+        menu.show();
     }
 
     private void renderPrintStatus(LinearLayout order, String status, String detail, Runnable retryPrint) {

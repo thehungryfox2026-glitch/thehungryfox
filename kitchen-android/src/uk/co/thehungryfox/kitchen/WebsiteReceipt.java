@@ -22,7 +22,12 @@ import org.json.JSONObject;
 final class WebsiteReceipt {
     private static final int WIDTH = Receipt.WIDTH;
     private static final int MARGIN = 6;
-    private static final int LOGO_HEIGHT = 83;
+    private static final int LOGO_HEIGHT = 60;
+    private static final int DETAILS = 23;
+    private static final int OPTIONS = 25;
+    private static final int ITEM = 29;
+    private static final int TOTAL = 34;
+    private static final Pattern OPTION_PRICE = Pattern.compile(" [—–-] £[0-9]+(?:\\.[0-9]{2})?(?: included| add-on)?$");
     private static final Pattern OFFER = Pattern.compile("^@offer (20|25) ([0-9]+)\\n");
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final List<Line> lines = new ArrayList<>();
@@ -33,20 +38,36 @@ final class WebsiteReceipt {
         return receipt.raster(BitmapFactory.decodeStream(logo));
     }
 
+    static JSONObject testOrder(long number) throws JSONException {
+        JSONObject bundle = new JSONObject()
+            .put("product_name", "Crispy Chicken Burger Bundle")
+            .put("quantity", 2)
+            .put("unit_price_pence", 1000)
+            .put("options", "@offer 20 1250\nWings or Tenders: 3 Wings — £0.00 included"
+                + "\nWings Type: Baked — £0.00 included"
+                + "\nFries Seasoning: Cajun Dust — £0.00 included"
+                + "\nDip 1: Garlic Mayo — £0.00 included\nDrink 1: Red Bull — £1.00 add-on");
+        return new JSONObject().put("order_reference", Receipt.reference(number))
+            .put("customer_name", "Test customer").put("customer_phone", "07700 900123")
+            .put("delivery_address", "12 Example Road\nGrays").put("postcode", "RM17 6QJ")
+            .put("delivery_pence", 199).put("total_pence", 2199)
+            .put("items", new JSONArray().put(bundle));
+    }
+
     private void compose(JSONObject order) throws JSONException {
-        line("THE HUNGRY FOX", "", 23, true);
-        line("Order #" + order.getString("order_reference"), "", 23, false);
-        line(order.optString("created_at"), "", 17, false);
-        line(order.optString("customer_name"), "", 19, false);
-        line(order.optString("customer_phone"), "", 22, true);
+        regular("THE HUNGRY FOX", 25);
+        regular("Order #" + order.getString("order_reference"), 27);
+        regular(order.optString("created_at"), DETAILS);
+        regular(order.optString("customer_name"), DETAILS);
+        line("", order.optString("customer_phone"), "", 29);
         String address = order.optString("delivery_address");
         String postcode = order.optString("postcode");
         if (!postcode.isEmpty() && !address.toUpperCase(Locale.ROOT).contains(postcode.toUpperCase(Locale.ROOT))) {
             address += "\n" + postcode;
         }
-        line(address, "", 22, true);
-        if (!order.optString("notes").isEmpty()) line("Notes: ", order.optString("notes"), 19, false);
-        line("ITEMS", "", 16, false);
+        line("", address, "", 29);
+        if (!order.optString("notes").isEmpty()) regular("Notes: " + order.optString("notes"), OPTIONS);
+        regular("ITEMS", DETAILS);
         JSONArray items = order.getJSONArray("items");
         long subtotal = 0;
         long fullSubtotal = 0;
@@ -65,15 +86,16 @@ final class WebsiteReceipt {
             }
             long price = quantity * unit;
             fullSubtotal += price;
-            line(quantity + " × " + item.getString("product_name"), "", 23, true);
-            line(money(price), "", 19, false);
+            line(quantity + " × ", item.getString("product_name"), "", ITEM);
+            regular(money(price), DETAILS);
             for (String option : options.split("\\n|, (?=[^,:]+: )")) {
-                int separator = option.indexOf(": ");
-                if (separator >= 0) {
-                    line(option.substring(0, separator + 2), option.substring(separator + 2), 19, false);
-                } else {
-                    line("", option.trim(), 19, false);
-                }
+                String text = option.trim();
+                int separator = text.indexOf(": ");
+                int valueStart = separator < 0 ? 0 : separator + 2;
+                Matcher priceSuffix = OPTION_PRICE.matcher(text);
+                int valueEnd = priceSuffix.find() ? priceSuffix.start() : text.length();
+                line(text.substring(0, Math.min(valueStart, valueEnd)),
+                    text.substring(Math.min(valueStart, valueEnd), valueEnd), text.substring(valueEnd), OPTIONS);
             }
         }
         long adjustment = order.getLong("delivery_pence");
@@ -81,34 +103,39 @@ final class WebsiteReceipt {
         long fee = fullSubtotal > 0 && fullSubtotal < 1500 && adjustment >= 400 ? 400 : 0;
         long websiteDiscount = fullSubtotal - subtotal;
         long otherAdjustment = total - subtotal - adjustment;
-        line("PAYMENT SUMMARY", "", 16, false);
+        regular("PAYMENT SUMMARY", DETAILS);
         if (!offerPercent.isEmpty() && websiteDiscount > 0) {
-            line("Items before discount: " + money(fullSubtotal), "", 18, false);
-            line("Website discount (" + offerPercent + "%): -" + money(websiteDiscount), "", 18, false);
+            regular("Items before discount: " + money(fullSubtotal), DETAILS);
+            regular("Website discount (" + offerPercent + "%): -" + money(websiteDiscount), DETAILS);
         }
-        line("Items subtotal: " + money(subtotal), "", 18, false);
-        line("Delivery: " + money(adjustment - fee), "", 18, false);
-        if (fee > 0) line("Small-order fee: " + money(fee), "", 18, false);
-        if (otherAdjustment < 0) line("Discount: -" + money(-otherAdjustment), "", 18, false);
-        if (otherAdjustment > 0) line("Other adjustment: +" + money(otherAdjustment), "", 18, false);
-        line("TOTAL PAID: ", money(total), 25, false);
-        line("Leave us a Google review!", "", 16, false);
+        regular("Items subtotal: " + money(subtotal), DETAILS);
+        regular("Delivery: " + money(adjustment - fee), DETAILS);
+        if (fee > 0) regular("Small-order fee: " + money(fee), DETAILS);
+        if (otherAdjustment < 0) regular("Discount: -" + money(-otherAdjustment), DETAILS);
+        if (otherAdjustment > 0) regular("Other adjustment: +" + money(otherAdjustment), DETAILS);
+        line("TOTAL PAID  ", money(total), "", TOTAL);
+        regular("Leave us a Google review!", DETAILS);
     }
 
     private static String money(long pence) {
         return NumberFormat.getCurrencyInstance(Locale.UK).format(pence / 100.0);
     }
 
-    private void line(String label, String value, int size, boolean bold) {
-        if (label.isEmpty() && value.isEmpty()) return;
-        String combined = label + value;
+    private void regular(String text, int size) {
+        line(text, "", "", size);
+    }
+
+    private void line(String label, String value, String suffix, int size) {
+        String combined = label + value + suffix;
+        int emphasisStart = label.length();
+        int emphasisEnd = emphasisStart + value.length();
         for (int start = 0; start < combined.length();) {
             int end = start;
             int lastSpace = -1;
             float width = 0;
             while (end < combined.length() && combined.charAt(end) != '\n') {
                 int next = end + Character.charCount(combined.codePointAt(end));
-                style(size, bold || end >= label.length());
+                style(size, end >= emphasisStart && end < emphasisEnd);
                 width += paint.measureText(combined.substring(end, next));
                 if (width > WIDTH - 2 * MARGIN && end > start) {
                     if (lastSpace > start) end = lastSpace;
@@ -118,9 +145,10 @@ final class WebsiteReceipt {
                 end = next;
             }
             if (end > start) {
-                int split = Math.max(start, Math.min(end, label.length()));
-                lines.add(new Line(combined.substring(start, split),
-                    combined.substring(split, end), size, bold));
+                int boldStart = Math.max(start, Math.min(end, emphasisStart));
+                int boldEnd = Math.max(boldStart, Math.min(end, emphasisEnd));
+                lines.add(new Line(combined.substring(start, boldStart),
+                    combined.substring(boldStart, boldEnd), combined.substring(boldEnd, end), size));
             }
             start = end;
             while (start < combined.length() && Character.isWhitespace(combined.charAt(start))) start++;
@@ -131,6 +159,8 @@ final class WebsiteReceipt {
         paint.setColor(Color.BLACK);
         paint.setTextSize(size);
         paint.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        paint.setStyle(Paint.Style.FILL_AND_STROKE);
+        paint.setStrokeWidth(bold ? 0.55f : 0.8f);
     }
 
     private List<byte[]> raster(Bitmap logo) throws IOException {
@@ -148,21 +178,25 @@ final class WebsiteReceipt {
             int y = LOGO_HEIGHT;
             for (Line line : lines) {
                 y += line.size;
-                style(line.size, line.bold);
+                style(line.size, false);
                 canvas.drawText(line.label, MARGIN, y, paint);
                 float valueX = MARGIN + paint.measureText(line.label);
                 style(line.size, true);
                 canvas.drawText(line.value, valueX, y, paint);
+                float suffixX = valueX + paint.measureText(line.value);
+                style(line.size, false);
+                canvas.drawText(line.suffix, suffixX, y, paint);
                 y += 5;
             }
             byte[] pixels = new byte[WIDTH / 8 * height];
             int[] row = new int[WIDTH];
             for (int iy = 0; iy < height; iy++) {
                 image.getPixels(row, 0, WIDTH, 0, iy, WIDTH, 1);
+                int blackThreshold = iy < LOGO_HEIGHT ? 145 : 192;
                 for (int x = 0; x < WIDTH; x++) {
                     int luminance = (299 * Color.red(row[x]) + 587 * Color.green(row[x])
                         + 114 * Color.blue(row[x])) / 1000;
-                    if (luminance < 155) pixels[iy * (WIDTH / 8) + x / 8] |= (byte) (128 >>> (x % 8));
+                    if (luminance < blackThreshold) pixels[iy * (WIDTH / 8) + x / 8] |= (byte) (128 >>> (x % 8));
                 }
             }
             return Receipt.bands(pixels, height);
@@ -175,13 +209,13 @@ final class WebsiteReceipt {
     private static final class Line {
         final String label;
         final String value;
+        final String suffix;
         final int size;
-        final boolean bold;
-        Line(String label, String value, int size, boolean bold) {
+        Line(String label, String value, String suffix, int size) {
             this.label = label;
             this.value = value;
+            this.suffix = suffix;
             this.size = size;
-            this.bold = bold;
         }
     }
 }

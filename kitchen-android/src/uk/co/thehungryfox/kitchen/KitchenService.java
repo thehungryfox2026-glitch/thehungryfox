@@ -455,10 +455,9 @@ public final class KitchenService extends Service {
                     throw new IOException("Android no longer shows this printer as paired.");
                 }
                 List<byte[]> receipt;
-                String assetName = websiteOrder == null ? "receipt.bin" : "fox.png";
-                try (InputStream asset = getAssets().open(assetName)) {
-                    receipt = websiteOrder == null ? Receipt.testOrder(asset, number)
-                        : WebsiteReceipt.render(asset, websiteOrder);
+                try (InputStream asset = getAssets().open("fox.png")) {
+                    JSONObject order = websiteOrder == null ? WebsiteReceipt.testOrder(number) : websiteOrder;
+                    receipt = WebsiteReceipt.render(asset, order);
                 } catch (JSONException invalidOrder) {
                     throw new IOException("Order details are incomplete. Print from the browser dashboard.", invalidOrder);
                 }
