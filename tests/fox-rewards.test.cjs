@@ -60,6 +60,9 @@ test('second order can redeem wings, with account, basket and payment checks', a
   sql.prepare('INSERT INTO loyalty_orders(id,customer_id,stripe_session_id,amount_paid_pence) VALUES (?,?,?,?)').run('older-order', 'older', 'previous-session', 2000);
   const [backfilled] = (await account(older)).rewards;
   assert.equal(backfilled.reward_code, 'FREE_6_WINGS');
+  assert.equal(backfilled.reward_name, '6 free fried wings');
+  sql.prepare('UPDATE loyalty_rewards SET reward_name=? WHERE id=?').run('Free 6 wings', backfilled.id);
+  assert.equal((await account(older)).rewards[0].reward_name, '6 free fried wings');
   assert.equal((await account(older)).rewards[0].id, backfilled.id, 'backfill is idempotent');
 
   await ctx.recordLoyaltyPaidOrder(paid('one'), env);
@@ -68,6 +71,7 @@ test('second order can redeem wings, with account, basket and payment checks', a
   assert.equal(first.customer.orders, 1);
   assert.deepEqual(first.rewards.map(r => r.reward_code), ['FREE_6_WINGS']);
   assert.equal(first.rewards[0].milestone_order, 2);
+  assert.equal(first.rewards[0].reward_name, '6 free fried wings');
   const rewardId = first.rewards[0].id;
   const ordering = async (quantity, address, headers = {}) => ctx.worker.fetch(new Request('https://example.test/create-checkout-session', {
     method: 'POST',
@@ -86,7 +90,7 @@ test('second order can redeem wings, with account, basket and payment checks', a
   const [form] = stripe;
   assert.equal(form.get('line_items[0][price_data][unit_amount]'), '200');
   assert.equal(form.get('line_items[0][quantity]'), '10');
-  assert.equal(form.get('line_items[1][price_data][product_data][name]'), 'Free 6 wings (Fox Rewards)');
+  assert.equal(form.get('line_items[1][price_data][product_data][name]'), '6 free fried wings (Fox Rewards)');
   assert.equal(form.get('line_items[1][price_data][unit_amount]'), '0');
   assert.equal((await account(email)).rewards.length, 0, 'reserved reward is hidden during checkout');
   assert.equal(sql.prepare('SELECT status FROM loyalty_rewards WHERE id=?').get(rewardId).status, 'available');

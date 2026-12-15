@@ -158,6 +158,7 @@ function validNewMenuItemOptions(id,options){
  const mealCounts=mealLabels.map(count);
  return mealCounts.every(n=>n===0)||mealCounts.every(n=>n===1);
 }
+const FIRST_WINGS_REWARD_NAME="6 free fried wings";
 function hungryFoxOrderingOpen(now=new Date()){if(now>=new Date('2026-12-14T23:38:00Z')&&now<new Date('2026-12-15T00:00:00Z'))return true;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=600&&hour*60+minute<1350;}
 async function create(req,env,o){if(!hungryFoxOrderingOpen())return out({error:'Online ordering is currently closed. We reopen at 10:00 AM UK time.'},403,o);if(!env.STRIPE_SECRET_KEY)return out({error:"Stripe secret key is not configured on this Worker."},503,o);let b;try{b=await req.json();}catch{return out({error:"Invalid order details."},400,o);}const c=b.customer||{},items=b.items;if(!c.name||!c.phone||!c.email||!c.postcode||!c.address||!Array.isArray(items)||!items.length)return out({error:"Complete your delivery details and basket."},400,o);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))return out({error:"Enter a valid email address."},400,o);
 let subtotal=0,rows=[];for(const it of items){const p=MENU[it.productId],q=Number(it.quantity);if(!p||!Number.isInteger(q)||q<1||q>30)return out({error:"An item in your basket could not be verified. Refresh and try again."},400,o);let extra=0;const pricedOptions=[];const opts=Array.isArray(it.options)?it.options:[];if(it.options!==undefined&&!Array.isArray(it.options))return out({error:"Item options could not be verified."},400,o);if(!validNewMenuItemOptions(it.productId,opts)){
@@ -179,7 +180,7 @@ if(b.rewardId){
  const held=await env.LOYALTY_DB.prepare("INSERT INTO loyalty_reward_reservations(reward_id,expires_at) VALUES(?,?) ON CONFLICT(reward_id) DO UPDATE SET stripe_session_id=NULL,expires_at=excluded.expires_at,created_at=CURRENT_TIMESTAMP WHERE loyalty_reward_reservations.expires_at<?").bind(reward.id,now+1800,now).run();
  if(!held.meta||held.meta.changes!==1)return out({error:"That reward is already being used in another checkout. Please try again shortly."},409,o);
  reservedRewardId=reward.id;
- const rewardItem=({FREE_6_WINGS:"Free 6 wings (Fox Rewards)",FREE_6_TENDERS:"Free 6 tenders (Fox Rewards)",FREE_HALF_CHICKEN:"Free half chicken (Fox Rewards)",FREE_WINGS_TENDERS:"Free 6 wings + 6 tenders (Fox Rewards)"})[reward.reward_code];
+ const rewardItem=({FREE_6_WINGS:FIRST_WINGS_REWARD_NAME+" (Fox Rewards)",FREE_6_TENDERS:"Free 6 tenders (Fox Rewards)",FREE_HALF_CHICKEN:"Free half chicken (Fox Rewards)",FREE_WINGS_TENDERS:"Free 6 wings + 6 tenders (Fox Rewards)"})[reward.reward_code];
  if(!rewardItem){await env.LOYALTY_DB.prepare("DELETE FROM loyalty_reward_reservations WHERE reward_id=?").bind(reward.id).run();return out({error:"This reward is not configured for checkout."},400,o);}
  rows.push({name:rewardItem,description:"Fox Rewards redemption",unit:0,quantity:1});
 }
@@ -238,12 +239,12 @@ async function savePaidKitchenOrder(session,env){
 }
 
 function firstWingsRewardStatement(db,email){
- return db.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,2,'FREE_6_WINGS','Free 6 wings' FROM loyalty_customers WHERE email=? AND order_count>=1").bind(crypto.randomUUID(),email);
+ return db.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,2,'FREE_6_WINGS',? FROM loyalty_customers WHERE email=? AND order_count>=1").bind(crypto.randomUUID(),FIRST_WINGS_REWARD_NAME,email);
 }
 async function availableLoyaltyRewards(db,customerId,email){
  // Accounts that had one qualifying order before this change can claim their reward when they return.
  await firstWingsRewardStatement(db,email).run();
- return db.prepare("SELECT id,reward_code,reward_name,milestone_order,earned_at FROM loyalty_rewards WHERE customer_id=? AND status='available' AND NOT EXISTS (SELECT 1 FROM loyalty_reward_reservations rr WHERE rr.reward_id=loyalty_rewards.id AND rr.expires_at>?) ORDER BY milestone_order").bind(customerId,Math.floor(Date.now()/1000)).all();
+ return db.prepare("SELECT id,reward_code,CASE WHEN reward_code='FREE_6_WINGS' THEN ? ELSE reward_name END AS reward_name,milestone_order,earned_at FROM loyalty_rewards WHERE customer_id=? AND status='available' AND NOT EXISTS (SELECT 1 FROM loyalty_reward_reservations rr WHERE rr.reward_id=loyalty_rewards.id AND rr.expires_at>?) ORDER BY milestone_order").bind(FIRST_WINGS_REWARD_NAME,customerId,Math.floor(Date.now()/1000)).all();
 }
 async function recordLoyaltyPaidOrder(s,env){
  if(!env.LOYALTY_DB)return;
