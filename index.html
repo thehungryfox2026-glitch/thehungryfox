@@ -2660,15 +2660,22 @@
     }
     async function refreshCheckoutRewards() {
       const select=document.getElementById('checkout-loyalty-reward'),note=document.getElementById('checkout-loyalty-note');
-      if(!loyaltySessionToken){select.innerHTML='<option value="">Sign in to view rewards</option>';note.textContent='Sign in to Fox Rewards to view available rewards. Minimum £20 in food items.';return;}
+      const token=loyaltySessionToken;
+      if(!token){if(selectedCheckoutRewardId)selectCheckoutReward('');select.innerHTML='<option value="">Sign in to view rewards</option>';note.textContent='Sign in to Fox Rewards to view available rewards. Minimum £20 in food items.';return;}
       try{
-        const res=await fetch(API_BASE_URL+'/loyalty/account',{headers:{Authorization:'Bearer '+loyaltySessionToken}});
-        const data=await res.json();if(!res.ok)throw new Error(data.error||'Please sign in again.');
+        const res=await fetch(API_BASE_URL+'/loyalty/account',{headers:{Authorization:'Bearer '+token}});
+        const data=await res.json();if(token!==loyaltySessionToken)return;if(!res.ok)throw new Error(data.error||'Please sign in again.');
         checkoutRewardData=data.rewards||[];
         select.innerHTML='<option value="">No reward selected</option>';
         checkoutRewardData.forEach(r=>{const option=document.createElement('option');option.value=r.id;option.textContent=r.reward_name;select.appendChild(option);});
+        if(selectedCheckoutRewardId&&checkoutRewardData.some(r=>r.id===selectedCheckoutRewardId)){
+          select.value=selectedCheckoutRewardId;
+          selectCheckoutReward(selectedCheckoutRewardId);
+          return;
+        }
+        if(selectedCheckoutRewardId)selectCheckoutReward('');
         note.textContent=checkoutRewardData.length?'Choose one available reward. Minimum £20 in food items.':'No available rewards yet. Keep earning through website orders.';
-      }catch(e){select.innerHTML='<option value="">Rewards temporarily unavailable</option>';note.textContent='Could not load checkout rewards: '+e.message;console.error('Fox Rewards checkout refresh:',e);}
+      }catch(e){if(token!==loyaltySessionToken)return;if(selectedCheckoutRewardId)selectCheckoutReward('');select.innerHTML='<option value="">Rewards temporarily unavailable</option>';note.textContent='Could not load checkout rewards: '+e.message;console.error('Fox Rewards checkout refresh:',e);}
     }
     let loyaltySessionToken = sessionStorage.getItem('hf_loyalty_session') || '';
     let loyaltyEmailForCode = '';
@@ -2728,11 +2735,12 @@
       const list=document.getElementById('loyalty-reward-list');list.replaceChildren();
       const rewards=data.rewards||[];
       if(!rewards.length){const p=document.createElement('p');p.className='text-sm text-slate-400';p.textContent='No rewards available yet. Keep hunting — your next reward is on its way.';list.appendChild(p);}
-      rewards.forEach(reward=>{const item=document.createElement('div');item.className='border-t border-slate-700 pt-3';const name=document.createElement('p');name.className='text-sm font-bold text-orange-300';name.textContent=reward.reward_name;const note=document.createElement('p');note.className='text-xs text-slate-400 mt-1';note.textContent='Unlocked after website order '+reward.milestone_order;item.append(name,note);list.appendChild(item);});
+      rewards.forEach(reward=>{const item=document.createElement('div');item.className='border-t border-slate-700 pt-3';const name=document.createElement('p');name.className='text-sm font-bold text-orange-300';name.textContent=reward.reward_name;const note=document.createElement('p');note.className='text-xs text-slate-400 mt-1';note.textContent=reward.reward_code==='FREE_6_WINGS'?'Earned after your first qualifying website order. Use it from your second order.':'Unlocked after website order '+reward.milestone_order;item.append(name,note);list.appendChild(item);});
       loyaltyStatus('Signed in successfully. Your Fox Rewards account is shown above.');
     }
     function signOutLoyalty(showMessage=true) {
       loyaltySessionToken='';sessionStorage.removeItem('hf_loyalty_session');
+      refreshCheckoutRewards();
       document.getElementById('loyalty-account').classList.add('hidden');
       document.getElementById('loyalty-account').style.display = 'none';
       document.getElementById('loyalty-signin').classList.remove('hidden');

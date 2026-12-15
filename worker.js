@@ -237,6 +237,14 @@ async function savePaidKitchenOrder(session,env){
  await env.DB.batch([insert,...itemStatements]);
 }
 
+function firstWingsRewardStatement(db,email){
+ return db.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,2,'FREE_6_WINGS','Free 6 wings' FROM loyalty_customers WHERE email=? AND order_count>=1").bind(crypto.randomUUID(),email);
+}
+async function availableLoyaltyRewards(db,customerId,email){
+ // Accounts that had one qualifying order before this change can claim their reward when they return.
+ await firstWingsRewardStatement(db,email).run();
+ return db.prepare("SELECT id,reward_code,reward_name,milestone_order,earned_at FROM loyalty_rewards WHERE customer_id=? AND status='available' AND NOT EXISTS (SELECT 1 FROM loyalty_reward_reservations rr WHERE rr.reward_id=loyalty_rewards.id AND rr.expires_at>?) ORDER BY milestone_order").bind(customerId,Math.floor(Date.now()/1000)).all();
+}
 async function recordLoyaltyPaidOrder(s,env){
  if(!env.LOYALTY_DB)return;
  const m=s.metadata||{};if(m.order_source!=="website")return;
@@ -247,7 +255,7 @@ async function recordLoyaltyPaidOrder(s,env){
   env.LOYALTY_DB.prepare("INSERT INTO loyalty_customers(id,email,customer_name) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING").bind(customerId,email,String(m.customer_name||"Customer").slice(0,200)),
   env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_orders(id,customer_id,stripe_session_id,amount_paid_pence) SELECT ?,id,?,? FROM loyalty_customers WHERE email=?").bind(orderId,s.id,Number(s.amount_total||0),email),
   env.LOYALTY_DB.prepare("UPDATE loyalty_customers SET order_count=MIN(5,(SELECT COUNT(*) FROM loyalty_orders WHERE customer_id=loyalty_customers.id AND refunded_at IS NULL)) WHERE email=?").bind(email),
-  env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,2,'FREE_6_WINGS','Free 6 wings' FROM loyalty_customers WHERE email=? AND order_count>=2").bind(crypto.randomUUID(),email),
+  firstWingsRewardStatement(env.LOYALTY_DB,email),
   env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,3,'FREE_6_TENDERS','Free 6 tenders' FROM loyalty_customers WHERE email=? AND order_count>=3").bind(crypto.randomUUID(),email),
   env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,4,'FREE_HALF_CHICKEN','Free half chicken' FROM loyalty_customers WHERE email=? AND order_count>=4").bind(crypto.randomUUID(),email),
   env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_rewards(id,customer_id,milestone_order,reward_code,reward_name) SELECT ?,id,5,'FREE_WINGS_TENDERS','Free 6 wings + 6 tenders' FROM loyalty_customers WHERE email=? AND order_count>=5").bind(crypto.randomUUID(),email)
@@ -347,7 +355,7 @@ async function loyaltyVerifyCode(req,env,o){
  await env.LOYALTY_DB.prepare("INSERT INTO loyalty_customers(id,email,customer_name) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING").bind(crypto.randomUUID(),email,"Customer").run();
  const customer=await env.LOYALTY_DB.prepare("SELECT id,email,customer_name,order_count FROM loyalty_customers WHERE email=?").bind(email).first();
  if(!customer)return out({error:"We could not create your rewards account. Please try again."},503,o);
- const rewards=await env.LOYALTY_DB.prepare("SELECT id,reward_code,reward_name,milestone_order,earned_at FROM loyalty_rewards WHERE customer_id=? AND status='available' AND NOT EXISTS (SELECT 1 FROM loyalty_reward_reservations rr WHERE rr.reward_id=loyalty_rewards.id AND rr.expires_at>?) ORDER BY milestone_order").bind(customer.id,Math.floor(Date.now()/1000)).all();
+ const rewards=await availableLoyaltyRewards(env.LOYALTY_DB,customer.id,email);
  const token=await createLoyaltyToken(customer,env);
  return out({token,expiresIn:604800,customer:{name:customer.customer_name,orders:customer.order_count},rewards:rewards.results||[]},200,o);
 }
@@ -375,7 +383,7 @@ async function loyaltyAccount(req,env,o){
  const session=await readLoyaltyToken(req,env);if(!session)return out({error:"Please sign in again."},401,o);
  const customer=await env.LOYALTY_DB.prepare("SELECT id,customer_name,order_count FROM loyalty_customers WHERE id=? AND email=?").bind(session.sub,session.email).first();
  if(!customer)return out({error:"Loyalty account not found."},404,o);
- const rewards=await env.LOYALTY_DB.prepare("SELECT id,reward_code,reward_name,milestone_order,earned_at FROM loyalty_rewards WHERE customer_id=? AND status='available' ORDER BY milestone_order").bind(customer.id).all();
+ const rewards=await availableLoyaltyRewards(env.LOYALTY_DB,customer.id,session.email);
  const used=await env.LOYALTY_DB.prepare("SELECT reward_name,milestone_order,redeemed_at FROM loyalty_rewards WHERE customer_id=? AND status='redeemed' ORDER BY milestone_order").bind(customer.id).all();
  return out({customer:{name:customer.customer_name,orders:customer.order_count},rewards:rewards.results||[],redeemed:used.results||[]},200,o);
 }
@@ -484,9 +492,9 @@ async function reconcileFullRefundLoyalty(env,order,refundedPence){
  await env.LOYALTY_DB.batch([
   env.LOYALTY_DB.prepare("UPDATE loyalty_orders SET refunded_at=CURRENT_TIMESTAMP WHERE id=? AND refunded_at IS NULL").bind(loyalty.id),
   env.LOYALTY_DB.prepare("UPDATE loyalty_customers SET order_count=MIN(5,(SELECT COUNT(*) FROM loyalty_orders WHERE customer_id=? AND refunded_at IS NULL)) WHERE id=?").bind(loyalty.customer_id,loyalty.customer_id),
-  env.LOYALTY_DB.prepare("DELETE FROM loyalty_reward_reservations WHERE reward_id IN (SELECT id FROM loyalty_rewards WHERE customer_id=? AND status='available' AND milestone_order>(SELECT order_count FROM loyalty_customers WHERE id=?))").bind(loyalty.customer_id,loyalty.customer_id),
-  env.LOYALTY_DB.prepare("DELETE FROM loyalty_rewards WHERE customer_id=? AND status='available' AND milestone_order>(SELECT order_count FROM loyalty_customers WHERE id=?)").bind(loyalty.customer_id,loyalty.customer_id),
-  env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_refund_reviews(id,customer_id,loyalty_order_id,reward_id,reason) SELECT lower(hex(randomblob(16))),?, ?,id,'Full refund affects previously redeemed reward' FROM loyalty_rewards WHERE customer_id=? AND status='redeemed' AND (milestone_order>(SELECT order_count FROM loyalty_customers WHERE id=?) OR redeemed_order_id=?)").bind(loyalty.customer_id,loyalty.id,loyalty.customer_id,loyalty.customer_id,loyalty.id)
+  env.LOYALTY_DB.prepare("DELETE FROM loyalty_reward_reservations WHERE reward_id IN (SELECT id FROM loyalty_rewards WHERE customer_id=? AND status='available' AND (CASE WHEN reward_code='FREE_6_WINGS' AND milestone_order=2 THEN 1 ELSE milestone_order END)>(SELECT order_count FROM loyalty_customers WHERE id=?))").bind(loyalty.customer_id,loyalty.customer_id),
+  env.LOYALTY_DB.prepare("DELETE FROM loyalty_rewards WHERE customer_id=? AND status='available' AND (CASE WHEN reward_code='FREE_6_WINGS' AND milestone_order=2 THEN 1 ELSE milestone_order END)>(SELECT order_count FROM loyalty_customers WHERE id=?)").bind(loyalty.customer_id,loyalty.customer_id),
+  env.LOYALTY_DB.prepare("INSERT OR IGNORE INTO loyalty_refund_reviews(id,customer_id,loyalty_order_id,reward_id,reason) SELECT lower(hex(randomblob(16))),?, ?,id,'Full refund affects previously redeemed reward' FROM loyalty_rewards WHERE customer_id=? AND status='redeemed' AND ((CASE WHEN reward_code='FREE_6_WINGS' AND milestone_order=2 THEN 1 ELSE milestone_order END)>(SELECT order_count FROM loyalty_customers WHERE id=?) OR redeemed_order_id=?)").bind(loyalty.customer_id,loyalty.id,loyalty.customer_id,loyalty.customer_id,loyalty.id)
  ]);
 }
 async function kitchenRefundDetails(env,id){
