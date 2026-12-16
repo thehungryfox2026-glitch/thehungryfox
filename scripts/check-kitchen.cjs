@@ -18,9 +18,9 @@ const logoBase64 = html.match(/<img class="brand-logo" src="data:image\/png;base
 assert.ok(logoBase64, 'Kitchen header must contain the embedded fox logo image');
 assert.equal(logoBase64[1].length % 4, 0, 'Embedded fox logo base64 must be validly padded');
 assert.ok(Buffer.from(logoBase64[1], 'base64').subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])), 'Embedded fox logo must be a valid PNG');
-assert.ok(html.includes("NEW:{next:'PREPARING',label:'Start preparing'}"), 'New orders must only offer the preparing action');
-assert.ok(html.includes("PREPARING:{next:'READY',label:'Mark ready'}"), 'Preparing orders must only offer the ready action');
-assert.ok(html.includes("READY:{next:'COMPLETED',label:'Mark delivered'}"), 'Ready orders must only offer the delivered action');
+assert.ok(!html.includes('Start preparing') && !html.includes('Mark ready'), 'Dashboard must only offer delivery as a fulfillment action');
+assert.ok(html.includes("PREPARING:{next:'COMPLETED',label:'Mark delivered'}"), 'Preparing orders must offer delivery directly');
+assert.ok(html.includes("READY:{next:'COMPLETED',label:'Mark delivered'}"), 'Previously ready orders must still offer delivery');
 assert.ok(html.includes("const print=add(actions,'button','Print receipt')"), 'All orders, including completed orders, must retain receipt printing');
 assert.ok(html.includes("const step=(status==='DELIVERED'||status==='COMPLETED')?null:"), 'Delivered and completed orders must not offer fulfillment status controls');
 assert.ok(html.includes('if(step){const b=add(actions,\'button\',step.label)'), 'Fulfillment status buttons must only be created for active transitions');
