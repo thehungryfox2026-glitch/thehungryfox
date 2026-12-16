@@ -126,7 +126,7 @@ test('burger and wrap extras are distinct and Spicy Mayo is available as a sauce
 });
 
 test('the confirmed 24 dishes have the standard upgrade and Whole Baked Chicken has its own upgrade',()=>{
- const eligible=['WRP003','SD003','BGR001','WNG001','WRP004','CHK002','SD015','SD001','RIC001','RIC002','WRP001','SD011','WNG002','SD002','WRP005','BGR005','WRP002','BGR003','CHK001','TND001','WRP006','SD012','BGR006','RIC008'];
+ const eligible=['WRP003','SD003','BGR001','WNG001','WRP004','CHK002','SD015','SD001','RIC001','RIC002','WRP001','SD011','WNG002','SD002','WRP005','BGR004','WRP002','BGR003','CHK001','TND001','WRP006','SD012','BGR006','RIC008'];
  assert.deepEqual(array('STANDARD_MEAL_UPGRADE_ITEMS'), new Set(eligible));
  for(const id of Object.keys(MENU)){
   assert.equal(serverOptionPricePence(id,{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'}),eligible.includes(id)?199:null,id);
