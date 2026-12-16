@@ -97,6 +97,16 @@ async function generateCode() {
   assert.deepEqual((await activeOrders()).map(o => o.id), [id(5)]);
   assert.equal((await call(feed + '/' + id(4), { headers })).status, 409);
 
+  assert.equal((await call(feed + '/' + id(5) + '/prepare', { method: 'POST', headers })).status, 200);
+  assert.equal((await activeOrders())[0].kitchen_status, 'PREPARING');
+  const delivered = await call('/kitchen/api/orders/' + id(5) + '/status', {
+    method: 'POST',
+    headers: { ...admin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'COMPLETED' }),
+  });
+  assert.equal(delivered.status, 200);
+  assert.deepEqual(await activeOrders(), []);
+
   await generateCode();
   assert.equal((await call(feed, { headers })).status, 401);
   console.log('Kitchen phone pairing, paid order filtering, order choices, permissions and preparing checks passed');
