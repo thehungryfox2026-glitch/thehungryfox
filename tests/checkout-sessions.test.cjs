@@ -18,7 +18,7 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
   value=>value?[value]:[],
   URLSearchParams
 );
-const mealItems=new Set(['BGR005','BGR006','WRP004','WRP005','WRP006']);
+const mealItems=new Set(['BGR006','WRP004','WRP005','WRP006']);
 function basketOptions(id,variant){
  if(['FEA014','FEA015'].includes(id))return {options:[
   {label:'Wings or Tenders',value:variant?'3 Wings':'2 Chicken Tenders'},
@@ -53,7 +53,7 @@ function basketOptions(id,variant){
  ],extra:129+(variant===2?249:variant===1?100:0)};
  if(id==='SD016')return {options:[{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
- if(/^(BGR|WRP)00[1-3]$/.test(id)){
+ if(/^(BGR00[1-4]|WRP00[1-3])$/.test(id)){
   const options=[{label:'Choose Your Sauce',value:'No Sauce'}];
   if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'},{label:'Extra',value:'No Extras'});
   return {options,extra:0};
@@ -109,7 +109,7 @@ test('invalid paid options fail before Stripe is contacted',async()=>{
 });
 
 test('direct promo burgers, Volcano Wrap and the chicken rice bowl use a single £8.49 item at checkout',async()=>{
- for(const productId of ['BGR005','BGR006','WRP006','RIC002']){
+ for(const productId of ['BGR006','WRP006','RIC002']){
   const {result,form}=await checkoutBasket([{productId,quantity:1,options:[]}]);
   assert.equal(result.status,200,productId);
   assert.equal(form.get('line_items[0][price_data][unit_amount]'),'849');
@@ -180,5 +180,23 @@ test('bundle wings require one cooking choice and pass it to the kitchen receipt
   const rejected=await checkoutBasket([{productId,quantity:1,options:[...tenders,{label:'Wings Type',value:'Baked'}]}]);
   assert.equal(rejected.result.status,400);
   assert.equal(calls.length,before);
+ }
+});
+
+test('Strip Burger accepts wrap extras and meal choices, without paid dips', async () => {
+ const options = [
+  {label:'Choose Your Sauce',value:'No Sauce'},
+  {label:'Extra',value:'Extra Crispy Chicken Strips (For Wraps)'},
+  {label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},
+  {label:'Meal Fries Seasoning',value:'Regular Salt'},
+  {label:'Meal Drink',value:'Coke'}
+ ];
+ const item={productId:'BGR004',quantity:1,options};
+ const {result,form}=await checkoutBasket([item]);
+ assert.equal(result.status,200);
+ assert.equal(form.get('line_items[0][price_data][unit_amount]'),'1218');
+ assert.equal((await checkoutBasket([{...item,options:[...options,{label:'Extra Dip 1',value:'Garlic Mayo'}]}])).result.status,400);
+ for (const productId of ['BGR005','DES001','DES007']) {
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:[]}])).result.status,400);
  }
 });

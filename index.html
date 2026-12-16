@@ -1247,13 +1247,6 @@
     "Description": "Warm pitta with zesty peri-peri flavour."
   },
   {
-    "Product_ID": "DES001",
-    "Product_Name": "Honey Roasted Pistachio Mochi (2 Pcs)",
-    "Category": "Desserts",
-    "Price": 3.99,
-    "Description": "Two pieces of honey roasted pistachio mochi."
-  },
-  {
     "Product_ID": "DES004",
     "Product_Name": "Ben & Jerry's Cookie Dough (465ml)",
     "Category": "Desserts",
@@ -1266,13 +1259,6 @@
     "Category": "Desserts",
     "Price": 6.49,
     "Description": "Tub of Ben & Jerry's Caramel Chew Chew ice cream."
-  },
-  {
-    "Product_ID": "DES007",
-    "Product_Name": "Brown Butter Caramel Mochi (2 Pcs)",
-    "Category": "Desserts",
-    "Price": 3.99,
-    "Description": "Two pieces of brown butter caramel mochi."
   },
   {
     "Product_ID": "DES008",
@@ -1499,13 +1485,6 @@
     "Description": "Crispy chicken strips in a toasted bun with shredded lettuce and sauce."
   },
   {
-    "Product_ID": "BGR005",
-    "Product_Name": "Hot Honey Sriracha Burger",
-    "Category": "BURGERS",
-    "Price": 8.49,
-    "Description": "Crispy 120g battered chicken breast fillet glazed with hot honey and Sriracha, served in a toasted bun with iceberg lettuce and a melted cheese slice."
-  },
-  {
     "Product_ID": "BGR006",
     "Product_Name": "Volcano Burger",
     "Category": "BURGERS",
@@ -1603,7 +1582,7 @@
       const body = document.getElementById('allergen-menu-rows');
       if (!body) return;
       const allergens = ['Gluten','Crustaceans','Eggs','Fish','Peanuts','Soybeans','Milk','Nuts','Celery','Mustard','Sesame','Sulphites','Lupin','Molluscs'];
-      const ingredientProfiles = {"CHK001":"|","CHK002":"|","CHK005":"|","WNG001":"|","WNG002":"Gluten|Celery,Soybeans","TND001":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans","DON001":"Milk,Mustard,Soybeans|Celery,Gluten","DON002":"Gluten,Mustard,Soybeans|","DON003":"Gluten,Milk,Mustard,Soybeans|Celery","RIC001":"|","RIC003":"Eggs|","RIC004":"|","RIC005":"|","RIC006":"Crustaceans|Fish,Molluscs","FRS001":"|","FRS002":"|","FRS005":"Gluten|","FRS008":"Milk|","FRS009":"Gluten,Milk|","SD001":"Gluten,Milk|","SD002":"Gluten|","SD003":"Gluten,Milk|Eggs,Soybeans","SD004":"Gluten|","SD006":"Gluten,Milk|","SD007":"Gluten|","SD008":"Gluten,Sesame,Soybeans|","SD009":"Gluten,Soybeans|Sesame","SD010":"Gluten,Crustaceans,Sesame,Soybeans|","SD011":"Gluten,Milk|","SD012":"Gluten,Milk|","SD013":"Gluten|","BRD001":"Gluten,Milk|","BRD002":"Gluten|Milk,Soybeans","BRD003":"|","BRD004":"Eggs,Mustard|","BRD007":"Gluten|Milk,Mustard,Nuts,Sesame","BRD008":"Gluten|","BRD009":"Gluten|","DES001":"Milk,Nuts,Soybeans|Peanuts","DES002":"Milk,Soybeans|Nuts,Peanuts","DES003":"Soybeans|Nuts,Peanuts","DES004":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES005":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES007":"Milk,Soybeans|Nuts,Peanuts","DES008":"Soybeans|Nuts,Peanuts","NDL001":"Gluten,Soybeans,Sesame|Celery,Crustaceans,Eggs,Fish,Milk,Molluscs,Mustard,Nuts,Peanuts","KID001":"Gluten,Soybeans|Celery","KID002":"Gluten,Milk|","KID003":"Gluten,Milk|Eggs,Soybeans","KID004":"Gluten|","KID005":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans"};
+      const ingredientProfiles = {"CHK001":"|","CHK002":"|","CHK005":"|","WNG001":"|","WNG002":"Gluten|Celery,Soybeans","TND001":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans","DON001":"Milk,Mustard,Soybeans|Celery,Gluten","DON002":"Gluten,Mustard,Soybeans|","DON003":"Gluten,Milk,Mustard,Soybeans|Celery","RIC001":"|","RIC003":"Eggs|","RIC004":"|","RIC005":"|","RIC006":"Crustaceans|Fish,Molluscs","FRS001":"|","FRS002":"|","FRS005":"Gluten|","FRS008":"Milk|","FRS009":"Gluten,Milk|","SD001":"Gluten,Milk|","SD002":"Gluten|","SD003":"Gluten,Milk|Eggs,Soybeans","SD004":"Gluten|","SD006":"Gluten,Milk|","SD007":"Gluten|","SD008":"Gluten,Sesame,Soybeans|","SD009":"Gluten,Soybeans|Sesame","SD010":"Gluten,Crustaceans,Sesame,Soybeans|","SD011":"Gluten,Milk|","SD012":"Gluten,Milk|","SD013":"Gluten|","BRD001":"Gluten,Milk|","BRD002":"Gluten|Milk,Soybeans","BRD003":"|","BRD004":"Eggs,Mustard|","BRD007":"Gluten|Milk,Mustard,Nuts,Sesame","BRD008":"Gluten|","BRD009":"Gluten|","DES002":"Milk,Soybeans|Nuts,Peanuts","DES003":"Soybeans|Nuts,Peanuts","DES004":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES005":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES008":"Soybeans|Nuts,Peanuts","NDL001":"Gluten,Soybeans,Sesame|Celery,Crustaceans,Eggs,Fish,Milk,Molluscs,Mustard,Nuts,Peanuts","KID001":"Gluten,Soybeans|Celery","KID002":"Gluten,Milk|","KID003":"Gluten,Milk|Eggs,Soybeans","KID004":"Gluten|","KID005":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans"};
       // Owner-approved latest declarations, 20 November 2026; override only these products.
       const latestProfiles = {"BRD005":"|Eggs,Mustard","BRD006":"|Eggs,Mustard","BWL001":"Gluten,Mustard|Celery,Sulphites,Soybeans","BWL005":"Gluten,Milk,Mustard|Celery,Sulphites,Soybeans","BWL002":"Milk,Gluten|Mustard,Sesame","BWL004":"Gluten,Milk,Mustard,Soybeans|Celery,Sulphites,Sesame,Nuts,Peanuts","BWL003":"Milk,Gluten|Mustard,Sesame","PLT008":"Gluten,Milk,Mustard,Soybeans,Eggs|Celery,Sesame,Peanuts,Nuts,Sulphites,Fish","PLT004":"Gluten,Milk|Mustard,Soybeans,Eggs","PLT005":"Gluten,Milk|Mustard,Soybeans,Eggs","PLT006":"Gluten,Soybeans|Milk,Celery,Mustard,Eggs","BDL008":"Gluten,Milk,Mustard,Soybeans,Eggs|Celery,Sulphites,Sesame","FEA012":"Gluten,Milk,Mustard|Celery,Sulphites,Soybeans","SD014":"Gluten,Soybeans|Milk,Celery,Mustard,Eggs","PLT007":"Gluten,Soybeans|Milk,Celery,Mustard,Eggs","RIC001":"|","RIC007":"Milk,Mustard|Nuts,Peanuts,Gluten,Soybeans","RIC002":"Gluten,Soybeans,Milk,Mustard,Eggs|Celery,Sesame,Peanuts,Nuts","RIC003":"Eggs|Soybeans","RIC004":"|Soybeans","RIC005":"|Soybeans,Gluten","RIC006":"Crustaceans|Fish,Molluscs,Soybeans,Eggs"};
       const flavourProfiles = {"Plain":"|","Garlic Parmesan":"Milk|","Sticky BBQ":"Sulphites|","Peri Peri":"|","Buffalo":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Honey Sriracha":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Smoky Cajun":"Gluten,Mustard,Soybeans|","Spicy Algerian":"Gluten,Eggs,Mustard|Celery,Milk,Soybeans,Sulphites","Mango Habanero":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Naga":"Milk,Mustard|Nuts,Peanuts","Volcano":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Spicy BBQ":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Seoul Fire":"Gluten,Soybeans|"};
@@ -1671,7 +1650,7 @@
     }
 
     // Render Menu
-    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR005","BGR006","BGR004","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["FRS001","FRS002","FRS005","RIC001","RIC008","RIC007","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES001","DES007","DES008","DES004","DES005","DES009"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
+    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR006","BGR004","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["FRS001","FRS002","FRS005","RIC001","RIC008","RIC007","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES008","DES004","DES005","DES009"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
     function renderMenu() {
       const rawCategories = CATEGORY_ORDER.slice();
       const sortedCategories = rawCategories.sort((a, b) => getCategoryRank(a) - getCategoryRank(b));
@@ -1717,7 +1696,7 @@
     }
 
     function needsModal(productId) {
-      const nonModal = ['BGR004', 'RIC003', 'RIC004', 'RIC005', 'RIC006', 'RIC007', 'BRD001', 'BRD002', 'BRD003', 'BRD004', 'BRD007', 'BRD008', 'BRD009', 'SD005'];
+      const nonModal = ['RIC003', 'RIC004', 'RIC005', 'RIC006', 'RIC007', 'BRD001', 'BRD002', 'BRD003', 'BRD004', 'BRD007', 'BRD008', 'BRD009', 'SD005'];
       if (productId.startsWith('DES') || productId.startsWith('DRK')) return false;
       return !nonModal.includes(productId);
     }
@@ -1769,7 +1748,7 @@
     }
 
     const NEW_MENU_OPTIONS = {"sauce":{"No Sauce":0,"Plain Mayo":0,"Hot Honey Sriracha":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Naga":30,"Spicy Mayo":0},"extra":{"Extra Cheese Slice":79,"Extra Chicken Fillet (For Burgers)":250,"Extra Crispy Chicken Strips (For Wraps)":220,"Hash Brown (1 Pcs)":99},"dip":{"No Dip":0,"Plain Mayo":30,"Garlic Mayo":30,"Peri Mayo":30,"Spicy Mayo":30,"Tomato Ketchup":30,"BBQ":30,"Sweet Chilli":30,"Hot Chilli":30},"rice":{"Egg":0,"Naga":0,"Vegetable":49,"Chicken":99,"Prawn":149}};
-    const STANDARD_MEAL_UPGRADE_ITEMS = new Set(["WRP003","SD003","BGR001","WNG001","WRP004","CHK002","SD015","SD001","RIC001","RIC002","WRP001","SD011","WNG002","SD002","WRP005","BGR005","WRP002","BGR003","CHK001","TND001","WRP006","SD012","BGR006","RIC008"]);
+    const STANDARD_MEAL_UPGRADE_ITEMS = new Set(["WRP003","SD003","BGR001","WNG001","WRP004","CHK002","SD015","SD001","RIC001","RIC002","WRP001","SD011","WNG002","SD002","WRP005","BGR004","WRP002","BGR003","CHK001","TND001","WRP006","SD012","BGR006","RIC008"]);
     const SEASONING_PRICES = {"No Seasoning":0,"Regular Salt":0,"Chipotle Chilli Salt":50,"Peri Peri":50,"Cajun Dust":50};
     const DONER_ITEMS = new Set(["DON001","DON002","DON003"]);
     const DONER_ADD_ON_PRICES = {"No Add-on":0,"Fries":99,"Plain Naan":99,"Garlic Naan":99,"Plain Pitta Bread":99,"Peri Peri Pitta Bread":129};
@@ -1809,14 +1788,14 @@
     }
 
     function customMenuFields(id) {
-      if (id !== 'RIC008' && !DONER_ITEMS.has(id) && !/^(BGR00[56]|WRP00[456])$/.test(id) && !/^(BGR|WRP)00[1-3]$/.test(id) && !CRISPY_BUNDLES.has(id) && !LOADED_SIDES.has(id)) return '';
+      if (id !== 'RIC008' && !DONER_ITEMS.has(id) && !/^(BGR006|WRP00[456])$/.test(id) && !/^(BGR00[1-4]|WRP00[1-3])$/.test(id) && !CRISPY_BUNDLES.has(id) && !LOADED_SIDES.has(id)) return '';
       const select = pricedChoice;
       if (id === 'RIC008') return select('Fried Rice Choice', NEW_MENU_OPTIONS.rice, 'Choose your fried rice') + mealUpgradeFields(id);
       if (DONER_ITEMS.has(id)) {
         return select('Doner Spice', {'Mild':0,'Chilli and Honey':0,'Hot Naga':0}, 'Choose spice') +
           select('Doner Add-on', DONER_ADD_ON_PRICES) + select('Doner Drink', DONER_DRINK_PRICES);
       }
-      if (/^(BGR00[56]|WRP00[456])$/.test(id)) return mealUpgradeFields(id);
+      if (/^(BGR006|WRP00[456])$/.test(id)) return mealUpgradeFields(id);
       const drinks = Object.fromEntries(CANNED_DRINKS.map(({name,price}) => [name,Math.round(price * 100)]));
       const seasoning = () => select('Fries Seasoning', SEASONING_PRICES, 'Choose fries seasoning');
       const extraField = (name, pence, label) =>
@@ -1833,12 +1812,12 @@
       }
       let fields = id === 'WRP003' ? select('Sheekh Kebab Type', {'Chicken Sheekh':0,'Meat Sheekh':0}, 'Choose chicken or meat') : '';
       fields += select('Choose Your Sauce', NEW_MENU_OPTIONS.sauce, 'Choose one sauce');
-      fields += mealUpgradeFields(id);
-      fields += `<fieldset class="space-y-2"><legend>Want Any Extras?</legend><label class="block"><input type="checkbox" id="new-menu-no-extras"${id === 'WRP003' ? ' data-menu-option="Extra" data-pence="0" value="No Extras"' : ' checked'}> No Extras</label>` +
+      if (id === 'WRP003') fields += mealUpgradeFields(id);
+      fields += `<fieldset class="space-y-2"><legend>${id === 'BGR004' ? 'Choose Wrap Extras' : 'Want Any Extras?'}</legend><label class="block"><input type="checkbox" id="new-menu-no-extras"${id === 'WRP003' ? ' data-menu-option="Extra" data-pence="0" value="No Extras"' : ' checked'}> No Extras</label>` +
         Object.entries(NEW_MENU_OPTIONS.extra)
-          .filter(([name]) => id === 'WRP003' ? !name.includes('(For ') : !name.includes(id.startsWith('BGR') ? '(For Wraps)' : '(For Burgers)'))
+          .filter(([name]) => id === 'WRP003' ? !name.includes('(For ') : !name.includes(id.startsWith('BGR') && id !== 'BGR004' ? '(For Wraps)' : '(For Burgers)'))
           .map(([name,pence]) => extraField(name,pence,'Extra')).join('') + '</fieldset>';
-      return fields + paidDipFields();
+      return fields + (id === 'WRP003' ? paidDipFields() : mealUpgradeFields(id));
     }
 
     function selectedNewMenuOptions(requireChoices = false) {
