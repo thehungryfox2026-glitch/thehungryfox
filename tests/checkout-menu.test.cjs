@@ -117,8 +117,8 @@ test('bowls offer seasoning and the mixed kebab platter has one bread choice',()
 
 test('burger and wrap extras are distinct and Spicy Mayo is available as a sauce',()=>{
  assert.equal(serverOptionPricePence('BGR001',{label:'Choose Your Sauce',value:'Spicy Mayo'}),0);
- const fillet={label:'Extra',value:'Extra Chicken Fillet (For Burgers)'};
- const strips={label:'Extra',value:'Extra Crispy Chicken Strips (For Wraps)'};
+ const fillet={label:'Extra',value:'Extra Chicken Fillet'};
+ const strips={label:'Extra',value:'Extra Crispy Chicken Strips'};
  assert.equal(serverOptionPricePence('BGR001',fillet),250);
  assert.equal(serverOptionPricePence('BGR001',strips),null);
  assert.equal(serverOptionPricePence('WRP001',strips),220);
@@ -137,7 +137,7 @@ test('the confirmed 24 dishes have the standard upgrade and Whole Baked Chicken 
 test('new portions, rice, side and roll prices match the website choices',()=>{
  const names={SD007:'Vegetable Samosa (5 Pcs)',SD008:'Vegetable Spring Roll (5 Pcs)',SD013:'Vegetable Medium Singara (6 Pcs)'};
  for(const [id,name] of Object.entries(names))assert.equal(MENU[id][0],name);
- for(const [value,price] of Object.entries({Egg:0,Naga:0,Vegetable:49,Chicken:99,Prawn:149})){
+ for(const [value,price] of Object.entries({Egg:0,Vegetable:49,Chicken:99,Prawn:149})){
   assert.equal(serverOptionPricePence('RIC008',{label:'Fried Rice Choice',value}),price);
  }
  for(const id of ['FEA001','FEA002','FEA005']){
@@ -153,8 +153,8 @@ test('new portions, rice, side and roll prices match the website choices',()=>{
  for(const [value,price] of Object.entries(array('SNACK_OPTIONS'))){
   assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value}),price,value);
  }
- assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'}),199);
- for(const [value,price] of Object.entries({'No Extras':0,'Extra Cheese Slice':79,'Hash Brown (1 Pcs)':99,'Extra Chicken Fillet (For Burgers)':null,'Extra Crispy Chicken Strips (For Wraps)':null})){
+ assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'}),119);
+ for(const [value,price] of Object.entries({'No Extras':0,'Extra Cheese Slice':79,'Hash Brown (1 Pcs)':99,'Extra Chicken Fillet':null,'Extra Crispy Chicken Strips':null})){
   assert.equal(serverOptionPricePence('WRP003',{label:'Extra',value}),price,value);
  }
  assert.equal(serverOptionPricePence('WRP003',{label:'Choose Your Sauce',value:'Hot Honey Sriracha'}),0);
@@ -182,4 +182,30 @@ test('all three doners apply the customer menu add-on and drink charges',()=>{
   assert.equal(serverOptionPricePence(id,{label:'Meal Side 1 Seasoning',value:'Regular Salt'}),0);
   assert.equal(serverOptionPricePence(id,{label:'Meal Side 1 Seasoning',value:'Chipotle Chilli Salt'}),50);
  }
+});
+
+test('December menu alignment preserves approved choices and charges',()=>{
+ const combo=serverOptionPricePence;
+ assert.equal(combo('RIC008',{label:'Fried Rice Choice',value:'Naga'}),null);
+ for(const id of ['BWL001','BWL004','WRP003'])assert.equal(combo(id,{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'}),0);
+ for(const id of ['BGR003','WRP002']){
+  for(const value of ['Chicken Doner','Meat Doner','Mixed Doner'])assert.equal(combo(id,{label:'Doner Type',value}),0);
+  for(const value of ['Extra Cheese Slice','Extra Chicken Fillet','Extra Crispy Chicken Strips','Hash Brown (1 Pcs)'])assert.equal(combo(id,{label:'Extra',value}),null);
+ }
+ for(const id of ['BGR001','WRP001','WRP003'])assert.equal(combo(id,{label:'Extra Dip 1',value:'Garlic Mayo'}),30);
+ for(const id of ['BGR003','BGR004','WRP002'])assert.equal(combo(id,{label:'Extra Dip 1',value:'Garlic Mayo'}),null);
+ for(const id of ['FEA014','FEA015']){
+  for(const value of ['3 Baked Wings','3 Fried Wings','2 Chicken Tenders'])assert.equal(combo(id,{label:'Wings or Tenders',value}),0);
+  assert.equal(combo(id,{label:'Wings or Tenders',value:'3 Wings'}),null);
+ }
+ for(const id of ['BDL008','BWL001','BWL005'])for(const [value,price] of array('SIDE_CHOICES')){
+  assert.equal(combo(id,{label:'Meal Side 1',value}),Math.round(price*100));
+  assert.equal(combo(id,{label:'Meal Side 1 Seasoning',value:'Regular Salt'}),null);
+ }
+ assert.equal(combo('DON001',{label:'Optional Add-on',value:'2 x Vegetable Medium Singara (6 Pcs)'}),238);
+ assert.ok(index.includes('6 Baked Wings'));
+ assert.ok(!index.includes('5 Baked Wings'));
+ assert.deepEqual(array('MENU_ITEM_ORDER')['🍟 Sides'].slice(0,6),['RIC008','RIC007','RIC001','FRS001','FRS002','FRS005']);
+ const sides=array('HALLOUMI_SIDES');
+ assert.ok(sides.slice(0,6).every(value=>!/\d/.test(value)));
 });

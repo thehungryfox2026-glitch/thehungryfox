@@ -21,8 +21,7 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
 const mealItems=new Set(['BGR006','WRP004','WRP005','WRP006']);
 function basketOptions(id,variant){
  if(['FEA014','FEA015'].includes(id))return {options:[
-  {label:'Wings or Tenders',value:variant?'3 Wings':'2 Chicken Tenders'},
-  ...(variant?[{label:'Wings Type',value:variant===1?'Baked':'Fried'}]:[]),
+  {label:'Wings or Tenders',value:variant===1?'3 Baked Wings':variant===2?'3 Fried Wings':'2 Chicken Tenders'},
   {label:'Fries Seasoning',value:'Regular Salt'},
   {label:'Dip 1',value:'Garlic Mayo'},
   {label:'Drink 1',value:'Coke'}
@@ -34,6 +33,7 @@ function basketOptions(id,variant){
  }
  if(['BDL002','BDL004','BDL005','BDL006','BND004','PLT002'].includes(id)){
   const options=[{label:'Seasoning 1',value:'Regular Salt'},{label:'Seasoning 2',value:'Cajun Dust'}];
+  if(['BDL002','BDL004'].includes(id))options.unshift({label:'Flavour 1',value:'Plain'},{label:'Flavour 2',value:'Sticky BBQ (Classic)'});
   if(variant===2)options.push({label:'Drink 1',value:['BDL002','BDL004','PLT002'].includes(id)?'Bottle Coke':'Red Bull'});
   return {options,extra:variant===2&&['BDL005','BDL006','BND004'].includes(id)?150:50};
  }
@@ -43,9 +43,11 @@ function basketOptions(id,variant){
   {label:'Dip 1',value:'Garlic Mayo'},{label:'Dip 2',value:'Hot Chilli'}
  ],extra:0};
  if(['FEA001','FEA002','FEA005'].includes(id))return {options:[{label:'Meal Side 1',value:'Wedges'},{label:'Meal Side 1 Seasoning',value:'Regular Salt'}],extra:49};
- if(id==='FEA003')return {options:[{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'},{label:'Bread Choice',value:'Garlic Naan'}],extra:199};
+ if(id==='FEA003')return {options:[{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'},{label:'Bread Choice',value:'Garlic Naan'}],extra:119};
  if(['FRS001','FRS002','FRS005','FEA009','FEA010','FEA011','BDL008','BWL001','BWL002','BWL003','BWL005'].includes(id)){
-  return {options:[{label:'Seasoning 1',value:'Chipotle Chilli Salt'}],extra:50};
+  const options=[{label:'Seasoning 1',value:'Chipotle Chilli Salt'}];
+  if(['BDL008','BWL001','BWL005'].includes(id))options.unshift({label:'Meal Side 1',value:'Fries'});
+  return {options,extra:50};
  }
  if(['DON001','DON002','DON003'].includes(id))return {options:[
   {label:'Doner Spice',value:'Mild'},{label:'Doner Add-on',value:'Peri Peri Pitta Bread'},
@@ -55,6 +57,7 @@ function basketOptions(id,variant){
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
  if(/^(BGR00[1-4]|WRP00[1-3])$/.test(id)){
   const options=[{label:'Choose Your Sauce',value:'No Sauce'}];
+  if(['BGR003','WRP002'].includes(id))options.unshift({label:'Doner Type',value:'Mixed Doner'});
   if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'},{label:'Extra',value:'No Extras'});
   return {options,extra:0};
  }
@@ -121,7 +124,7 @@ test('rice bowl and mac and cheese meal upgrades preserve options and prices',as
  const drink={label:'Meal Drink',value:'Coke'};
  const upgrade={label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'};
  const rice=await checkoutBasket([{productId:'RIC002',quantity:1,options:[
-  {label:'Chicken Portion',value:'5 Baked Wings'},upgrade,{label:'Meal Fries Seasoning',value:'Regular Salt'},drink
+  {label:'Chicken Portion',value:'6 Baked Wings'},upgrade,{label:'Meal Fries Seasoning',value:'Regular Salt'},drink
  ]}]);
  assert.equal(rice.result.status,200);
  assert.equal(rice.form.get('line_items[0][price_data][unit_amount]'),'1048');
@@ -161,7 +164,7 @@ test('required or nested options cannot be omitted, and repeat platter sides wor
  assert.equal(calls.length,before);
 });
 
-test('bundle wings require one cooking choice and pass it to the kitchen receipt at no extra charge',async()=>{
+test('bundle wings directly specify cooking type on the kitchen receipt at no extra charge',async()=>{
  for(const productId of ['FEA014','FEA015']){
   for(const [variant,type] of [[1,'Baked'],[2,'Fried']]){
    const options=basketOptions(productId,variant).options;
@@ -169,12 +172,12 @@ test('bundle wings require one cooking choice and pass it to the kitchen receipt
    assert.equal(result.status,200,productId);
    assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100));
    const receiptOptions=Array.from(form).find(([key])=>key.endsWith('[metadata][receipt_option_00]'))?.[1];
-   assert.match(receiptOptions||'',new RegExp('Wings Type: '+type+' — £0[.]00 included'));
+   assert.match(receiptOptions||'',new RegExp('Wings or Tenders: 3 '+type+' Wings — £0[.]00 included'));
   }
   const wings=basketOptions(productId,1).options;
   const tenders=basketOptions(productId,0).options;
   const before=calls.length;
-  const legacy=await checkoutBasket([{productId,quantity:1,options:wings.filter(option=>option.label!=='Wings Type')}]);
+  const legacy=await checkoutBasket([{productId,quantity:1,options:wings.map(option=>option.label==='Wings or Tenders'?{...option,value:'3 Wings'}:option)}]);
   assert.equal(legacy.result.status,400);
   assert.match(legacy.result.data.error,/remove and re-add/);
   const rejected=await checkoutBasket([{productId,quantity:1,options:[...tenders,{label:'Wings Type',value:'Baked'}]}]);
@@ -186,7 +189,7 @@ test('bundle wings require one cooking choice and pass it to the kitchen receipt
 test('Strip Burger accepts wrap extras and meal choices, without paid dips', async () => {
  const options = [
   {label:'Choose Your Sauce',value:'No Sauce'},
-  {label:'Extra',value:'Extra Crispy Chicken Strips (For Wraps)'},
+  {label:'Extra',value:'Extra Crispy Chicken Strips'},
   {label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},
   {label:'Meal Fries Seasoning',value:'Regular Salt'},
   {label:'Meal Drink',value:'Coke'}
@@ -198,5 +201,22 @@ test('Strip Burger accepts wrap extras and meal choices, without paid dips', asy
  assert.equal((await checkoutBasket([{...item,options:[...options,{label:'Extra Dip 1',value:'Garlic Mayo'}]}])).result.status,400);
  for (const productId of ['BGR005','DES001','DES007']) {
   assert.equal((await checkoutBasket([{productId,quantity:1,options:[]}])).result.status,400);
+ }
+});
+
+test('doner meat and both party flavours are required, with invalid extras rejected',async()=>{
+ for(const productId of ['BGR003','WRP002']){
+  const options=basketOptions(productId,0).options;
+  assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,200);
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!=='Doner Type')}])).result.status,400);
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:[...options,{label:'Extra',value:'Extra Cheese Slice'}]}])).result.status,400);
+ }
+ for(const productId of ['BDL002','BDL004']){
+  const options=basketOptions(productId,0).options;
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!=='Flavour 2')}])).result.status,400);
+ }
+ for(const productId of ['BDL008','BWL001','BWL005']){
+  const options=basketOptions(productId,0).options;
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!=='Meal Side 1')}])).result.status,400);
  }
 });
