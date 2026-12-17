@@ -31,14 +31,8 @@ test('every visible menu product appears once and matches checkout pricing',()=>
   assert.deepEqual(serverMenu[id],[item.name,item.price],id+' checkout mismatch');
  }
 });
-test('all twelve customer-facing chicken flavours are present once and Plain is first',()=>{
- const flavours=constant('CHICKEN_FLAVOURS');
- assert.equal(flavours.length,12);
- assert.equal(new Set(flavours).size,12);
- assert.equal(flavours[0],'Plain');
- for(const flavour of ['Garlic Parmesan','Sticky BBQ','Peri Peri','Buffalo','Honey Sriracha','Smoky Cajun','Spicy Algerian','Mango Habanero','Naga','Volcano','Spicy BBQ']){
-  assert.equal(flavours.filter(x=>x.split(' (')[0].includes(flavour)).length,1,flavour);
- }
+test('all thirteen chicken flavours are present in Uber order',()=>{
+ assert.deepEqual(constant('CHICKEN_FLAVOURS'),['Plain','Garlic Parmesan (Classic)','Sticky BBQ (Classic)','Peri Peri (Mild)','Buffalo (Mild)','Honey Sriracha (Mild)','Smoky Cajun (Mild)','Spicy Algerian (Mild)','Mango Habanero (Hot)','Volcano (Hot)','Spicy BBQ (Hot)','Peri Peri (Hot)','Naga Sauce (Extra Hot)']);
 });
 test('kids drink choices do not contain generic Fruit Shoot or fizzy drinks',()=>{
  const drinks=constant('KIDS_DRINKS');
@@ -57,15 +51,16 @@ test('checkout continues to validate prices on server and use UK timezone',()=>{
  assert.ok(worker.includes("timeZone:'Europe/London'"));
 });
 
-test('drizzle mirrors active flavours and retired Hot Hot is absent',()=>{
- const CHICKEN_FLAVOURS=constant('CHICKEN_FLAVOURS');
- const expression=html.match(/const DRIZZLE_OPTIONS = ([^;]+);/)[1];
- const drizzle=Function('CHICKEN_FLAVOURS','return ('+expression+')')(CHICKEN_FLAVOURS);
- assert.deepEqual(drizzle,['No Drizzle',...CHICKEN_FLAVOURS.filter(x=>x!=='Plain')]);
- assert.ok(CHICKEN_FLAVOURS.includes('Naga Sauce (Extra Hot)'));
+test('drizzle matches Uber order, excluding Peri Peri Hot, and retired Hot Hot is absent',()=>{
+ assert.deepEqual(constant('DRIZZLE_OPTIONS'),['No Drizzle','Garlic Parmesan (Classic)','Sticky BBQ (Classic)','Peri Peri (Mild)','Honey Sriracha (Mild)','Smoky Cajun (Mild)','Buffalo (Mild)','Spicy Algerian (Mild)','Mango Habanero (Hot)','Spicy BBQ (Hot)','Volcano (Hot)','Naga Sauce (Extra Hot)']);
  assert.ok(!/Hot Hot/i.test(html));
 });
-
+test('all sheekh kebab options and descriptions include mixed kebab',()=>{
+ assert.deepEqual(constant('SHEEKH_KEBAB_OPTIONS'),['Chicken Sheekh Kebab','Meat Sheekh Kebab','Mixed Sheekh Kebab']);
+ for(const id of ['BWL001','BWL004','WRP003']){
+  assert.match(html.match(new RegExp('"Product_ID": "'+id+'"[\\s\\S]*?"Description": "([^"]+)"'))[1],/mixed Sheekh kebab/i);
+ }
+});
 test('retired chocolate fudge mochi is not sold or offered as an add-on',()=>{
  const serverMenu=JSON.parse(worker.match(/^const MENU=(\{.+\});$/m)[1]);
  assert.ok(!products.some(item=>/mochi/i.test(item.name)));
