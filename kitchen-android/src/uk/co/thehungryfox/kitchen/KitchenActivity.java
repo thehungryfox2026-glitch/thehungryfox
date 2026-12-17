@@ -147,7 +147,8 @@ public final class KitchenActivity extends Activity {
         String connection = prefs.getString(CONNECTED, "Connecting to website…");
         text(status, connection, 17, CREAM, true);
         boolean updating = prefs.contains(LIVE_PREPARING);
-        button(status, "Pause Website Orders", !printing && !updating, false, () -> send(PAUSE));
+        String dashboardPrint = prefs.getString(REMOTE_MESSAGE, "");
+        if (!dashboardPrint.isEmpty()) text(status, dashboardPrint, 14, MUTED, false);
 
         JSONArray orders;
         try {
@@ -173,6 +174,9 @@ public final class KitchenActivity extends Activity {
         text(order, "#" + summary.optString("order_reference"), 29, CREAM, true);
         String receipt = getLivePrintStatus(prefs, id);
         renderPrintStatus(order, receipt, prefs.getString(LIVE_DETAIL_PREFIX + id, ""), () -> retry(id));
+        if (SENT.equals(receipt)) button(order, "Print receipt again", !prefs.contains(LIVE_PRINTING) && !updating, false,
+            () -> new AlertDialog.Builder(this).setMessage("Print another copy of this receipt?")
+                .setNegativeButton("Cancel",null).setPositiveButton("Print",(dialog,which)->retry(id)).show());
         if (isNew) {
             button(order, "Start Preparing", !updating && !receipt.isEmpty(), true, () -> send(PREPARE, id));
         }
@@ -241,6 +245,18 @@ public final class KitchenActivity extends Activity {
         text(label, "Hungry Fox Kitchen", 26, CREAM, true);
         TextView mode = text(label, prefs.getBoolean(LIVE, false) ? "WEBSITE ORDERS" : "TEST MODE", 13, ORANGE, true);
         mode.setLetterSpacing(0.09f);
+        if (prefs.getBoolean(LIVE,false)) {
+            Button settings = new Button(this);
+            settings.setText("Settings"); settings.setAllCaps(false);
+            row.addView(settings,new LinearLayout.LayoutParams(-2,-2));
+            settings.setOnClickListener(anchor -> {
+                android.widget.PopupMenu menu = new android.widget.PopupMenu(this,anchor);
+                menu.getMenu().add("Pause alerts and printing on this phone").setEnabled(
+                    !prefs.contains(LIVE_PRINTING) && !prefs.contains(LIVE_PREPARING));
+                menu.setOnMenuItemClickListener(item -> {send(PAUSE); return true;});
+                menu.show();
+            });
+        }
     }
 
     private void renderPrintStatus(LinearLayout order, String status, String detail, Runnable retryPrint) {

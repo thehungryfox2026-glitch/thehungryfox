@@ -90,6 +90,10 @@ public final class KitchenService extends Service {
     private PowerManager.WakeLock lock;
     private volatile BluetoothSocket activeSocket;
     private boolean printBusy;
+    private String remoteJob = "";
+    private static final String REMOTE_JOB = "remote_print_job", REMOTE_RESULT = "remote_print_result";
+    static final String REMOTE_MESSAGE = "remote_print_message";
+
 
     @Override public void onCreate() {
         super.onCreate();
@@ -237,7 +241,7 @@ public final class KitchenService extends Service {
         retryOrder = "";
         JSONObject retry = activeOrder(requested);
         String status = getLivePrintStatus(prefs, requested);
-        if (retry != null && (FAILED.equals(status) || CHECK_PAPER.equals(status))) {
+        if (retry != null && (SENT.equals(status) || FAILED.equals(status) || CHECK_PAPER.equals(status))) {
             fetchReceipt(requested);
             return;
         }
@@ -250,6 +254,66 @@ public final class KitchenService extends Service {
                 return;
             }
         }
+        fetchDashboardPrint();
+    }
+
+    private void fetchDashboardPrint() {
+        if (networkBusy || printBusy || !prefs.getBoolean(LIVE, false)) return;
+        final String code = prefs.getString(CODE, "");
+        final long generation = connectionGeneration;
+        final String unfinished = prefs.getString(REMOTE_JOB, "");
+        final String result = prefs.getString(REMOTE_RESULT, CHECK_PAPER);
+        networkBusy = true;
+        network.execute(() -> {
+            try {
+                if (!unfinished.isEmpty()) {
+                    KitchenConnection.finishPrint(code, unfinished, result);
+                    prefs.edit().remove(REMOTE_JOB).remove(REMOTE_RESULT).commit();
+                }
+                JSONObject job = KitchenConnection.claimPrint(code);
+                handler.post(() -> {
+                    networkBusy = false;
+                    if (job == null) return;
+                    String jobId = job.optString("id");
+                    if (!jobId.matches("[a-f0-9-]{36}")) return;
+                    // Persist before writing. If Android stops during printing, don't
+                    // automatically duplicate the receipt; require a paper check.
+                    if (!prefs.edit().putString(REMOTE_JOB, jobId)
+                        .putString(REMOTE_RESULT, CHECK_PAPER).commit()) return;
+                    if (generation != connectionGeneration || !prefs.getBoolean(LIVE,false)) {
+                        prefs.edit().putString(REMOTE_RESULT, FAILED).commit();
+                        return;
+                    }
+                    remoteJob = jobId;
+                    prefs.edit().putString(REMOTE_MESSAGE, "Dashboard receipt: sending to printer…").apply();
+                    try {
+                        JSONObject order = job.optBoolean("test", false)
+                            ? WebsiteReceipt.testOrder(System.currentTimeMillis() % 100000).put("id", "remote-test")
+                            : job.getJSONObject("order");
+                        print(order);
+                    } catch (JSONException invalid) {
+                        finishRemotePrint(FAILED);
+                        poll();
+                    }
+                });
+            } catch (IOException | JSONException failure) {
+                // Older backend remains usable for automatic website orders.
+                handler.post(() -> {
+                    networkBusy = false;
+                    if (generation == connectionGeneration) {
+                        prefs.edit().putString(REMOTE_MESSAGE,"Dashboard printing: waiting for connection").apply();
+                    }
+                });
+            }
+        });
+    }
+
+    private void finishRemotePrint(String status) {
+        if (remoteJob.isEmpty()) return;
+        prefs.edit().putString(REMOTE_JOB,remoteJob).putString(REMOTE_RESULT,status)
+            .putString(REMOTE_MESSAGE,SENT.equals(status)?"Dashboard receipt: sent to printer":
+                CHECK_PAPER.equals(status)?"Dashboard receipt: check paper before retrying":"Dashboard receipt: not sent; retry on dashboard").commit();
+        remoteJob = "";
     }
 
     private void fetchReceipt(String id) {
@@ -419,12 +483,13 @@ public final class KitchenService extends Service {
 
     private void print(JSONObject websiteOrder) {
         String id = websiteOrder == null ? "" : websiteOrder.optString("id");
-        String statusKey = websiteOrder == null ? PRINT : LIVE_RESULT_PREFIX + id;
-        String detailKey = websiteOrder == null ? PRINT_DETAIL : LIVE_DETAIL_PREFIX + id;
+        String statusKey = !remoteJob.isEmpty() ? "dashboard_receipt_status" : websiteOrder == null ? PRINT : LIVE_RESULT_PREFIX + id;
+        String detailKey = !remoteJob.isEmpty() ? "dashboard_receipt_detail" : websiteOrder == null ? PRINT_DETAIL : LIVE_DETAIL_PREFIX + id;
         String address = prefs.getString(PRINTER, "");
         if (address.isEmpty()) {
             prefs.edit().putString(statusKey, FAILED)
                 .putString(detailKey, "Choose the paired Xprinter first.").commit();
+            finishRemotePrint(FAILED);
             if (websiteOrder != null) handler.post(pollTask);
             else finishIfIdle();
             return;
@@ -434,7 +499,9 @@ public final class KitchenService extends Service {
         if (websiteOrder != null) sending.putString(LIVE_PRINTING, id);
         if (!sending.commit()) {
             prefs.edit().putString(statusKey, FAILED).remove(LIVE_PRINTING).apply();
-            finishIfIdle();
+            finishRemotePrint(FAILED);
+            if (websiteOrder != null) handler.post(pollTask);
+            else finishIfIdle();
             return;
         }
         printBusy = true;
@@ -455,10 +522,9 @@ public final class KitchenService extends Service {
                     throw new IOException("Android no longer shows this printer as paired.");
                 }
                 List<byte[]> receipt;
-                String assetName = websiteOrder == null ? "receipt.bin" : "fox.png";
+                String assetName = "fox.png";
                 try (InputStream asset = getAssets().open(assetName)) {
-                    receipt = websiteOrder == null ? Receipt.testOrder(asset, number)
-                        : WebsiteReceipt.render(asset, websiteOrder);
+                    receipt = WebsiteReceipt.render(asset, websiteOrder == null ? WebsiteReceipt.testOrder(number) : websiteOrder);
                 } catch (JSONException invalidOrder) {
                     throw new IOException("Order details are incomplete. Print from the browser dashboard.", invalidOrder);
                 }
@@ -475,7 +541,7 @@ public final class KitchenService extends Service {
                             stream.flush();
                             if (index > 0 && index < receipt.size() - 1) {
                                 try {
-                                    Thread.sleep(110);
+                                    Thread.sleep(165);
                                 } catch (InterruptedException interrupted) {
                                     Thread.currentThread().interrupt();
                                     throw new IOException("Printing was interrupted.", interrupted);
@@ -502,6 +568,7 @@ public final class KitchenService extends Service {
                 prefs.edit().putString(statusKey, status).putString(detailKey, message)
                     .remove(LIVE_PRINTING).commit();
                 printBusy = false;
+                finishRemotePrint(status);
                 if (websiteOrder != null) poll();
                 else finishIfIdle();
             });
