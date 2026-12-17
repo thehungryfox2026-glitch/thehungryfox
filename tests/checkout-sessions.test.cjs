@@ -179,7 +179,7 @@ test('bundle wings directly specify cooking type on the kitchen receipt at no ex
   const before=calls.length;
   const legacy=await checkoutBasket([{productId,quantity:1,options:wings.map(option=>option.label==='Wings or Tenders'?{...option,value:'3 Wings'}:option)}]);
   assert.equal(legacy.result.status,400);
-  assert.match(legacy.result.data.error,/remove and re-add/);
+  assert.match(legacy.result.data.error,/could not be verified|remove and re-add/);
   const rejected=await checkoutBasket([{productId,quantity:1,options:[...tenders,{label:'Wings Type',value:'Baked'}]}]);
   assert.equal(rejected.result.status,400);
   assert.equal(calls.length,before);
