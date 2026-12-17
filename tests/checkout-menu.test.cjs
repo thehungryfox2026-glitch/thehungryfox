@@ -111,7 +111,10 @@ test('bowls offer seasoning and the mixed kebab platter has one bread choice',()
   assert.ok(array('SINGLE_SEASONING_ITEMS').has(id));
   assert.equal(serverOptionPricePence(id,{label:'Seasoning 1',value:'Cajun Dust'}),50);
  }
- assert.ok(modal.includes('id="sel-bread"'));
+ const bread=index.slice(index.indexOf('function includedBreadField('),index.indexOf('function openCustomModal('));
+ assert.ok(bread.includes('id="sel-bread"'));
+ assert.ok(modal.includes("html += includedBreadField(id)"));
+ assert.ok(!bread.includes('id="sel-bread_2"'));
  assert.ok(!modal.includes('id="sel-bread_2"'));
 });
 

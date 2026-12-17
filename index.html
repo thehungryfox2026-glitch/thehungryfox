@@ -666,17 +666,24 @@
       'Garlic Parmesan (Classic)',
       'Sticky BBQ (Classic)',
       'Peri Peri (Mild)',
-      'Honey Sriracha (Mild)',
-      'Spicy Algerian (Mild)',
-      'Smoky Cajun (Mild)',
       'Buffalo (Mild)',
-      'Spicy BBQ (Hot)',
-      'Volcano (Hot)',
+      'Honey Sriracha (Mild)',
+      'Smoky Cajun (Mild)',
+      'Spicy Algerian (Mild)',
       'Mango Habanero (Hot)',
+      'Volcano (Hot)',
+      'Spicy BBQ (Hot)',
+      'Peri Peri (Hot)',
       'Naga Sauce (Extra Hot)'
     ];
 
-    const DRIZZLE_OPTIONS = ['No Drizzle', ...CHICKEN_FLAVOURS.filter(flavour => flavour !== 'Plain')];
+    const DRIZZLE_OPTIONS = ['No Drizzle', 'Garlic Parmesan (Classic)', 'Sticky BBQ (Classic)', 'Peri Peri (Mild)', 'Honey Sriracha (Mild)', 'Smoky Cajun (Mild)', 'Buffalo (Mild)', 'Spicy Algerian (Mild)', 'Mango Habanero (Hot)', 'Spicy BBQ (Hot)', 'Volcano (Hot)', 'Naga Sauce (Extra Hot)'];
+    const DISTINCT_FLAVOUR_PAIRS = {
+      PLT001: [['flavour_1','flavour_2']], PLT003: [['flavour_1','flavour_2']], PLT009: [['flavour_1','flavour_2']],
+      BDL002: [['flavour_1','flavour_2']], BDL004: [['flavour_1','flavour_2']], BDL005: [['flavour_1','flavour_2']],
+      PLT010: [['chicken_1_flavour','chicken_2_flavour']],
+      PLT008: [['chicken_1_flavour','chicken_2_flavour'],['wing_flavour_1','wing_flavour_2']]
+    };
 
     const SEASONING_OPTIONS = [
       'No Seasoning',
@@ -689,6 +696,7 @@
     const WING_COOKING_OPTIONS = ['Baked', 'Fried'];
     const DONER_TYPE_OPTIONS = ['Chicken Doner', 'Meat Doner', 'Mixed Doner'];
     const DONER_SPICE_OPTIONS = ['MILD', 'CHILLI & HONEY', 'NAGA'];
+    const SHEEKH_KEBAB_OPTIONS = ['Chicken Sheekh Kebab', 'Meat Sheekh Kebab', 'Mixed Sheekh Kebab'];
 
     const BREAD_OPTIONS = [
       { name: 'Plain Naan', price: 0 },
@@ -761,7 +769,7 @@
     "Product_Name": "The Sheekh Kebab Bowl",
     "Category": "Fox's Bowls & Platters",
     "Price": 11.99,
-    "Description": "Warm bread of your choice topped with grilled Chicken or Meat Sheekh, served with crispy fries, fresh coleslaw and a signature dip."
+    "Description": "Warm bread of your choice topped with grilled chicken, meat or mixed Sheekh kebab, served with crispy fries, fresh coleslaw and a signature dip."
   },
   {
     "Product_ID": "BWL002",
@@ -782,7 +790,7 @@
     "Product_Name": "The Mixed Kebab Platter",
     "Category": "Fox's Bowls & Platters",
     "Price": 22.99,
-    "Description": "Four grilled Sheekh kebabs, doner meat, four baked wings and halloumi with bread, flavour rice, fries, two sides, two dips and coleslaw."
+    "Description": "Four grilled chicken, meat or mixed Sheekh kebabs, doner meat, four baked wings and halloumi with bread, flavour rice, fries, two sides, two dips and coleslaw."
   },
   {
     "Product_ID": "BWL005",
@@ -1439,7 +1447,7 @@
     "Product_ID": "WRP003",
     "Product_Name": "Sheekh Kebab Paratha Roll",
     "Price": 5.79,
-    "Description": "Two spiced chicken or meat Sheekh kebabs in a warm, flaky paratha.",
+    "Description": "Two spiced chicken, meat or mixed Sheekh kebabs in a warm, flaky paratha.",
     "Category": "WRAPS & ROLLS"
   },
   {
@@ -1801,7 +1809,7 @@
         return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras</legend>' +
           Object.entries(LOADED_EXTRAS).map(([name,pence]) => extraField(name,pence,'Loaded Extra')).join('') + '</fieldset>');
       }
-      let fields = ['BGR003','WRP002'].includes(id) ? select('Doner Type', Object.fromEntries(DONER_TYPE_OPTIONS.map(name => [name,0])), 'Choose doner meat') : id === 'WRP003' ? select('Sheekh Kebab Type', {'Chicken Sheekh':0,'Meat Sheekh':0,'Mixed Sheekh Kebab':0}, 'Choose chicken, meat or mixed') : '';
+      let fields = ['BGR003','WRP002'].includes(id) ? select('Doner Type', Object.fromEntries(DONER_TYPE_OPTIONS.map(name => [name,0])), 'Choose doner meat') : id === 'WRP003' ? select('Sheekh Kebab Type', Object.fromEntries(SHEEKH_KEBAB_OPTIONS.map(name => [name,0])), 'Choose chicken, meat or mixed') : '';
       fields += select('Choose Your Sauce', NEW_MENU_OPTIONS.sauce, 'Choose one sauce');
       if (['BGR003','WRP002'].includes(id)) return fields + mealUpgradeFields(id);
       fields += mealUpgradeFields(id);
@@ -1836,6 +1844,19 @@
         options.push({label,value:field.value,price:pence / 100});
       }
       return options;
+    }
+
+    function includedBreadField(id) {
+      const selectedBreadOptions = BREAD_OPTIONS.map(b=>({...b,price:0}));
+      return `
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-200 uppercase">Choose Bread</label>
+            <select id="sel-bread" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
+              ${id === 'BWL004' ? '<option value="" data-price="0">Choose one bread</option>' : ''}
+              ${selectedBreadOptions.map(b => `<option value="${b.name}" data-price="${b.price}">${b.name} ${b.price > 0 ? '(+' + formatGBP(b.price) + ')' : '(Free)'}</option>`).join('')}
+            </select>
+          </div>
+        `;
     }
 
     function openCustomModal(product) {
@@ -1875,9 +1896,12 @@
         html += renderSelect('Doner Spice', 'doner_spice', DONER_SPICE_OPTIONS);
       }
 
-      if (['BWL001', 'BWL004'].includes(id)) html += renderSelect('Sheekh Kebab Type', 'sheekh_type', ['Chicken Sheekh', 'Meat Sheekh', 'Mixed Sheekh Kebab']);
-      if (id === 'BWL005') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS);
-      if (id === 'BWL004') html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS, 'Choose doner meat');
+      if (['BWL001', 'BWL004'].includes(id)) html += renderSelect('Sheekh Kebab Type', 'sheekh_type', SHEEKH_KEBAB_OPTIONS, 'Choose kebab meat');
+      if (['BWL004','BWL005'].includes(id)) {
+        html += renderSelect('Doner Type', 'doner_type', DONER_TYPE_OPTIONS, 'Choose doner meat');
+        html += renderSelect('Doner Spice', 'doner_spice', DONER_SPICE_OPTIONS, 'Choose doner spice');
+      }
+      if (['BWL001','BWL004','BWL005'].includes(id)) html += includedBreadField(id);
       if (['BDL008','BWL001','BWL005'].includes(id)) html += mealSideFields(id);
       if (id === 'RIC002') {
         html += `
@@ -1920,25 +1944,27 @@
             <div>
               <label class="block text-xs font-bold text-slate-200 uppercase mb-1">Flavour 1</label>
               <select id="sel-flavour_1" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
+                <option value="">Choose flavour 1</option>
                 ${CHICKEN_FLAVOURS.map(f => `<option value="${f}">${f}</option>`).join('')}
               </select>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-200 uppercase mb-1">Flavour 2</label>
               <select id="sel-flavour_2" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
+                <option value="">Choose flavour 2</option>
                 ${CHICKEN_FLAVOURS.map(f => `<option value="${f}">${f}</option>`).join('')}
               </select>
             </div>
           </div>
         `;
       } else if (id === 'PLT008') {
-        html += renderSelect('Whole Chicken 1 Flavour', 'chicken_1_flavour', CHICKEN_FLAVOURS);
-        html += renderSelect('Whole Chicken 2 Flavour', 'chicken_2_flavour', CHICKEN_FLAVOURS);
-        html += renderSelect('Wings Flavour 1 (6 Wings)', 'wing_flavour_1', CHICKEN_FLAVOURS);
-        html += renderSelect('Wings Flavour 2 (6 Wings)', 'wing_flavour_2', CHICKEN_FLAVOURS);
+        html += renderSelect('Whole Chicken 1 Flavour', 'chicken_1_flavour', CHICKEN_FLAVOURS, 'Choose flavour');
+        html += renderSelect('Whole Chicken 2 Flavour', 'chicken_2_flavour', CHICKEN_FLAVOURS, 'Choose flavour');
+        html += renderSelect('Wings Flavour 1 (6 Wings)', 'wing_flavour_1', CHICKEN_FLAVOURS, 'Choose flavour');
+        html += renderSelect('Wings Flavour 2 (6 Wings)', 'wing_flavour_2', CHICKEN_FLAVOURS, 'Choose flavour');
       } else if (id === 'PLT010') {
-        html += renderSelect('Whole Chicken 1 Flavour', 'chicken_1_flavour', CHICKEN_FLAVOURS);
-        html += renderSelect('Whole Chicken 2 Flavour', 'chicken_2_flavour', CHICKEN_FLAVOURS);
+        html += renderSelect('Whole Chicken 1 Flavour', 'chicken_1_flavour', CHICKEN_FLAVOURS, 'Choose flavour');
+        html += renderSelect('Whole Chicken 2 Flavour', 'chicken_2_flavour', CHICKEN_FLAVOURS, 'Choose flavour');
       } else if (id === 'PLT002' || id === 'BND004') {
         html += renderSelect('Chicken Flavour', 'flavour_1', CHICKEN_FLAVOURS);
         html += renderSelect('Wing Flavour', 'flavour_2', CHICKEN_FLAVOURS);
@@ -2015,19 +2041,8 @@
         `;
       }
 
-      // 7. Choose bread
-      const selectedBreadOptions = ['FEA003','BWL001','BWL004','BWL005'].includes(id) ? BREAD_OPTIONS.map(b=>({...b,price:0})) : BREAD_OPTIONS;
-      if (['FEA003', 'BWL001', 'BWL004', 'BWL005'].includes(id)) {
-        html += `
-          <div class="space-y-1">
-            <label class="block text-xs font-bold text-slate-200 uppercase">Choose Bread</label>
-            <select id="sel-bread" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">
-              ${id === 'BWL004' ? '<option value="" data-price="0">Choose one bread</option>' : ''}
-              ${selectedBreadOptions.map(b => `<option value="${b.name}" data-price="${b.price}">${b.name} ${b.price > 0 ? '(+' + formatGBP(b.price) + ')' : '(Free)'}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }
+      // 7. Choose bread for Doner Bread Snack Meal (bowls choose bread earlier).
+      if (id === 'FEA003') html += includedBreadField(id);
 
       if (['BWL002', 'BWL003', 'BWL004'].includes(id)) {
         if (id === 'BWL002') {
@@ -2259,6 +2274,22 @@
       try { opts = selectedNewMenuOptions(true); } catch (error) { alert(error.message); return; }
       if (document.getElementById('meal-side-choice')?.value === '') {
         alert('Please choose one meal side.');
+        return;
+      }
+      for (const pair of DISTINCT_FLAVOUR_PAIRS[p.Product_ID] || []) {
+        const values = pair.map(id => document.getElementById('sel-' + id)?.value);
+        if (values.some(value => !value) || values[0] === values[1]) {
+          alert('Please choose two different flavours for each two-flavour selection.');
+          return;
+        }
+      }
+      if (['BWL001','BWL004'].includes(p.Product_ID) && !document.getElementById('sel-sheekh_type').value) {
+        alert('Please choose your kebab meat.');
+        return;
+      }
+      if (['BWL004','BWL005'].includes(p.Product_ID) &&
+          ['doner_type','doner_spice'].some(id => !document.getElementById('sel-' + id).value)) {
+        alert('Please choose your doner meat and spice.');
         return;
       }
       if (p.Product_ID === 'BWL004' &&

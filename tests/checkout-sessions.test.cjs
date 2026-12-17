@@ -33,12 +33,12 @@ function basketOptions(id,variant){
  }
  if(['BDL002','BDL004','BDL005','BDL006','BND004','PLT002'].includes(id)){
   const options=[{label:'Seasoning 1',value:'Regular Salt'},{label:'Seasoning 2',value:'Cajun Dust'}];
-  if(['BDL002','BDL004'].includes(id))options.unshift({label:'Flavour 1',value:'Plain'},{label:'Flavour 2',value:'Sticky BBQ (Classic)'});
+  if(['BDL002','BDL004','BDL005'].includes(id))options.unshift({label:'Flavour 1',value:'Plain'},{label:'Flavour 2',value:'Sticky BBQ (Classic)'});
   if(variant===2)options.push({label:'Drink 1',value:['BDL002','BDL004','PLT002'].includes(id)?'Bottle Coke':'Red Bull'});
   return {options,extra:variant===2&&['BDL005','BDL006','BND004'].includes(id)?150:50};
  }
  if(id==='BWL004')return {options:[
-  {label:'Doner Type',value:'Mixed Doner'},{label:'Bread Choice',value:'Garlic Naan'},{label:'Seasoning 1',value:'No Seasoning'},
+  {label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Doner Type',value:'Mixed Doner'},{label:'Doner Spice',value:'NAGA'},{label:'Bread Choice',value:'Garlic Naan'},{label:'Seasoning 1',value:'No Seasoning'},
   {label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},{label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},
   {label:'Dip 1',value:'Garlic Mayo'},{label:'Dip 2',value:'Hot Chilli'}
  ],extra:0};
@@ -47,6 +47,8 @@ function basketOptions(id,variant){
  if(['FRS001','FRS002','FRS005','FEA009','FEA010','FEA011','BDL008','BWL001','BWL002','BWL003','BWL005'].includes(id)){
   const options=[{label:'Seasoning 1',value:'Chipotle Chilli Salt'}];
   if(['BDL008','BWL001','BWL005'].includes(id))options.unshift({label:'Meal Side 1',value:'Fries'});
+  if(id==='BWL001')options.unshift({label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'});
+  if(id==='BWL005')options.unshift({label:'Doner Type',value:'Mixed Doner'},{label:'Doner Spice',value:'MILD'});
   return {options,extra:50};
  }
  if(['DON001','DON002','DON003'].includes(id))return {options:[
@@ -65,6 +67,12 @@ function basketOptions(id,variant){
   return variant===1
    ? {options:[{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},{label:'Meal Drink',value:'Coke'},{label:'Meal Fries Seasoning',value:'Regular Salt'}],extra:199}
    : {options:[],extra:0};
+ }
+ if(['PLT001','PLT003','PLT009','PLT010','PLT008'].includes(id)){
+  const labels=['PLT010','PLT008'].includes(id)?['Chicken 1 Flavour','Chicken 2 Flavour']:['Flavour 1','Flavour 2'];
+  const options=[{label:labels[0],value:'Plain'},{label:labels[1],value:'Peri Peri (Hot)'}];
+  if(id==='PLT008')options.push({label:'Wings Flavour 1',value:'Plain'},{label:'Wings Flavour 2',value:'Naga Sauce (Extra Hot)'});
+  return {options,extra:0};
  }
  if(variant===1)return {options:[{label:'Bread Choice',value:'Garlic Naan'}],extra:['BWL001','BWL004','BWL005'].includes(id)?0:99};
  if(variant===2){
@@ -218,5 +226,39 @@ test('doner meat and both party flavours are required, with invalid extras rejec
  for(const productId of ['BDL008','BWL001','BWL005']){
   const options=basketOptions(productId,0).options;
   assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!=='Meal Side 1')}])).result.status,400);
+ }
+});
+
+test('distinct flavours are required for each split-flavour bundle, including both Mega pairs',async()=>{
+ for(const productId of ['PLT001','PLT003','PLT009','BDL002','BDL004','BDL005','PLT010','PLT008']){
+  const options=basketOptions(productId,0).options;
+  const pairs=['PLT008','PLT010'].includes(productId)?[['Chicken 1 Flavour','Chicken 2 Flavour']]:[['Flavour 1','Flavour 2']];
+  if(productId==='PLT008')pairs.push(['Wings Flavour 1','Wings Flavour 2']);
+  assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,200,productId);
+  for(const [first,second] of pairs){
+   for(const invalid of [options.filter(o=>o.label!==second),options.map(o=>o.label===second?{...o,value:options.find(o=>o.label===first).value}:o),options.map(o=>o.label===second?{...o,value:'Invalid flavour'}:o)]){
+    assert.equal((await checkoutBasket([{productId,quantity:1,options:invalid}])).result.status,400,productId);
+   }
+  }
+ }
+});
+test('kebab and doner choices are required and mixed kebab choices work at checkout',async()=>{
+ for(const productId of ['BWL004','BWL005']){
+  const options=basketOptions(productId,0).options;
+  for(const label of ['Doner Type','Doner Spice']){
+   for(const invalid of [options.filter(o=>o.label!==label),options.map(o=>o.label===label?{...o,value:'Invalid choice'}:o)]){
+    assert.equal((await checkoutBasket([{productId,quantity:1,options:invalid}])).result.status,400,productId);
+   }
+  }
+  for(const value of ['MILD','CHILLI & HONEY','NAGA']){
+   assert.equal((await checkoutBasket([{productId,quantity:1,options:options.map(o=>o.label==='Doner Spice'?{...o,value}:o)}])).result.status,200);
+  }
+ }
+ for(const productId of ['BWL001','BWL004','WRP003']){
+  const options=basketOptions(productId,0).options;
+  for(const value of ['Chicken Sheekh Kebab','Meat Sheekh Kebab','Mixed Sheekh Kebab']){
+   assert.equal((await checkoutBasket([{productId,quantity:1,options:options.map(o=>o.label==='Sheekh Kebab Type'?{...o,value}:o)}])).result.status,200);
+  }
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!=='Sheekh Kebab Type')}])).result.status,400);
  }
 });
