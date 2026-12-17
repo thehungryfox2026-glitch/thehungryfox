@@ -25,6 +25,9 @@ final class WebsiteReceipt {
     private static final Pattern INCLUDED = Pattern.compile("\\s*[—–-]\\s*£0\\.00\\s+included\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern PAID = Pattern.compile("\\s*[—–-]\\s*(£[0-9]+\\.[0-9]{2}\\s+(?:add-on|included))\\s*$", Pattern.CASE_INSENSITIVE);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    // Heavy, distinct weights for thermal paper, including the formerly light labels.
+    private static final Typeface LABEL_FONT = Typeface.create(Typeface.DEFAULT, 600, false);
+    private static final Typeface EMPHASIS_FONT = Typeface.create(Typeface.DEFAULT, 800, false);
     private final List<Line> lines = new ArrayList<>();
 
     static List<byte[]> render(InputStream logo, JSONObject order) throws IOException, JSONException {
@@ -48,7 +51,7 @@ final class WebsiteReceipt {
         add("THE HUNGRY FOX", 29, true, 0, true);
         add("Order #" + order.getString("order_reference"), 28, true, 0, true);
         if (order.getString("order_reference").startsWith("TEST-")) add("TEST PRINT — NOT AN ORDER", 28, true, 0, true);
-        add(order.optString("created_at"), 23, false, 0, true);
+        add(order.optString("created_at"), 26, false, 0, true);
         rule();
         add(order.optString("customer_name"), 26, true, 0, false);
         add(order.optString("customer_phone"), 29, true, 0, false);
@@ -56,7 +59,7 @@ final class WebsiteReceipt {
         if (!postcode.isEmpty() && !address.toUpperCase(Locale.ROOT).contains(postcode.toUpperCase(Locale.ROOT))) address += "\n" + postcode;
         add(address, 29, true, 0, false);
         String notes = order.optString("notes");
-        if (!notes.isEmpty()) { gap(8); add("Notes:", 23, false, 0, false); add(notes, 27, true, 8, false); }
+        if (!notes.isEmpty()) { gap(8); add("Notes:", 26, false, 0, false); add(notes, 27, true, 8, false); }
         rule();
         JSONArray items = order.getJSONArray("items");
         long subtotal = 0, fullSubtotal = 0;
@@ -78,7 +81,7 @@ final class WebsiteReceipt {
             fullSubtotal += price;
             // Preserve wording; omit decorative emoji only if unsupported by monochrome font.
             add(quantity + " × " + item.getString("product_name"), 32, true, 0, false);
-            add(money(price), 25, false, 0, false);
+            add(money(price), 27, false, 0, false);
             gap(6);
             for (String raw : options.split("\\n|, (?=[^,:]+: )")) {
                 String option = INCLUDED.matcher(raw.trim()).replaceFirst("");
@@ -88,10 +91,10 @@ final class WebsiteReceipt {
                 if (paid.find()) { suffix = paid.group(1); option = option.substring(0, paid.start()); }
                 int separator = option.indexOf(": ");
                 if (separator >= 0) {
-                    add(option.substring(0, separator + 1), 23, false, 0, false);
+                    add(option.substring(0, separator + 1), 26, false, 0, false);
                     add(option.substring(separator + 2), 28, true, 10, false);
                 } else add(option, 28, true, 10, false);
-                if (!suffix.isEmpty()) add(suffix, 23, false, 10, false);
+                if (!suffix.isEmpty()) add(suffix, 26, false, 10, false);
                 gap(7);
             }
         }
@@ -101,19 +104,19 @@ final class WebsiteReceipt {
         rule();
         add("PAYMENT SUMMARY", 24, true, 0, false);
         if (!offerPercent.isEmpty() && discount > 0) {
-            add("Items before discount: " + money(fullSubtotal), 23, false, 0, false);
-            add("Website discount (" + offerPercent + "%): -" + money(discount), 23, false, 0, false);
+            add("Items before discount: " + money(fullSubtotal), 26, false, 0, false);
+            add("Website discount (" + offerPercent + "%): -" + money(discount), 26, false, 0, false);
         }
-        add("Items subtotal: " + money(subtotal), 24, false, 0, false);
-        add("Delivery: " + money(delivery - fee), 24, false, 0, false);
-        if (fee > 0) add("Small-order fee: " + money(fee), 24, false, 0, false);
-        if (otherAdjustment < 0) add("Discount: -" + money(-otherAdjustment), 24, false, 0, false);
-        if (otherAdjustment > 0) add("Other adjustment: +" + money(otherAdjustment), 24, false, 0, false);
+        add("Items subtotal: " + money(subtotal), 26, false, 0, false);
+        add("Delivery: " + money(delivery - fee), 26, false, 0, false);
+        if (fee > 0) add("Small-order fee: " + money(fee), 26, false, 0, false);
+        if (otherAdjustment < 0) add("Discount: -" + money(-otherAdjustment), 26, false, 0, false);
+        if (otherAdjustment > 0) add("Other adjustment: +" + money(otherAdjustment), 26, false, 0, false);
         rule();
         add("TOTAL PAID", 28, true, 0, true);
         add(money(total), 43, true, 0, true);
         gap(14);
-        add("Leave us a Google review!", 23, false, 0, true);
+        add("Leave us a Google review!", 26, false, 0, true);
     }
 
     private static String money(long pence) { return NumberFormat.getCurrencyInstance(Locale.UK).format(pence / 100.0); }
@@ -123,13 +126,13 @@ final class WebsiteReceipt {
     private void style(int size, boolean bold) {
         paint.setColor(Color.BLACK);
         paint.setTextSize(size);
-        paint.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        paint.setTypeface(bold ? EMPHASIS_FONT : LABEL_FONT);
     }
 
     private void add(String text, int size, boolean bold, int indent, boolean center) {
         if (text == null || text.trim().isEmpty()) return;
         style(size,bold);
-        float limit = WIDTH - 2 * MARGIN - indent;
+        float limit = WIDTH - 2 * MARGIN - indent - 2;
         for (String paragraph : text.split("\\n")) {
             String rest = paragraph.trim();
             while (!rest.isEmpty()) {
@@ -177,8 +180,14 @@ final class WebsiteReceipt {
                 image.getPixels(row,0,WIDTH,0,iy,WIDTH,1);
                 for (int x=0;x<WIDTH;x++) {
                     int luminance = (299*Color.red(row[x])+587*Color.green(row[x])+114*Color.blue(row[x]))/1000;
-                    // Less dense logo, darker text. White top bands let the printer initialise.
-                    if (luminance < (iy<TOP+LOGO ? 135 : 185)) pixels[iy*(WIDTH/8)+x/8] |= (byte)(128 >>> (x%8));
+                    // Thermal output is binary, not grayscale. Preserve the working logo,
+                    // but capture more of each text glyph and add one physical dot of weight.
+                    boolean logoZone = iy < TOP + (logo == null ? 0 : LOGO);
+                    if (luminance < (logoZone ? 135 : 222)) {
+                        int offset = iy*(WIDTH/8);
+                        pixels[offset+x/8] |= (byte)(128 >>> (x%8));
+                        if (!logoZone && x+1<WIDTH) pixels[offset+(x+1)/8] |= (byte)(128 >>> ((x+1)%8));
+                    }
                 }
             }
             return Receipt.bands(pixels,height);
