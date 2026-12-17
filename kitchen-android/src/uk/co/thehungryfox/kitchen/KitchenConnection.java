@@ -25,6 +25,15 @@ final class KitchenConnection {
         request(code, "/orders/" + orderId(id) + "/prepare", "POST");
     }
 
+    static JSONObject claimPrint(String code) throws IOException, JSONException {
+        return request(code, "/print/claim", "POST").optJSONObject("job");
+    }
+
+    static void finishPrint(String code, String job, String status) throws IOException, JSONException {
+        if (!status.matches("sent|failed|check_paper")) throw new IOException("Invalid print status");
+        request(code, "/print/" + orderId(job) + "/" + status, "POST");
+    }
+
     private static String orderId(String id) throws IOException {
         if (!id.matches("[a-f0-9-]{36}")) throw new IOException("Invalid order reference.");
         return id;

@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="uk.co.thehungryfox.kitchen.test"
-    android:versionCode="10"
-    android:versionName="0.10">
+    android:versionCode="13"
+    android:versionName="0.13">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
     <!-- Some phones also enforce the legacy permission when opening a paired printer socket. -->
     <uses-permission android:name="android.permission.INTERNET" />

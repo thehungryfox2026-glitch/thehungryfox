@@ -107,6 +107,37 @@ async function generateCode() {
   assert.equal(delivered.status, 200);
   assert.deepEqual(await activeOrders(), []);
 
+  // Remote receipt queue: admin only, same origin, completed paid orders, no duplicate claims.
+  const printPath='/kitchen/api/print/';
+  const claimPath='/kitchen/device/print/claim';
+  const post=(path,head)=>call(path,{method:'POST',headers:head});
+  assert.equal((await post(printPath+id(5),headers)).status,401);
+  assert.equal((await post(printPath+id(5),admin)).status,403);
+  const dashboard={...admin,Origin:base};
+  assert.equal((await post(printPath+id(2),dashboard)).status,404);
+  assert.equal((await post(printPath+id(3),dashboard)).status,404);
+  assert.equal((await post(claimPath,admin)).status,401);
+  assert.equal((await (await post(printPath+id(4),dashboard)).json()).queued,true);
+  assert.equal((await (await post(printPath+id(4),dashboard)).json()).queued,false);
+  const claims=await Promise.all([post(claimPath,headers),post(claimPath,headers)]);
+  const jobs=(await Promise.all(claims.map(r=>r.json()))).map(x=>x.job).filter(Boolean);
+  assert.equal(jobs.length,1);
+  assert.equal(jobs[0].order.id,id(4));
+  assert.equal(jobs[0].order.items[0].product_name,'Chicken Burger Bundle');
+  assert.equal((await (await post(printPath+id(4),dashboard)).json()).queued,false);
+  const finish='/kitchen/device/print/'+jobs[0].id+'/sent';
+  assert.equal((await post(finish,admin)).status,401);
+  assert.equal((await (await post(finish,headers)).json()).recorded,true);
+  assert.equal((await (await post(finish,headers)).json()).recorded,false);
+  assert.equal((await (await post(printPath+id(4),dashboard)).json()).queued,true);
+  db.prepare("UPDATE kitchen_print_requests SET requested_at='2000-01-01' WHERE order_key=?").run(id(4));
+  assert.equal((await (await post(claimPath,headers)).json()).job,null);
+  assert.equal((await (await post(printPath+'test',dashboard)).json()).queued,true);
+  const testJob=(await (await post(claimPath,headers)).json()).job;
+  assert.equal(testJob.test,true); assert.equal(testJob.order,null);
+  assert.equal((await (await post('/kitchen/device/print/'+testJob.id+'/check_paper',headers)).json()).recorded,true);
+  console.log('Dashboard print queue, credentials, duplicate claims, expired requests, completed orders and test request passed');
+
   await generateCode();
   assert.equal((await call(feed, { headers })).status, 401);
   console.log('Kitchen phone pairing, paid order filtering, order choices, permissions and preparing checks passed');
