@@ -209,3 +209,8 @@ test('December menu alignment preserves approved choices and charges',()=>{
  const sides=array('HALLOUMI_SIDES');
  assert.ok(sides.slice(0,6).every(value=>!/\d/.test(value)));
 });
+
+test('retired chocolate fudge mochi cannot be purchased as a dessert add-on',()=>{
+ assert.equal(serverOptionPricePence('FEA005',{label:'Dessert',value:'Vegan Chocolate Fudge Mochi (2 Pcs)'}),null);
+ assert.equal(MENU.DES008,undefined);
+});
