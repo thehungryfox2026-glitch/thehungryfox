@@ -71,6 +71,7 @@ function serverOptionPricePence(productId,option){
  if(label==="Doner Add-on")return DONER_ITEMS.has(productId)?lookup(DONER_ADD_ON_PRICES):null;
  if(label==="Doner Drink")return DONER_ITEMS.has(productId)?lookup(DONER_DRINK_PRICES):null;
  if((DONER_ITEMS.has(productId)||["BWL004","BWL005"].includes(productId))&&label==="Doner Spice")return ["Mild","Chilli and Honey","Hot Naga","MILD","CHILLI & HONEY","NAGA"].includes(value)?0:null;
+ if(productId==="FEA009"&&label==="Drizzle"&&value==="Garlic Parmesan (Classic)")return 50;
  if(label==="Wings or Tenders")return CRISPY_BUNDLES.has(productId)&&["3 Baked Wings","3 Fried Wings","2 Chicken Tenders"].includes(value)?0:null;
  if(label==="Fries Seasoning")return CRISPY_BUNDLES.has(productId)||LOADED_SIDES.has(productId)?lookup(SEASONING_PRICES):null;
  if(label==="Loaded Extra")return ["FRS010","FRS011"].includes(productId)?lookup(LOADED_EXTRAS):null;
