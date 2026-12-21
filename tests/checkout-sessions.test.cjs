@@ -20,6 +20,16 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
 );
 const mealItems=new Set(['BGR006','WRP004','WRP005','WRP006']);
 function basketOptions(id,variant){
+ if(id==='BDL009') return {options:[
+  {label:'Doner Meat 1',value:'Chicken Doner'},{label:'Doner Meat 2',value:'Chicken Doner'},
+  {label:'Doner Spice 1',value:'Mild'},{label:'Doner Spice 2',value:'Hot Naga'},
+  {label:'Chicken Portion 1',value:'4 Baked Wings'},{label:'Chicken Portion 2',value:'3 Fried Chicken Tenders'},
+  {label:'Seasoning 1',value:'Regular Salt'},{label:'Seasoning 2',value:'Cajun Dust'},
+  {label:'Dip 1',value:'Garlic Mayo'},{label:'Dip 2',value:'Garlic Mayo'},
+  {label:'Drink 1',value:'Coke'},{label:'Drink 2',value:'Red Bull'}
+ ],extra:150};
+ if(['KEB001','KEB002'].includes(id))return {options:[{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
+
  if(['FEA014','FEA015'].includes(id))return {options:[
   {label:'Wings or Tenders',value:variant===1?'3 Baked Wings':variant===2?'3 Fried Wings':'2 Chicken Tenders'},
   {label:'Fries Seasoning',value:'Regular Salt'},
