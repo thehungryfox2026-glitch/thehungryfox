@@ -242,3 +242,8 @@ test('new feast and standalone kebabs enforce all required choices and prices',(
  assert.equal(serverOptionPricePence(id,{label:'Wing Cooking',value:(n+1)+' Fried Wings'}),null);
  }
 });
+test('Garlic Parmesan drizzle costs 50p only on the Wings & Loaded Fries Bundle',()=>{
+ assert.equal(serverOptionPricePence('FEA009',{label:'Drizzle',value:'Garlic Parmesan (Classic)'}),50);
+ for (const id of ['FEA010','FEA011','RIC002']) assert.equal(serverOptionPricePence(id,{label:'Drizzle',value:'Garlic Parmesan (Classic)'}),0);
+ for (const value of ['No Drizzle','Buffalo (Mild)','Sticky BBQ (Classic)']) assert.equal(serverOptionPricePence('FEA009',{label:'Drizzle',value}),0);
+});
