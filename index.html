@@ -2064,7 +2064,9 @@
       if (id.startsWith('KID') || ['FEA001','FEA002','FEA005'].includes(id)) html += mealSideFields(id);
       // 5. Choose drizzle (Only for loaded items and Chicken Rice Bowl)
       if (['FRS003', 'FRS004', 'FRS006', 'FRS007', 'FRS008', 'FRS009', 'RIC002', 'FEA009', 'FEA010', 'FEA011'].includes(id)) {
-        html += renderSelect('Chicken Drizzle', 'drizzle', DRIZZLE_OPTIONS);
+        html += id === 'FEA009'
+          ? `<div class="space-y-1"><label class="block text-xs font-bold text-slate-200 uppercase" for="sel-drizzle">Chicken Drizzle</label><select id="sel-drizzle" onchange="updateModalPrice()" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white">${DRIZZLE_OPTIONS.map(name => `<option value="${esc(name)}" data-price="${name === 'Garlic Parmesan (Classic)' ? 0.50 : 0}">${esc(name)}${name === 'Garlic Parmesan (Classic)' ? ' (+£0.50)' : ''}</option>`).join('')}</select></div>`
+          : renderSelect('Chicken Drizzle', 'drizzle', DRIZZLE_OPTIONS);
       }
 
       // 6. Choose side
@@ -2298,6 +2300,8 @@
 
       const mealSide = document.getElementById('meal-side-choice');
       if (mealSide) total += Number(mealSide.selectedOptions[0].dataset.price);
+      const drizzleSel = document.getElementById('sel-drizzle');
+      if (drizzleSel) total += Number(drizzleSel.selectedOptions[0]?.dataset.price || 0);
       const dessertSel = document.getElementById('sel-dessert');
       if (dessertSel) total += Number(dessertSel.options[dessertSel.selectedIndex]?.getAttribute('data-price') || 0);
 
@@ -2373,7 +2377,7 @@
         { id: 'sel-seasoning_2', label: 'Seasoning 2' },
         { id: 'sel-seasoning_3', label: 'Seasoning 3' },
         { id: 'sel-seasoning_4', label: 'Seasoning 4' },
-        { id: 'sel-drizzle', label: 'Drizzle' },
+        { id: 'sel-drizzle', label: 'Drizzle', priceAttr: true },
         { id: 'sel-doner_side', label: 'Side' },
         { id: 'sel-bundle_side', label: 'Bundle Side', priceAttr: true },
         { id: 'sel-bread', label: 'Bread Choice', priceAttr: true },
