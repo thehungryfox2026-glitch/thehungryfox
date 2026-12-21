@@ -694,6 +694,7 @@
     ];
 
     const WING_COOKING_OPTIONS = ['Baked', 'Fried'];
+    const WING_PORTION_COUNTS = {FEA009:8, BDL008:4, PLT001:25, PLT008:12, PLT009:40, BDL002:20, BDL005:12, BDL006:6, KID006:4};
     const DONER_TYPE_OPTIONS = ['Chicken Doner', 'Meat Doner', 'Mixed Doner'];
     const DONER_SPICE_OPTIONS = ['MILD', 'CHILLI & HONEY', 'NAGA'];
     const SHEEKH_KEBAB_OPTIONS = ['Chicken Sheekh Kebab', 'Meat Sheekh Kebab', 'Mixed Sheekh Kebab'];
@@ -764,6 +765,27 @@
 
     // Complete 99 Products Inventory
     const HUNGRY_FOX_PRODUCTS = [
+  {
+    "Product_ID": "BDL009",
+    "Product_Name": "Doner Feast for 2",
+    "Category": "Ultimate Share Bundles",
+    "Price": 21.99,
+    "Description": "Two portions of doner meat, two individual chicken portions (4 plain baked wings, 4 plain fried wings or 3 plain fried chicken tenders per person), two portions of fries, two signature dips and two drinks."
+  },
+  {
+    "Product_ID": "KEB001",
+    "Product_Name": "Sheekh Kebab (2 Pcs)",
+    "Category": "Fox's Bowls & Platters",
+    "Price": 3.99,
+    "Description": "2 spiced Sheekh kebabs in your choice of chicken, meat or mixed, served with one signature dip of your choice."
+  },
+  {
+    "Product_ID": "KEB002",
+    "Product_Name": "Sheekh Kebab (4 Pcs)",
+    "Category": "Fox's Bowls & Platters",
+    "Price": 6.49,
+    "Description": "4 spiced Sheekh kebabs in your choice of chicken, meat or mixed, served with one signature dip of your choice."
+  },
   {
     "Product_ID": "BWL001",
     "Product_Name": "The Sheekh Kebab Bowl",
@@ -1042,7 +1064,7 @@
     "Product_Name": "Doner & Wings Meal",
     "Category": "Fox's Bowls & Platters",
     "Price": 11.99,
-    "Description": "Spiced doner meat with four crispy wings, fries, a canned drink and a signature dip."
+    "Description": "Spiced doner meat with your choice of 4 baked wings or 4 fried wings, a meal side, a signature dip and a drink."
   },
   {
     "Product_ID": "KID001",
@@ -1084,7 +1106,7 @@
     "Product_Name": "Kids Wings Meal",
     "Category": "Kids Menu",
     "Price": 4.99,
-    "Description": "Four wings, baked or fried, small fries, and one kids drink."
+    "Description": "4 baked or fried chicken wings, small fries and one kids drink."
   },
   {
     "Product_ID": "FRS001",
@@ -1635,6 +1657,7 @@
         if (latestProfiles[id] === undefined && id.startsWith('FRS') && !['FRS001','FRS002','FRS005'].includes(id)) notesForItem.push('Loaded toppings, chicken, cheese, sauces and chosen fries/wedges can change the allergen profile.');
         if (id.startsWith('KID')) notesForItem.push('Kids meal also includes fries and selected sealed drink.');
         if (latestProfiles[id] === undefined && (id.startsWith('BDL') || id.startsWith('PLT') || id.startsWith('FEA') || id.startsWith('BND'))) notesForItem.push('Sides, dips, drinks and selected chicken/bread must be considered for the complete meal.');
+        if (['BDL009','KEB001','KEB002'].includes(id)) notesForItem.push('New listing: ingredient allergen information has not yet been confirmed. Selected meat, chicken, seasoning and dips vary; contact the restaurant before ordering with an allergy.');
         if (id === 'BRD005' || id === 'BRD006') notesForItem.push('Dip options: '+Object.entries(dipProfiles).map(([name,code])=>{const p=split(code);return name+' (contains '+(p.contains.join(', ')||'none declared')+'; may contain '+(p.traces.join(', ')||'none declared')+')';}).join('; ')+'.');
         if (!base && !isVariable) notesForItem.push('Ingredient profile not supplied for this standalone item; contact restaurant before ordering with an allergy.');
         if (isVariable && (id.startsWith('FRS') || id.startsWith('FEA') || id.startsWith('BDL') || id.startsWith('PLT') || id.startsWith('BND') || id.startsWith('KID'))) notesForItem.push('Fries/wedges seasoning options: '+seasoningChoices.join(', ')+'. Selected seasoning must be checked for its own allergen declaration.');
@@ -1651,7 +1674,7 @@
     }
 
     // Render Menu
-    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR006","BGR004","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["RIC008","RIC007","RIC001","FRS001","FRS002","FRS005","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES004","DES005","DES009"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
+    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR006","BGR004","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008","BDL009"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003","KEB001","KEB002"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["RIC008","RIC007","RIC001","FRS001","FRS002","FRS005","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES004","DES005","DES009"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
     function renderMenu() {
       const rawCategories = CATEGORY_ORDER.slice();
       const sortedCategories = rawCategories.sort((a, b) => getCategoryRank(a) - getCategoryRank(b));
@@ -1790,6 +1813,21 @@
     }
 
     function customMenuFields(id) {
+      if (id === 'BDL009') {
+        const zero = names => Object.fromEntries(names.map(name => [name,0]));
+        const pair = (title, label, choices) => '<fieldset class="space-y-2"><legend class="font-bold text-slate-200">'+title+'</legend>' +
+          [1,2].map(n => pricedChoice(label+' '+n, choices, 'Choose '+label.toLowerCase()+' '+n)).join('') + '</fieldset>';
+        return pair('Choose 2 Doner Meats','Doner Meat',zero(DONER_TYPE_OPTIONS)) +
+          pair('Choose 2 Doner Spices','Doner Spice',zero(['Mild','Chilli and Honey','Hot Naga'])) +
+          pair('Choose 2 Chicken Portions','Chicken Portion',zero(['4 Baked Wings','4 Fried Wings','3 Fried Chicken Tenders'])) +
+          pair('Choose 2 Fries Seasonings','Seasoning',SEASONING_PRICES) +
+          pair('Choose 2 Dips','Dip',zero(DIP_OPTIONS)) +
+          pair('Choose 2 Drinks','Drink',Object.fromEntries(CANNED_DRINKS.map(({name,price})=>[name,Math.round(price*100)])));
+      }
+      if (['KEB001','KEB002'].includes(id)) {
+        return pricedChoice('Sheekh Kebab Type',Object.fromEntries(SHEEKH_KEBAB_OPTIONS.map(name=>[name,0])),'Choose kebab meat') +
+          pricedChoice('Dip 1',Object.fromEntries(DIP_OPTIONS.map(name=>[name,0])),'Choose included dip');
+      }
       if (id !== 'RIC008' && !DONER_ITEMS.has(id) && !/^(BGR006|WRP00[456])$/.test(id) && !/^(BGR00[1-4]|WRP00[1-3])$/.test(id) && !CRISPY_BUNDLES.has(id) && !LOADED_SIDES.has(id)) return '';
       const select = pricedChoice;
       if (id === 'RIC008') return select('Fried Rice Choice', NEW_MENU_OPTIONS.rice, 'Choose your fried rice') + mealUpgradeFields(id);
@@ -1902,7 +1940,7 @@
         html += renderSelect('Doner Spice', 'doner_spice', DONER_SPICE_OPTIONS, 'Choose doner spice');
       }
       if (['BWL001','BWL004','BWL005'].includes(id)) html += includedBreadField(id);
-      if (['BDL008','BWL001','BWL005'].includes(id)) html += mealSideFields(id);
+      if (['BWL001','BWL005'].includes(id)) html += mealSideFields(id);
       if (id === 'RIC002') {
         html += `
           <div class="space-y-1">
@@ -1924,7 +1962,12 @@
 
       // 2. Wing cooking type
       if (['FEA004', 'FEA009', 'BDL008', 'PLT001', 'PLT008', 'PLT009', 'BDL001', 'BDL002', 'BDL005', 'BDL006', 'BDL007', 'KID006'].includes(id)) {
-        html += renderSelect('Wing Cooking Type', 'wing_cooking', WING_COOKING_OPTIONS);
+        const count = WING_PORTION_COUNTS[id];
+        html += renderSelect(count ? 'Choose '+count+' Wings Type' : 'Wing Cooking Type', 'wing_cooking',
+          count ? WING_COOKING_OPTIONS.map(type => count+' '+type+' Wings') : WING_COOKING_OPTIONS);
+      }
+      if (id === 'BDL008') {
+        html += mealSideFields(id);
       }
 
       if (id === 'CHK005') html += renderSelect('Chicken Flavour', 'flavour_1', CHICKEN_FLAVOURS);
@@ -1932,7 +1975,7 @@
       // 3. Choose your flavor
       if (['FEA001', 'FEA002', 'FEA004', 'FEA005', 'FEA011', 'CHK001', 'CHK002', 'WNG001', 'WNG002', 'TND001', 'KID006'].includes(id)) {
         html += renderSelect('Chicken Flavour', 'flavour_1', id === 'KID006' ? KIDS_FLAVOURS : CHICKEN_FLAVOURS);
-      } else if (['FEA009','BDL008'].includes(id)) {
+      } else if (id === 'FEA009') {
         html += renderSelect('Wing Flavour', 'flavour_1', CHICKEN_FLAVOURS);
       } else if (id === 'FEA010') {
         html += renderSelect('Tender Flavour', 'flavour_1', CHICKEN_FLAVOURS);

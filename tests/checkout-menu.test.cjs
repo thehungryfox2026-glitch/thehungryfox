@@ -217,3 +217,28 @@ test('retired chocolate fudge mochi cannot be purchased as a dessert add-on',()=
  assert.equal(serverOptionPricePence('FEA005',{label:'Dessert',value:'Vegan Chocolate Fudge Mochi (2 Pcs)'}),null);
  assert.equal(MENU.DES008,undefined);
 });
+
+test('new feast and standalone kebabs enforce all required choices and prices',()=>{
+ const valid=Function('MENU',priceFunction+';return validNewMenuItemOptions')(MENU);
+ const pair=[['Doner Meat','Mixed Doner'],['Doner Spice','Hot Naga'],['Chicken Portion','4 Fried Wings'],['Seasoning','Peri Peri'],['Dip','Garlic Mayo'],['Drink','Red Bull']];
+ const opts=pair.flatMap(([label,value])=>[1,2].map(n=>({label:label+' '+n,value})));
+ assert.equal(valid('BDL009',opts),true);
+ assert.equal(opts.reduce((sum,o)=>sum+serverOptionPricePence('BDL009',o),0),300);
+ assert.equal(valid('BDL009',opts.slice(1)),false);
+ assert.equal(valid('BDL009',[...opts,opts[0]]),false);
+ assert.equal(valid('BDL009',opts.map(o=>o.label==='Drink 2'?{...o,value:'Bottle Coke'}:o)),false);
+ assert.equal(valid('BDL009',opts.map(o=>o.label==='Chicken Portion 1'?{...o,value:'3 Fried Wings'}:o)),false);
+ assert.equal(valid('BDL009',opts.map(o=>o.label==='Doner Spice 2'?{...o,label:'Chicken Flavour'}:o)),false);
+ for(const id of ['KEB001','KEB002']){
+ const choices=[{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Dip 1',value:'Hot Chilli'}];
+ assert.equal(valid(id,choices),true); assert.equal(valid(id,choices.slice(1)),false);
+ assert.equal(valid(id,[...choices,{label:'Drink 1',value:'Coke'}]),false);
+ assert.equal(valid(id,choices.map(o=>({...o,value:'Anything'}))),false);
+ assert.equal(choices.reduce((sum,o)=>sum+serverOptionPricePence(id,o),0),0);
+ }
+ for(const [id,n] of Object.entries({BDL008:4,KID006:4,BDL005:12,PLT009:40,BDL002:20,FEA009:8,PLT008:12,PLT001:25,BDL006:6})){
+ assert.equal(serverOptionPricePence(id,{label:'Wing Cooking',value:n+' Baked Wings'}),0);
+ assert.equal(serverOptionPricePence(id,{label:'Wing Cooking',value:n+' Fried Wings'}),0);
+ assert.equal(serverOptionPricePence(id,{label:'Wing Cooking',value:(n+1)+' Fried Wings'}),null);
+ }
+});
