@@ -333,7 +333,7 @@
 
 
     <section aria-labelledby="customer-reviews-heading" class="mt-10 mb-8"><h2 id="customer-reviews-heading" class="text-center text-xl font-extrabold text-white mb-2">WHAT OUR CUSTOMERS SAY</h2><p class="text-center text-xs text-slate-400 mb-4">Selected customer feedback from Deliveroo and Uber Eats</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><article class="rounded-xl border border-slate-700 bg-[#131b2e] p-4"><p class="text-amber-400 tracking-wider mb-2" aria-label="5 out of 5 stars">★★★★★</p><p class="text-sm text-slate-200 leading-relaxed">This was the best take away I have had for ages. We had the rice bowls, so much food but very tasty. I would definitely order again.</p><p class="text-xs text-slate-400 mt-3">Deliveroo customer</p></article><article class="rounded-xl border border-slate-700 bg-[#131b2e] p-4"><p class="text-amber-400 tracking-wider mb-2" aria-label="5 out of 5 stars">★★★★★</p><p class="text-sm text-slate-200 leading-relaxed">Consistent · Great selection · Reliable service</p><p class="text-xs text-slate-400 mt-3">Uber Eats customer</p></article><article class="rounded-xl border border-slate-700 bg-[#131b2e] p-4"><p class="text-amber-400 tracking-wider mb-2" aria-label="5 out of 5 stars">★★★★★</p><p class="text-sm text-slate-200 leading-relaxed">Consistent · Convenient · Reliable service</p><p class="text-xs text-slate-400 mt-3">Uber Eats customer</p></article></div></section>
-    <section id="allergen-bottom-warning" role="note" class="mb-5 rounded-2xl border border-amber-500/60 bg-[#131b2e] p-5 text-slate-100"><h2 class="text-amber-300 font-extrabold text-lg">Important allergen and cross-contamination warning</h2><p class="text-sm mt-2 leading-relaxed">Please tell us about any food allergy or intolerance before ordering. Our kitchen handles multiple allergens. Chicken, vegetarian sides and prawns are cooked using a shared fryer, and main preparation surfaces and equipment are shared. Separate utensils and a separate preparation area are available when customers call and notify us of an allergy; however, these measures do not eliminate the risk of allergen cross-contact. We cannot guarantee that any food is free from traces of allergens. Please contact us before placing an order if you have an allergy.</p><a href="#allergen-section" class="inline-block mt-3 text-amber-300 font-bold underline text-sm">View the full allergen matrix</a></section>
+    <section id="allergen-bottom-warning" role="note" class="mb-5 rounded-2xl border border-amber-500/60 bg-[#131b2e] p-5 text-slate-100"><h2 class="text-amber-300 font-extrabold text-lg">Important allergen and cross-contamination warning</h2><p class="text-sm mt-2 leading-relaxed">Please tell us about any food allergy or intolerance before ordering. Our kitchen handles multiple allergens. Chicken and vegetarian sides may share frying oil. Prawn gyoza are air-fried separately and do not share that frying oil. Main preparation surfaces and equipment are shared. Separate utensils and a separate preparation area are available when customers call and notify us of an allergy; however, these measures do not eliminate the risk of allergen cross-contact. We cannot guarantee that any food is free from traces of allergens. Please contact us before placing an order if you have an allergy.</p><a href="#allergen-section" onclick="openAllergenDetails()" class="inline-flex items-center rounded-lg bg-amber-400 px-4 py-3 mt-3 text-slate-950 font-bold text-sm">View Allergen Information</a></section>
 
     <!-- Individual menu-item allergen register -->
     <section id="allergen-section" class="mt-16 pt-10 border-t border-[#1e293b]">
@@ -350,7 +350,7 @@
           <p class="text-amber-300 text-xs font-bold mt-3">Important: Ingredient declarations do not cover shared-kitchen cross-contact. For customised meals, confirm the exact ingredients with us before ordering.</p>
           <div class="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
             <h3 class="font-bold text-amber-200 text-sm">Cross-Contamination Warning</h3>
-            <p class="text-slate-200 text-sm mt-2 leading-relaxed">Please tell us about any food allergy or intolerance before ordering. Our kitchen handles multiple allergens. Chicken, vegetarian sides and prawns are cooked using a shared fryer, and main preparation surfaces and equipment are shared. Separate utensils and a separate preparation area are available when customers call and notify us of an allergy; however, these measures do not eliminate the risk of allergen cross-contact. We cannot guarantee that any food is free from traces of allergens. Please contact us before placing an order if you have an allergy.</p>
+            <p class="text-slate-200 text-sm mt-2 leading-relaxed">Please tell us about any food allergy or intolerance before ordering. Our kitchen handles multiple allergens. Chicken and vegetarian sides may share frying oil. Prawn gyoza are air-fried separately and do not share that frying oil. Main preparation surfaces and equipment are shared. Separate utensils and a separate preparation area are available when customers call and notify us of an allergy; however, these measures do not eliminate the risk of allergen cross-contact. We cannot guarantee that any food is free from traces of allergens. Please contact us before placing an order if you have an allergy.</p>
           </div>
           <p class="text-slate-300 text-xs mt-4">Ingredient profiles are based on the restaurant's latest supplied information. For flavours, dips and customisable meals, check the selected combination. A blank ingredient declaration does not guarantee an allergen-free product.</p>
         </div>
@@ -626,7 +626,7 @@
         <button type="button" onclick="hfCookieSettings()" class="hover:text-white underline">Cookie settings</button>
         <a href="/updates.html" class="hover:text-white font-bold text-orange-400">The Fox Updates</a>
         <a href="/contact.html" class="hover:text-white font-bold text-orange-400">Contact Us</a>
-        <a href="#allergen-section" class="hover:text-white">Allergen Safety</a>
+        <a href="#allergen-section" onclick="openAllergenDetails()" class="hover:text-white">Allergen Safety</a>
         <a href="https://ratings.food.gov.uk/business/1981131/the-hungry-fox" target="_blank" rel="noopener" class="hover:text-white">FSA Rating</a>
       </div>
     </div>
@@ -2567,6 +2567,11 @@
         overlay.classList.add('hidden');
         drawer.classList.add('translate-x-full');
       }
+    }
+
+    function openAllergenDetails() {
+      const button = document.getElementById('allergen-toggle-btn');
+      if (button && button.getAttribute('aria-expanded') !== 'true') toggleAllergenDetails();
     }
 
     function toggleAllergenDetails() {
