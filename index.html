@@ -356,9 +356,17 @@
         </div>
         <div class="flex flex-wrap gap-3 text-xs mb-4">
           
-          <span class="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-rose-200">Contains</span><span class="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-amber-200">May contain</span><span class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-slate-300">Does not contain</span><span class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-slate-300">14 regulated allergens listed</span>
+          <span class="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-rose-200">Contains</span><span class="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-amber-200">May contain</span><span class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-slate-300">Not confirmed</span><span class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-slate-300">14 regulated allergens listed</span>
         </div>
-        <div class="overflow-x-auto custom-scrollbar">
+        <div class="mb-4">
+          <label for="allergen-search" class="block text-sm font-bold text-white mb-2">Find a menu item</label>
+          <input id="allergen-search" type="search" placeholder="Search by item name" oninput="filterAllergenItems()" class="w-full rounded-xl border border-slate-600 bg-[#0a101d] px-4 py-3 text-sm text-white" />
+        </div>
+        <div id="allergen-item-list" class="space-y-4"></div>
+        <p id="allergen-no-results" class="hidden text-slate-300 text-sm py-4" role="status">No items match your search.</p>
+        <details class="mt-6">
+          <summary class="cursor-pointer font-bold text-amber-300 text-sm">View the full allergen chart</summary>
+          <div class="overflow-x-auto custom-scrollbar mt-3">
           <table class="w-full text-left text-xs border-collapse min-w-[1450px]">
             <thead><tr class="border-b border-slate-700 bg-[#0a101d] text-slate-300 uppercase tracking-wide">
               <th class="sticky left-0 bg-[#0a101d] py-3 px-3 text-white">Menu item</th>
@@ -367,6 +375,7 @@
             <tbody id="allergen-menu-rows" class="divide-y divide-slate-800 text-slate-300"></tbody>
           </table>
         </div>
+        </details>
 
         </div>
       </div>
@@ -1612,10 +1621,10 @@
       const body = document.getElementById('allergen-menu-rows');
       if (!body) return;
       const allergens = ['Gluten','Crustaceans','Eggs','Fish','Peanuts','Soybeans','Milk','Nuts','Celery','Mustard','Sesame','Sulphites','Lupin','Molluscs'];
-      const ingredientProfiles = {"CHK001":"|","CHK002":"|","CHK005":"|","WNG001":"|","WNG002":"Gluten|Celery,Soybeans","TND001":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans","DON001":"Milk,Mustard,Soybeans|Celery,Gluten","DON002":"Gluten,Mustard,Soybeans|","DON003":"Gluten,Milk,Mustard,Soybeans|Celery","RIC001":"|","RIC003":"Eggs|","RIC004":"|","RIC005":"|","RIC006":"Crustaceans|Fish,Molluscs","FRS001":"|","FRS002":"|","FRS005":"Gluten|","FRS008":"Milk|","FRS009":"Gluten,Milk|","SD001":"Gluten,Milk|","SD002":"Gluten|","SD003":"Gluten,Milk|Eggs,Soybeans","SD004":"Gluten|","SD006":"Gluten,Milk|","SD007":"Gluten|","SD008":"Gluten,Sesame,Soybeans|","SD009":"Gluten,Soybeans|Sesame","SD010":"Gluten,Crustaceans,Sesame,Soybeans|","SD011":"Gluten,Milk|","SD012":"Gluten,Milk|","SD013":"Gluten|","BRD001":"Gluten,Milk|","BRD002":"Gluten|Milk,Soybeans","BRD003":"|","BRD004":"Eggs,Mustard|","BRD007":"Gluten|Milk,Mustard,Nuts,Sesame","BRD008":"Gluten|","BRD009":"Gluten|","DES002":"Milk,Soybeans|Nuts,Peanuts","DES003":"Soybeans|Nuts,Peanuts","DES004":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES005":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES010":"Gluten,Eggs,Milk|","NDL001":"Gluten,Soybeans,Sesame|Celery,Crustaceans,Eggs,Fish,Milk,Molluscs,Mustard,Nuts,Peanuts","KID001":"Gluten,Soybeans|Celery","KID002":"Gluten,Milk|","KID003":"Gluten,Milk|Eggs,Soybeans","KID004":"Gluten|","KID005":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans"};
+      const ingredientProfiles = {"CHK001":"|","CHK002":"|","CHK005":"|","WNG001":"|","WNG002":"Gluten|Milk,Soybeans,Celery,Mustard","TND001":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans","DON001":"Milk,Mustard,Soybeans|Celery,Gluten","DON002":"Gluten,Mustard,Soybeans|","DON003":"Gluten,Milk,Mustard,Soybeans|Celery","RIC001":"|","RIC003":"Eggs|","RIC004":"|","RIC005":"|","RIC006":"Crustaceans|Fish,Molluscs","FRS001":"|","FRS002":"|","FRS005":"Gluten|","FRS008":"Milk|","FRS009":"Gluten,Milk|","SD001":"Gluten,Milk|","SD002":"Gluten|","SD003":"Gluten,Milk|Eggs,Soybeans","SD004":"Gluten|","SD006":"Gluten,Milk|","SD007":"Gluten|","SD008":"Gluten,Sesame,Soybeans|","SD009":"Gluten,Soybeans|Sesame","SD010":"Gluten,Crustaceans,Sesame,Soybeans|","SD011":"Gluten,Milk|","SD012":"Gluten,Milk|","SD013":"Gluten|","BRD001":"Gluten,Milk|","BRD002":"Gluten|Milk,Soybeans","BRD003":"|","BRD004":"Eggs,Mustard|","BRD007":"Gluten|Milk,Mustard,Nuts,Sesame","BRD008":"Gluten|","BRD009":"Gluten|","DES002":"Milk,Soybeans|Nuts,Peanuts","DES003":"Soybeans|Nuts,Peanuts","DES004":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES005":"Gluten,Eggs,Milk,Soybeans|Nuts,Peanuts","DES010":"Gluten,Eggs,Milk|","NDL001":"Gluten,Soybeans,Sesame|Celery,Crustaceans,Eggs,Fish,Milk,Molluscs,Mustard,Nuts,Peanuts","KID001":"Gluten,Soybeans|Celery","KID002":"Gluten,Milk|","KID003":"Gluten,Milk|Eggs,Soybeans","KID004":"Gluten|","KID005":"Gluten|Celery,Eggs,Milk,Mustard,Soybeans"};
       // Owner-approved latest declarations, 20 November 2026; override only these products.
       const latestProfiles = {"BRD005":"|Eggs,Mustard","BRD006":"|Eggs,Mustard","BWL001":"Gluten,Mustard|Celery,Sulphites,Soybeans","BWL005":"Gluten,Milk,Mustard|Celery,Sulphites,Soybeans","BWL002":"Milk,Gluten|Mustard,Sesame","BWL004":"Gluten,Milk,Mustard,Soybeans|Celery,Sulphites,Sesame,Nuts,Peanuts","BWL003":"Milk,Gluten|Mustard,Sesame","PLT008":"Gluten,Milk,Mustard,Soybeans,Eggs|Celery,Sesame,Peanuts,Nuts,Sulphites,Fish","PLT004":"Gluten,Milk|Mustard,Soybeans,Eggs","PLT005":"Gluten,Milk|Mustard,Soybeans,Eggs","PLT006":"Gluten,Soybeans|Milk,Celery,Mustard,Eggs","BDL008":"Gluten,Milk,Mustard,Soybeans,Eggs|Celery,Sulphites,Sesame","FEA012":"Gluten,Milk,Mustard|Celery,Sulphites,Soybeans","SD014":"Gluten,Soybeans|Milk,Celery,Mustard,Eggs","PLT007":"Gluten,Soybeans|Milk,Celery,Mustard,Eggs","RIC001":"|","RIC007":"Milk,Mustard|Nuts,Peanuts,Gluten,Soybeans","RIC002":"Gluten,Soybeans,Milk,Mustard,Eggs|Celery,Sesame,Peanuts,Nuts","RIC003":"Eggs|Soybeans","RIC004":"|Soybeans","RIC005":"|Soybeans,Gluten","RIC006":"Crustaceans|Fish,Molluscs,Soybeans,Eggs"};
-      const flavourProfiles = {"Plain":"|","Garlic Parmesan":"Milk|","Sticky BBQ":"Sulphites|","Peri Peri":"|","Buffalo":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Honey Sriracha":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Smoky Cajun":"Gluten,Mustard,Soybeans|","Spicy Algerian":"Gluten,Eggs,Mustard|Celery,Milk,Soybeans,Sulphites","Mango Habanero":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Naga":"Milk,Mustard|Nuts,Peanuts","Volcano":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Spicy BBQ":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Seoul Fire":"Gluten,Soybeans|"};
+      const flavourProfiles = {"Plain":"|","Garlic Parmesan":"Milk|","Sticky BBQ":"Sulphites|","Peri Peri":"|","Buffalo":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Honey Sriracha":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Smoky Cajun":"Gluten,Mustard,Soybeans|","Spicy Algerian":"Gluten,Eggs,Mustard|Celery,Milk,Soybeans,Sulphites","Mango Habanero":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Naga":"Gluten,Milk,Mustard|Nuts,Peanuts","Volcano":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Spicy BBQ":"|Celery,Gluten,Eggs,Milk,Mustard,Soybeans,Sulphites","Seoul Fire":"Gluten,Soybeans|"};
       const dipProfiles = {"Real Mayo":"Eggs|","Garlic Mayo":"Eggs|Mustard","Tomato Ketchup":"|","Sweet Chilli":"|","Doner Hot Chilli":"|","Doner Honey":"|","House Naga Sauce":"Mustard|"};
       const drink = id => id.startsWith('DRK');
       const split = value => { const [contains='', traces=''] = value.split('|'); return { contains: contains ? contains.split(',') : [], traces: traces ? traces.split(',') : [] }; };
@@ -1651,6 +1660,7 @@
         BRD005:'Dip allergen profile depends on the chosen dip.',
         BRD006:'Dip allergen profile depends on the chosen dip.'
       };
+      const cards = new Map();
       body.innerHTML = HUNGRY_FOX_PRODUCTS.map(product => {
         const id = product.Product_ID;
         const inheritedId = inheritedBaseProfiles[id] || id;
@@ -1660,7 +1670,7 @@
         const notesForItem = [];
         if (latestProfiles[id] !== undefined) notesForItem.push('Latest restaurant-supplied declaration; optional breads, dips, flavours, toppings and sides may change the finished dish. Check selected options before ordering with an allergy.');
         else if (notes[id]) notesForItem.push(notes[id]);
-        if (latestProfiles[id] === undefined && (flavourChoice.has(id) || !!inheritedBaseProfiles[id])) notesForItem.push('Chicken flavour affects allergens. Flavours: '+Object.entries(flavourProfiles).map(([name,code]) => { const p=split(code); return name+' (contains: '+(p.contains.join(', ')||'none declared')+'; may contain: '+(p.traces.join(', ')||'none declared')+')'; }).join('; ')+'.');
+        if (latestProfiles[id] === undefined && (flavourChoice.has(id) || !!inheritedBaseProfiles[id])) notesForItem.push('Mr Naga sauce contains barley (gluten) and mustard and may contain peanuts and nuts. Chicken flavour affects allergens. Flavours: '+Object.entries(flavourProfiles).map(([name,code]) => { const p=split(code); return name+' (contains: '+(p.contains.join(', ')||'none declared')+'; may contain: '+(p.traces.join(', ')||'none declared')+')'; }).join('; ')+'.');
         if (latestProfiles[id] === undefined && (id.startsWith('DON') || ['FEA003','FEA006','FEA007'].includes(id))) notesForItem.push('Selected doner meat, naan/pitta and dip must all be checked together.');
         if (latestProfiles[id] === undefined && id.startsWith('FRS') && !['FRS001','FRS002','FRS005'].includes(id)) notesForItem.push('Loaded toppings, chicken, cheese, sauces and chosen fries/wedges can change the allergen profile.');
         if (id.startsWith('KID')) notesForItem.push('Kids meal also includes fries and selected sealed drink.');
@@ -1671,14 +1681,40 @@
         if (isVariable && (id.startsWith('FRS') || id.startsWith('FEA') || id.startsWith('BDL') || id.startsWith('PLT') || id.startsWith('BND') || id.startsWith('KID'))) notesForItem.push('Fries/wedges seasoning options: '+seasoningChoices.join(', ')+'. Selected seasoning must be checked for its own allergen declaration.');
         if (isVariable) notesForItem.push('VARIES BY SELECTION: table shows only the identified base ingredients, not every possible finished combination. Please contact us before ordering with an allergy.');
         else notesForItem.push('Ingredient declaration only; shared-kitchen cross-contact warning applies.');
+        const displayAllergen = name => ({Gluten:'Gluten-containing cereals',Soybeans:'Soya',Sulphites:'Sulphites',Eggs:'Egg'}[name] || name);
+        const containsText = profile.contains.map(displayAllergen).join(', ');
+        const tracesText = profile.traces.map(displayAllergen).join(', ');
+        cards.set(id, `<article class="rounded-xl border border-slate-700 bg-[#0a101d] p-4" data-allergen-item data-name="${esc(product.Product_Name.toLowerCase())}"><h4 class="font-bold text-white text-base">${esc(product.Product_Name)}</h4>${containsText ? `<p class="text-rose-200 text-sm mt-2"><strong>Contains:</strong> ${esc(containsText)}</p>` : '<p class="text-slate-300 text-sm mt-2">No confirmed ingredient declaration listed; contact us for details.</p>'}${tracesText ? `<p class="text-amber-200 text-sm mt-1"><strong>May contain:</strong> ${esc(tracesText)}</p>` : ''}<p class="text-xs text-slate-300 leading-relaxed mt-2">${esc(notesForItem.join(' '))}</p></article>`);
         return `<tr><td class="sticky left-0 bg-[#131b2e] py-2.5 px-3 font-semibold text-white">${esc(product.Product_Name)}</td>
           ${allergens.map(name => {
-            const status = profile.contains.includes(name) ? 'Contains' : profile.traces.includes(name) ? 'May contain' : (!base && !(componentProfiles[id] || []).length) ? 'Not confirmed' : 'Does not contain';
+            const status = profile.contains.includes(name) ? 'Contains' : profile.traces.includes(name) ? 'May contain' : 'Not confirmed';
             const colour = status === 'Contains' ? 'text-rose-300' : status === 'May contain' ? 'text-amber-300' : 'text-slate-400';
             return `<td class="py-2.5 px-2 ${colour} font-semibold">${status}</td>`;
           }).join('')}
           <td class="py-2.5 px-3 text-slate-300 min-w-[280px]">${esc(notesForItem.join(' '))}</td></tr>`;
       }).join('');
+      const list = document.getElementById('allergen-item-list');
+      if (list) {
+        const seen = new Set();
+        list.innerHTML = Object.entries(MENU_ITEM_ORDER).map(([category, ids]) => {
+          const items = ids.filter(id=>cards.has(id) && !seen.has(id)).map(id=>{seen.add(id);return cards.get(id);});
+          return items.length ? `<section data-allergen-category class="space-y-2"><h3 class="text-amber-300 font-bold text-lg mt-4">${esc(category)}</h3>${items.join('')}</section>` : '';
+        }).join('') + [...cards].filter(([id])=>!seen.has(id)).map(([,html])=>html).join('');
+      }
+    }
+
+    function filterAllergenItems() {
+      const query = document.getElementById('allergen-search').value.trim().toLowerCase();
+      let count = 0;
+      document.querySelectorAll('[data-allergen-item]').forEach(item => {
+        const show = item.dataset.name.includes(query);
+        item.classList.toggle('hidden', !show);
+        if (show) count++;
+      });
+      document.querySelectorAll('[data-allergen-category]').forEach(section => {
+        section.classList.toggle('hidden', !section.querySelector('[data-allergen-item]:not(.hidden)'));
+      });
+      document.getElementById('allergen-no-results').classList.toggle('hidden', count > 0);
     }
 
     // Render Menu
@@ -2890,6 +2926,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
       renderMenu();
       renderAllergenMatrix();
+      if (location.hash === '#allergen-section') openAllergenDetails();
       renderCart();
       const offerBanner = document.getElementById('website-offer-banner');
       if (offerBanner && offerBanner.dataset.active !== 'true') offerBanner.hidden = true;
