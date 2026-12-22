@@ -31,7 +31,7 @@ function basketOptions(id,variant){
  if(['KEB001','KEB002'].includes(id))return {options:[{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
 
  if(['FEA014','FEA015'].includes(id))return {options:[
-  {label:'Wings or Tenders',value:variant===1?'3 Baked Wings':variant===2?'3 Fried Wings':'2 Chicken Tenders'},
+  {label:'Wings or Tenders',value:variant===0?'2 Chicken Tenders':'3 Fried Wings'},
   {label:'Fries Seasoning',value:'Regular Salt'},
   {label:'Dip 1',value:'Garlic Mayo'},
   {label:'Drink 1',value:'Coke'}
@@ -69,6 +69,7 @@ function basketOptions(id,variant){
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
  if(/^(BGR00[1-4]|WRP00[1-3])$/.test(id)){
   const options=[{label:'Choose Your Sauce',value:'No Sauce'}];
+  if(['BGR001','WRP001'].includes(id))options.push({label:'Salad Inside',value:variant===1?'No Salad':'With Salad Inside'});
   if(['BGR003','WRP002'].includes(id))options.unshift({label:'Doner Type',value:'Mixed Doner'});
   if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'},{label:'Extra',value:'No Extras'});
   return {options,extra:0};
@@ -184,7 +185,7 @@ test('required or nested options cannot be omitted, and repeat platter sides wor
 
 test('bundle wings directly specify cooking type on the kitchen receipt at no extra charge',async()=>{
  for(const productId of ['FEA014','FEA015']){
-  for(const [variant,type] of [[1,'Baked'],[2,'Fried']]){
+  for(const [variant,type] of [[1,'Fried'],[2,'Fried']]){
    const options=basketOptions(productId,variant).options;
    const {result,form}=await checkoutBasket([{productId,quantity:1,options}]);
    assert.equal(result.status,200,productId);
@@ -196,6 +197,7 @@ test('bundle wings directly specify cooking type on the kitchen receipt at no ex
   const tenders=basketOptions(productId,0).options;
   const before=calls.length;
   const legacy=await checkoutBasket([{productId,quantity:1,options:wings.map(option=>option.label==='Wings or Tenders'?{...option,value:'3 Wings'}:option)}]);
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:wings.map(option=>option.label==='Wings or Tenders'?{...option,value:'3 Baked Wings'}:option)}])).result.status,400);
   assert.equal(legacy.result.status,400);
   assert.match(legacy.result.data.error,/could not be verified|remove and re-add/);
   const rejected=await checkoutBasket([{productId,quantity:1,options:[...tenders,{label:'Wings Type',value:'Baked'}]}]);
@@ -270,5 +272,27 @@ test('kebab and doner choices are required and mixed kebab choices work at check
    assert.equal((await checkoutBasket([{productId,quantity:1,options:options.map(o=>o.label==='Sheekh Kebab Type'?{...o,value}:o)}])).result.status,200);
   }
   assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!=='Sheekh Kebab Type')}])).result.status,400);
+ }
+});
+
+
+test('salad selection is required and free on make-your burger and wrap, and not another product',async()=>{
+ for(const productId of ['BGR001','WRP001']){
+  const sauce={label:'Choose Your Sauce',value:'No Sauce'};
+  for(const value of ['With Salad Inside','No Salad']){
+   const {result,form}=await checkoutBasket([{productId,quantity:1,options:[sauce,{label:'Salad Inside',value}]}]);
+   assert.equal(result.status,200);assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100));
+  }
+  for(const options of [[sauce],[sauce,{label:'Salad Inside',value:'Unknown'}]])assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400);
+ }
+ assert.equal((await checkoutBasket([{productId:'BGR004',quantity:1,options:[{label:'Choose Your Sauce',value:'No Sauce'},{label:'Salad Inside',value:'No Salad'}]}])).result.status,400);
+});
+test('all seven kids meals accept cheese loaded fries at exactly 99p extra',async()=>{
+ for(const productId of ids.filter(id=>id.startsWith('KID'))){
+  for(const [value,extra] of [['Fries (Small)',0],['Cheese Loaded Fries',99]]){
+   const options=[{label:'Meal Side 1',value},{label:'Meal Side 1 Seasoning',value:'Regular Salt'}];
+   const {result,form}=await checkoutBasket([{productId,quantity:1,options}]);
+   assert.equal(result.status,200,productId);assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100)+extra);
+  }
  }
 });

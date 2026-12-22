@@ -273,7 +273,7 @@
   <section class="relative bg-gradient-to-b from-[#0e172e] to-[#0b1326] border-b border-[#1e293b] py-10 px-4 sm:px-6">
     <div class="max-w-4xl mx-auto text-center space-y-4">
       <span class="inline-block bg-orange-500/10 border border-orange-500/30 text-orange-400 font-bold text-xs uppercase tracking-widest px-3.5 py-1 rounded-full">
-        Strictly Delivery Only Kitchen · Min Order £15
+        Strictly Delivery Only Kitchen · £4 Small-Order Charge Below £15
       </span>
       <div class="flex justify-center">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/60 bg-emerald-500/10 px-3 py-1 text-emerald-200 text-xs sm:text-sm font-bold uppercase tracking-wide" aria-label="100 percent Halal Certified Kitchen">
@@ -423,14 +423,14 @@
     <!-- Minimum £15 Order Status Bar -->
     <div class="bg-[#060e20] p-4 border-b border-slate-800 text-xs">
       <div class="flex justify-between items-center mb-1.5 font-bold">
-        <span class="text-slate-300">Minimum Order (£15.00)</span>
+        <span class="text-slate-300">£15 Food Subtotal — No Small-Order Charge</span>
         <span id="cart-min-status" class="text-amber-400">£15.00 away</span>
       </div>
       <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
         <div id="cart-min-bar" class="bg-orange-500 h-full transition-all duration-300" style="width: 0%;"></div>
       </div>
       <p id="cart-min-hint" class="text-[11px] text-slate-400 mt-2">
-        Add £15 or more to avoid the small-order charge.
+        Orders below £15 incur a £4 small-order charge. Orders of £15 or more do not.
       </p>
     </div>
 
@@ -1448,28 +1448,28 @@
     "Product_ID": "BGR001",
     "Product_Name": "Make Your Chicken Burger",
     "Price": 8.99,
-    "Description": "A crispy 120g battered chicken breast fillet in a toasted bun with iceberg lettuce, a melted cheese slice and your choice of sauce, including Spicy Mayo. Add an extra chicken fillet if you like.",
+    "Description": "A crispy 120g battered chicken breast fillet in a toasted bun with a melted cheese slice and your choice of sauce, including Spicy Mayo. Choose with or without iceberg lettuce inside. Add an extra chicken fillet if you like.",
     "Category": "BURGERS"
   },
   {
     "Product_ID": "BGR003",
     "Product_Name": "Classic Doner Burger",
     "Price": 7.99,
-    "Description": "Seasoned doner meat in a toasted bun with iceberg lettuce, melted cheese and your choice of sauce.",
+    "Description": "Seasoned doner meat in a toasted bun with lettuce, pickles, onions and your choice of sauce.",
     "Category": "BURGERS"
   },
   {
     "Product_ID": "WRP001",
     "Product_Name": "Make Your Chicken Wrap",
     "Price": 8.99,
-    "Description": "Crispy battered chicken breast strips in a soft tortilla with iceberg lettuce, melted cheese and your choice of sauce, including Spicy Mayo. Add extra crispy chicken strips if you like.",
+    "Description": "Crispy battered chicken breast strips in a soft tortilla with melted cheese and your choice of sauce, including Spicy Mayo. Choose with or without iceberg lettuce inside. Add extra crispy chicken strips if you like.",
     "Category": "WRAPS & ROLLS"
   },
   {
     "Product_ID": "WRP002",
     "Product_Name": "Doner Wrap",
     "Price": 7.99,
-    "Description": "Seasoned doner meat in a soft tortilla with iceberg lettuce, melted cheese and your choice of sauce.",
+    "Description": "Seasoned doner meat in a soft tortilla with lettuce, pickles, onions and your choice of sauce.",
     "Category": "WRAPS & ROLLS"
   },
   {
@@ -1547,14 +1547,14 @@
     "Product_Name": "Crispy Chicken Burger Bundle",
     "Category": "Meals for One",
     "Price": 10.99,
-    "Description": "A crispy chicken burger with your choice of 3 baked wings, 3 fried wings or 2 chicken tenders, small fries, a small dip and a drink."
+    "Description": "A crispy chicken burger with your choice of 3 fried wings or 2 chicken tenders, small fries, a small dip and a drink."
   },
   {
     "Product_ID": "FEA015",
     "Product_Name": "Crispy Chicken Wrap Bundle",
     "Category": "Meals for One",
     "Price": 10.49,
-    "Description": "A crispy chicken wrap with your choice of 3 baked wings, 3 fried wings or 2 chicken tenders, small fries, a small dip and a drink."
+    "Description": "A crispy chicken wrap with your choice of 3 fried wings or 2 chicken tenders, small fries, a small dip and a drink."
   },
   {
     "Product_ID": "FRS010",
@@ -1774,7 +1774,7 @@
     function mealSideFields(id) {
       const kids = id.startsWith('KID');
       const separate = ['BDL008','BWL001','BWL005'].includes(id);
-      const choices = kids ? [['Fries (Small)',0]] : SIDE_CHOICES;
+      const choices = kids ? [['Fries (Small)',0],['Cheese Loaded Fries',0.99]] : SIDE_CHOICES;
       const placeholder = kids ? '' : '<option value="" data-price="0">Choose one side</option>';
       return `<div class="space-y-1"><label class="block text-xs font-bold text-slate-200" for="meal-side-choice">Choose Meal Side</label><select id="meal-side-choice" class="w-full bg-[#0b1326] border border-slate-700 rounded-lg p-2.5 text-xs text-white" onchange="updateModalPrice()">${placeholder}${choices.map(([name,price])=>`<option value="${name}" data-price="${price}">${name}${price?' (+'+formatGBP(price)+')':' (Included)'}</option>`).join('')}</select>${kids ? renderSelect('Side Seasoning','meal-side-seasoning',SEASONING_OPTIONS) : separate ? '' :
         `<div id="included-side-seasoning" hidden>${pricedChoice('Meal Side 1 Seasoning', SEASONING_PRICES, 'Choose seasoning')}</div>`}</div>`;
@@ -1849,7 +1849,7 @@
       const extraField = (name, pence, label) =>
         `<label class="block"><input type="checkbox" data-menu-option="${label}" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`;
       if (CRISPY_BUNDLES.has(id)) {
-        return select('Wings or Tenders', {'3 Baked Wings':0,'3 Fried Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') + seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
+        return select('Wings or Tenders', {'3 Fried Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') + seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
       }
       if (LOADED_SIDES.has(id)) {
         return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras</legend>' +
@@ -1857,9 +1857,10 @@
       }
       let fields = ['BGR003','WRP002'].includes(id) ? select('Doner Type', Object.fromEntries(DONER_TYPE_OPTIONS.map(name => [name,0])), 'Choose doner meat') : id === 'WRP003' ? select('Sheekh Kebab Type', Object.fromEntries(SHEEKH_KEBAB_OPTIONS.map(name => [name,0])), 'Choose chicken, meat or mixed') : '';
       fields += select('Choose Your Sauce', NEW_MENU_OPTIONS.sauce, 'Choose one sauce');
+      if (['BGR001','WRP001'].includes(id)) fields += select('Salad Inside', {'With Salad Inside':0,'No Salad':0}, 'Choose salad preference');
       if (['BGR003','WRP002'].includes(id)) return fields + mealUpgradeFields(id);
       fields += mealUpgradeFields(id);
-      fields += `<fieldset class="space-y-2"><legend>${id === 'BGR004' ? 'Choose Wrap Extras' : 'Want Any Extras?'}</legend><label class="block"><input type="checkbox" id="new-menu-no-extras"${id === 'WRP003' ? ' data-menu-option="Extra" data-pence="0" value="No Extras"' : ' checked'}> No Extras</label>` +
+      fields += `<fieldset class="space-y-2"><legend>${id === 'BGR004' ? 'Choose Strip Burger Extras' : 'Want Any Extras?'}</legend><label class="block"><input type="checkbox" id="new-menu-no-extras"${id === 'WRP003' ? ' data-menu-option="Extra" data-pence="0" value="No Extras"' : ' checked'}> No Extras</label>` +
         Object.entries(NEW_MENU_OPTIONS.extra)
           .filter(([name]) => id === 'WRP003' ? !['Extra Chicken Fillet','Extra Crispy Chicken Strips'].includes(name) : name !== (id.startsWith('BGR') && id !== 'BGR004' ? 'Extra Crispy Chicken Strips' : 'Extra Chicken Fillet'))
           .map(([name,pence]) => extraField(name,pence,'Extra')).join('') + '</fieldset>';
