@@ -359,6 +359,11 @@
           <span class="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-rose-200">Contains</span><span class="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-amber-200">May contain</span><span class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-slate-300">Not confirmed</span><span class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-slate-300">14 regulated allergens listed</span>
         </div>
         <div class="mb-4">
+          <button type="button" onclick="downloadAllergenReference(this)" class="rounded-xl border border-amber-500/60 px-4 py-3 font-bold text-amber-200">Download allergen reference (PDF)</button>
+          <p class="text-slate-300 text-xs mt-2">94 food items. Drinks and temporary Volcano items are not included. Where details are not confirmed, contact us before ordering.</p>
+          <p id="allergen-download-status" role="status" class="text-slate-300 text-xs mt-2"></p>
+        </div>
+        <div class="mb-4">
           <label for="allergen-search" class="block text-sm font-bold text-white mb-2">Find a menu item</label>
           <input id="allergen-search" type="search" placeholder="Search by item name" oninput="filterAllergenItems()" class="w-full rounded-xl border border-slate-600 bg-[#0a101d] px-4 py-3 text-sm text-white" />
         </div>
@@ -1713,6 +1718,30 @@
           return items.length ? `<section data-allergen-category class="space-y-2"><h3 class="text-amber-300 font-bold text-lg mt-4">${esc(category)}</h3>${items.join('')}</section>` : '';
         }).join('') + [...cards].filter(([id])=>!seen.has(id)).map(([,html])=>html).join('');
       }
+    }
+
+    async function downloadAllergenReference(button) {
+      const status = document.getElementById('allergen-download-status');
+      button.disabled = true;
+      status.textContent = 'Preparing PDF…';
+      try {
+        const response = await fetch('/allergen-reference-pdf.txt', {cache:'no-cache'});
+        if (!response.ok) throw new Error('Download unavailable');
+        const raw = (await response.text()).trim();
+        if (!raw.startsWith('JVBERi0')) throw new Error('Invalid PDF');
+        const bytes = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'The Hungry Fox - Allergen Reference.pdf';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+        status.textContent = 'PDF ready.';
+      } catch (error) {
+        status.textContent = 'PDF unavailable. Please use the allergen list on this page or contact us.';
+      } finally { button.disabled = false; }
     }
 
     function filterAllergenItems() {
