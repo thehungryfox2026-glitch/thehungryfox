@@ -59,6 +59,7 @@ function serverOptionPricePence(productId,option){
  const custom=/^(BGR00[1-4]|WRP00[1-3])$/.test(productId);
  const lookup=(group)=>Object.hasOwn(group,value)?group[value]:null;
  if(label==="Choose Your Sauce")return custom?(value==="Sriracha"?0:lookup(CUSTOM_MENU_OPTIONS.sauce)):null;
+ if(label==="Salad Inside")return ["BGR001","WRP001"].includes(productId)&&["With Salad Inside","No Salad"].includes(value)?0:null;
  if(label==="Extra"){
   const wrapExtras=productId.startsWith("WRP")||productId==="BGR004";
   if(!custom||["BGR003","WRP002"].includes(productId)||
@@ -72,7 +73,7 @@ function serverOptionPricePence(productId,option){
  if(label==="Doner Drink")return DONER_ITEMS.has(productId)?lookup(DONER_DRINK_PRICES):null;
  if((DONER_ITEMS.has(productId)||["BWL004","BWL005"].includes(productId))&&label==="Doner Spice")return ["Mild","Chilli and Honey","Hot Naga","MILD","CHILLI & HONEY","NAGA"].includes(value)?0:null;
  if(productId==="FEA009"&&label==="Drizzle"&&value==="Garlic Parmesan (Classic)")return 50;
- if(label==="Wings or Tenders")return CRISPY_BUNDLES.has(productId)&&["3 Baked Wings","3 Fried Wings","2 Chicken Tenders"].includes(value)?0:null;
+ if(label==="Wings or Tenders")return CRISPY_BUNDLES.has(productId)&&["3 Fried Wings","2 Chicken Tenders"].includes(value)?0:null;
  if(label==="Fries Seasoning")return CRISPY_BUNDLES.has(productId)||LOADED_SIDES.has(productId)?lookup(SEASONING_PRICES):null;
  if(label==="Loaded Extra")return ["FRS010","FRS011"].includes(productId)?lookup(LOADED_EXTRAS):null;
  if(/^Extra Dip [123]$/.test(label))return ["BGR001","WRP001","WRP003"].includes(productId)||STANDALONE_PAID_DIP_ITEMS.has(productId)?lookup(CUSTOM_MENU_OPTIONS.dip):null;
@@ -87,7 +88,7 @@ function serverOptionPricePence(productId,option){
   const separate=["BDL008","BWL001","BWL005"].includes(productId);
   if(sideMatch[1]!=="1"||!(productId.startsWith("KID")||separate||["FEA001","FEA002","FEA005"].includes(productId)))return null;
   if(sideMatch[2])return separate?null:productId.startsWith("KID")?(FRIES_SEASONINGS.has(value)?0:null):lookup(SEASONING_PRICES);
-  const prices=productId.startsWith("KID")?{"Fries (Small)":0}:{"Fries":0,"Wedges":49,"Cheese Loaded Fries":99,"Cheese Loaded Wedges":149};
+  const prices=productId.startsWith("KID")?{"Fries (Small)":0,"Cheese Loaded Fries":99}:{"Fries":0,"Wedges":49,"Cheese Loaded Fries":99,"Cheese Loaded Wedges":149};
   return Object.prototype.hasOwnProperty.call(prices,value)?prices[value]:null;
  }
  const fixed={
@@ -173,9 +174,10 @@ function validNewMenuItemOptions(id,options){
  if(custom){
   const allowed=["Choose Your Sauce","Extra","Sheekh Kebab Type","Meal Upgrade","Meal Fries Seasoning","Meal Drink"];
   if(["BGR001","WRP001","WRP003"].includes(id))allowed.push("Extra Dip 1","Extra Dip 2","Extra Dip 3");
+   if(["BGR001","WRP001"].includes(id))allowed.push("Salad Inside");
   if(["BGR003","WRP002"].includes(id))allowed.push("Doner Type");
   const extras=options.filter(option=>option?.label==="Extra").map(option=>option.value);
-  if(count("Choose Your Sauce")!==1||count("Sheekh Kebab Type")!==(id==="WRP003"?1:0)||
+  if(count("Choose Your Sauce")!==1||count("Salad Inside")!==(["BGR001","WRP001"].includes(id)?1:0)||count("Sheekh Kebab Type")!==(id==="WRP003"?1:0)||
      [1,2,3].some(n=>count("Extra Dip "+n)>1)||extras.length>4||
      new Set(extras).size!==extras.length||labels.some(label=>!allowed.includes(label)))return false;
   if(id==="WRP003"&&(!extras.length||extras.includes("No Extras")&&extras.length!==1))return false;
