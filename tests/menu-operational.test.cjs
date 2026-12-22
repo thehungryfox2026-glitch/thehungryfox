@@ -20,7 +20,7 @@ test('every visible menu product appears once and matches checkout pricing',()=>
  const catalog=new Map(products.map(p=>[p.id,p]));
  assert.equal(new Set(categories).size,categories.length);
  assert.equal(categories.length,10);
- assert.equal(visibleIds.length,115);
+ assert.equal(visibleIds.length,116);
  assert.deepEqual(new Set(visibleIds),new Set(products.map(item=>item.id)));
  assert.equal(new Set(visibleIds).size,visibleIds.length);
  assert.equal(catalog.size,products.length);
@@ -65,4 +65,14 @@ test('retired chocolate fudge mochi is not sold or offered as an add-on',()=>{
  const serverMenu=JSON.parse(worker.match(/^const MENU=(\{.+\});$/m)[1]);
  assert.ok(!products.some(item=>/mochi/i.test(item.name)));
  assert.ok(!Object.values(serverMenu).some(([name])=>/mochi/i.test(name)));
+});
+
+
+test('Chocolate Fudge Brownie is a standalone dessert and a checkout-priced dessert option',()=>{
+ const product=products.find(item=>item.id==='DES010');
+ assert.deepEqual(product,{id:'DES010',name:"Ben & Jerry's Chocolate Fudge Brownie (465ml)",category:'Desserts',price:6.49});
+ assert.ok(constant('MENU_ITEM_ORDER')['🍰 Desserts'].includes('DES010'));
+ const menu=JSON.parse(worker.match(/^const MENU=(\{.+\});$/m)[1]);
+ assert.deepEqual(menu.DES010,[product.name,product.price]);
+ assert.ok(html.includes(".filter(product => product.Category === 'Desserts')"));
 });
