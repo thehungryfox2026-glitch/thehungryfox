@@ -972,7 +972,7 @@
     "Product_Name": "Mega Family Platter",
     "Category": "Fox's Bowls & Platters",
     "Price": 46.99,
-    "Description": "Two whole baked chickens (two flavours), 12 baked or fried wings (two flavours), 6 fries (three seasonings, two portions each), 6 dips and 2 bottled drinks."
+    "Description": "Two whole baked chickens (two flavours), 12 baked wings (two flavours), 6 fries (three seasonings, two portions each), 6 dips and 2 bottled drinks."
   },
   {
     "Product_ID": "PLT009",
@@ -1196,7 +1196,7 @@
     "Product_Name": "Prawn Gyoza (3 Pcs)",
     "Category": "Premium Sides",
     "Price": 1.99,
-    "Description": "Three pieces of pan-fried prawn gyoza. Includes 1 free dip."
+    "Description": "Three pieces of air-fried prawn gyoza. Includes 1 free dip."
   },
   {
     "Product_ID": "SD011",
@@ -2046,7 +2046,9 @@
       }
 
       // 2. Wing cooking type
-      if (['FEA004', 'FEA009', 'BDL008', 'PLT001', 'PLT008', 'PLT009', 'BDL001', 'BDL002', 'BDL005', 'BDL006', 'BDL007', 'KID006'].includes(id)) {
+      if (id === 'PLT008') {
+        html += '<input type="hidden" id="sel-wing_cooking" value="12 Baked Wings">';
+      } else if (['FEA004', 'FEA009', 'BDL008', 'PLT001', 'PLT009', 'BDL001', 'BDL002', 'BDL005', 'BDL006', 'BDL007', 'KID006'].includes(id)) {
         const count = WING_PORTION_COUNTS[id];
         html += renderSelect(count ? 'Choose '+count+' Wings Type' : 'Wing Cooking Type', 'wing_cooking',
           count ? WING_COOKING_OPTIONS.map(type => count+' '+type+' Wings') : WING_COOKING_OPTIONS);
