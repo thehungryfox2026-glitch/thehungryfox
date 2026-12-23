@@ -1928,7 +1928,7 @@
         return select('Wings or Tenders', {'3 Fried Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') + seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
       }
       if (LOADED_SIDES.has(id)) {
-        return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras</legend>' +
+        return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras (required — select one or both)</legend>' +
           Object.entries(LOADED_EXTRAS).map(([name,pence]) => extraField(name,pence,'Loaded Extra')).join('') + '</fieldset>');
       }
       let fields = ['BGR003','WRP002'].includes(id) ? select('Doner Type', Object.fromEntries(DONER_TYPE_OPTIONS.map(name => [name,0])), 'Choose doner meat') : id === 'WRP003' ? select('Sheekh Kebab Type', Object.fromEntries(SHEEKH_KEBAB_OPTIONS.map(name => [name,0])), 'Choose chicken, meat or mixed') : '';
@@ -1953,6 +1953,10 @@
       if (requireChoices && state.activeItem.product.Product_ID === 'WRP003' &&
           !document.querySelector('#modal-options-container [data-menu-option="Extra"]:checked')) {
         throw Error('Please choose your extras or select No Extras.');
+      }
+      if (requireChoices && ['FRS010','FRS011'].includes(state.activeItem.product.Product_ID) &&
+          !document.querySelector('#modal-options-container [data-menu-option="Loaded Extra"]:checked')) {
+        throw Error('Please choose cheese sauce, chicken tenders, or both.');
       }
       for (const field of document.querySelectorAll('#modal-options-container [data-menu-option]')) {
         const label = field.dataset.menuOption;
