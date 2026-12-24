@@ -24,7 +24,7 @@ test('search-readable menu is in sync with the ordering catalogue',()=>{
   assert.ok(!/<form\b|<button\b|fetch\(|checkout\.stripe|workers\.dev/i.test(menu),'Readable menu must not perform transactions');
 });
 test('restaurant schema matches displayed approved kitchen hours and links to readable menu',()=>{
-  const json=JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const json=JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])[0];
   assert.equal(json['@type'],'Restaurant');
   assert.equal(json.name,'The Hungry Fox');
   assert.equal(json.hasMenu,'https://thehungryfox.co.uk/menu.html');
