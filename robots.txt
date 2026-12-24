@@ -1,0 +1,17 @@
+# Public pages are available for search and query-time AI retrieval.
+# General preference: no AI model training. Google-Extended is an
+# owner-approved exception to preserve standalone Gemini grounding.
+User-agent: *
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://thehungryfox.co.uk/sitemap.xml
