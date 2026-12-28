@@ -40,8 +40,10 @@ function basketOptions(id,variant){
  ],extra:0};
  if(['FRS010','FRS011','FRS012'].includes(id)){
   const options=[{label:'Fries Seasoning',value:'Regular Salt'}];
-  if(variant&&id!=='FRS012')options.push({label:'Loaded Extra',value:'Cheese Sauce'},{label:'Loaded Extra',value:'2 Chicken Tenders'});
-  return {options,extra:options.length===3?300:0};
+  if(id==='FRS012')return {options,extra:0};
+  if(variant!==1)options.push({label:'Loaded Extra',value:'Cheese Sauce'});
+  if(variant!==0)options.push({label:'Loaded Extra',value:'2 Chicken Tenders'});
+  return {options,extra:variant===0?100:variant===1?200:300};
  }
  if(['BDL002','BDL004','BDL005','BDL006','BND004','PLT002'].includes(id)){
   const options=[{label:'Seasoning 1',value:'Regular Salt'},{label:'Seasoning 2',value:'Cajun Dust'}];
@@ -69,11 +71,13 @@ function basketOptions(id,variant){
  ],extra:129+(variant===2?249:variant===1?100:0)};
  if(id==='SD016')return {options:[{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
  if(id==='RIC008')return {options:[{label:'Fried Rice Choice',value:'Egg'}],extra:0};
+ if(id==='RIC002')return {options:[{label:'Chicken Portion',value:['Quarter Baked Chicken','6 Baked Wings','Chicken Fillet'][variant]}],extra:0};
+ if(id==='BRD010')return {options:[],extra:0};
  if(/^(BGR00[1-4]|WRP00[1-3])$/.test(id)){
   const options=[{label:'Choose Your Sauce',value:'No Sauce'}];
   if(['BGR001','WRP001'].includes(id))options.push({label:'Salad Inside',value:variant===1?'No Salad':'With Salad Inside'});
   if(['BGR003','WRP002'].includes(id))options.unshift({label:'Doner Type',value:'Mixed Doner'});
-  if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'},{label:'Extra',value:'No Extras'});
+  if(id==='WRP003')options.push({label:'Sheekh Kebab Type',value:'Chicken Sheekh'});
   return {options,extra:0};
  }
  if(mealItems.has(id)){
@@ -134,7 +138,7 @@ test('invalid paid options fail before Stripe is contacted',async()=>{
 
 test('the chicken rice bowl uses a single £8.49 item at checkout',async()=>{
  for(const productId of ['RIC002']){
-  const {result,form}=await checkoutBasket([{productId,quantity:1,options:[]}]);
+  const {result,form}=await checkoutBasket([{productId,quantity:1,options:[{label:'Chicken Portion',value:'Chicken Fillet'}]}]);
   assert.equal(result.status,200,productId);
   assert.equal(form.get('line_items[0][price_data][unit_amount]'),'849');
   assert.equal(form.get('line_items[0][quantity]'),'1');
@@ -335,4 +339,40 @@ test('old crispy-bundle baskets without both required choices must be reselected
   assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400);
  }
  assert.equal(calls.length,before);
+});
+
+test('all four rice bowl portions work and missing/invalid/duplicate portions fail before payment',async()=>{
+ for(const value of ['Quarter Baked Chicken','6 Baked Wings','4 Fried Tenders','Chicken Fillet']){
+  const {result,form}=await checkoutBasket([{productId:'RIC002',quantity:1,options:[{label:'Chicken Portion',value}]}]);
+  assert.equal(result.status,200,value);assert.equal(form.get('line_items[0][price_data][unit_amount]'),'849');
+ }
+ const before=calls.length;
+ for(const options of [[],[{label:'Chicken Portion',value:'Unknown'}],[{label:'Chicken Portion',value:'Chicken Fillet'},{label:'Chicken Portion',value:'6 Baked Wings'}]]){
+  assert.equal((await checkoutBasket([{productId:'RIC002',quantity:1,options}])).result.status,400);
+ }
+ assert.equal(calls.length,before);
+});
+test('loaded fries/wedges require one or both valid extras at checkout; shawarma stays unchanged',async()=>{
+ const season={label:'Fries Seasoning',value:'Regular Salt'},cheese={label:'Loaded Extra',value:'Cheese Sauce'},tenders={label:'Loaded Extra',value:'2 Chicken Tenders'};
+ for(const productId of ['FRS010','FRS011']){
+  for(const [extras,price] of [[[cheese],100],[[tenders],200],[[cheese,tenders],300]]){
+   const {result,form}=await checkoutBasket([{productId,quantity:1,options:[season,...extras]}]);
+   assert.equal(result.status,200,productId);assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100)+price);
+  }
+  const before=calls.length;
+  for(const options of [[season],[season,cheese,cheese],[season,{label:'Loaded Extra',value:'Invalid'}],[cheese]]){
+   assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400);
+  }
+  assert.equal(calls.length,before);
+ }
+ assert.equal((await checkoutBasket([{productId:'FRS012',quantity:1,options:[season]}])).result.status,200);
+ assert.equal((await checkoutBasket([{productId:'FRS012',quantity:1,options:[season,cheese]}])).result.status,400);
+});
+test('paratha roll retains required meat/sauce, meal and dip choices without extras',async()=>{
+ const choices=[{label:'Choose Your Sauce',value:'Burger Sauce'},{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'}];
+ for(const [options,price] of [[choices,579],[[...choices,{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'},{label:'Meal Fries Seasoning',value:'Cajun Dust'},{label:'Meal Drink',value:'Coke'},{label:'Extra Dip 1',value:'Garlic Mayo'}],858]]){
+  const {result,form}=await checkoutBasket([{productId:'WRP003',quantity:1,options}]);
+  assert.equal(result.status,200);assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),price);
+ }
+ for(const value of ['No Extras','Extra Cheese Slice','Hash Brown (1 Pcs)'])assert.equal((await checkoutBasket([{productId:'WRP003',quantity:1,options:[...choices,{label:'Extra',value}]}])).result.status,400);
 });
