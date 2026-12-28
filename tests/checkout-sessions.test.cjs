@@ -392,3 +392,19 @@ test('Chicken Salad accepts exactly one free sauce at checkout and rejects inval
  }
  assert.equal(calls.length,before);
 });
+
+
+test('temporarily unavailable Smoky Cajun sauce is rejected before payment; Cajun Dust stays available',async()=>{
+ const before=calls.length;
+ for(const [productId,label] of [['CHK001','Flavour 1'],['BDL002','Flavour 2'],['RIC002','Chicken Flavour'],['FEA009','Drizzle'],['BDL002','Chicken 1 Flavour']]){
+  const options=basketOptions(productId,0).options.filter(o=>o.label!==label);
+  options.push({label,value:'Smoky Cajun (Mild)'});
+  const {result}=await checkoutBasket([{productId,quantity:1,options}]);
+  assert.equal(result.status,400,productId+' '+label);
+  assert.match(result.data.error,/Smoky Cajun sauce is currently out of stock/);
+  assert.equal(calls.length,before);
+ }
+ const {result}=await checkoutBasket([{productId:'BDL002',quantity:1,options:basketOptions('BDL002',0).options}]);
+ assert.equal(result.status,200);
+ assert.equal(calls.length,before+1);
+});
