@@ -58,8 +58,8 @@ function serverOptionPricePence(productId,option){
  const money=(n)=>Math.round(n*100);
  const custom=/^(BGR00[1-4]|WRP00[1-3])$/.test(productId);
  const lookup=(group)=>Object.hasOwn(group,value)?group[value]:null;
- if(label==="Choose Your Sauce")return custom?(value==="Sriracha"?0:lookup(CUSTOM_MENU_OPTIONS.sauce)):null;
- if(label==="Salad Inside")return ["BGR001","WRP001"].includes(productId)&&["With Salad Inside","No Salad"].includes(value)?0:null;
+ if(label==="Choose Your Sauce")return CRISPY_BUNDLES.has(productId)?lookup({"No Sauce":0,"Plain Mayo":0,"Burger Sauce":0,"BBQ":0,"Tomato Ketchup":0,"Sweet Chilli":0,"Hot Chilli":0,"Spicy Mayo":0,"Naga":30}):custom?(value==="Sriracha"?0:lookup(CUSTOM_MENU_OPTIONS.sauce)):null;
+ if(label==="Salad Inside")return (CRISPY_BUNDLES.has(productId)||["BGR001","WRP001"].includes(productId))&&["With Salad Inside","No Salad"].includes(value)?0:null;
  if(label==="Extra"){
   const wrapExtras=productId.startsWith("WRP")||productId==="BGR004";
   if(!custom||["BGR003","WRP002"].includes(productId)||
@@ -145,7 +145,7 @@ function validNewMenuItemOptions(id,options){
  if(["BDL009","KEB001","KEB002"].includes(id)){const expected=id==="BDL009"?FEAST_LABELS:Object.keys(NEW_KEBAB_OPTION_PRICES);return options.length===expected.length&&expected.every(label=>options.filter(o=>o?.label===label).length===1)&&options.every(o=>Number.isInteger(newFeastOptionPrice(id,o.label,o.value)));}
  const labels=options.map(option=>option?.label);
  if(CRISPY_BUNDLES.has(id)){
-  const expected=["Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"];
+  const expected=labels.includes("Choose Your Sauce")||labels.includes("Salad Inside")?["Choose Your Sauce","Salad Inside","Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"]:["Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"];
   return options.length===expected.length&&expected.every(label=>labels.includes(label))&&INCLUDED_DIP_CHOICES.has(options.find(option=>option.label==="Dip 1")?.value);
  }
  if(LOADED_SIDES.has(id)){
