@@ -327,3 +327,12 @@ test('crispy chicken bundles require a valid sauce and salad and retain existing
   assert.equal(calls.length,before);
  }
 });
+
+test('old crispy-bundle baskets without both required choices must be reselected',async()=>{
+ const before=calls.length;
+ for(const productId of ['FEA014','FEA015']){
+  const options=basketOptions(productId,0).options.filter(o=>!['Choose Your Sauce','Salad Inside'].includes(o.label));
+  assert.equal((await checkoutBasket([{productId,quantity:1,options}])).result.status,400);
+ }
+ assert.equal(calls.length,before);
+});
