@@ -31,6 +31,8 @@ function basketOptions(id,variant){
  if(['KEB001','KEB002'].includes(id))return {options:[{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Dip 1',value:'Garlic Mayo'}],extra:0};
 
  if(['FEA014','FEA015'].includes(id))return {options:[
+  {label:'Choose Your Sauce',value:'Burger Sauce'},
+  {label:'Salad Inside',value:variant===1?'No Salad':'With Salad Inside'},
   {label:'Wings or Tenders',value:variant===0?'2 Chicken Tenders':'3 Fried Wings'},
   {label:'Fries Seasoning',value:'Regular Salt'},
   {label:'Dip 1',value:'Garlic Mayo'},
@@ -303,5 +305,25 @@ test('all seven kids meals accept cheese loaded fries at exactly 99p extra',asyn
    const {result,form}=await checkoutBasket([{productId,quantity:1,options}]);
    assert.equal(result.status,200,productId);assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100)+extra);
   }
+ }
+});
+
+test('crispy chicken bundles require a valid sauce and salad and retain existing price calculations',async()=>{
+ for(const productId of ['FEA014','FEA015']){
+  const options=basketOptions(productId,1).options;
+  const {result,form}=await checkoutBasket([{productId,quantity:1,options:options.map(o=>o.label==='Choose Your Sauce'?{...o,value:'Naga'}:o)}]);
+  assert.equal(result.status,200);
+  assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),Math.round(MENU[productId][1]*100)+30);
+  const receipt=Array.from(form).filter(([key])=>key.includes('[metadata][receipt_option_')).map(([,value])=>value).join(' ');
+  assert.match(receipt,/Choose Your Sauce: Naga/);
+  assert.match(receipt,/Salad Inside: No Salad/);
+  const before=calls.length;
+  for(const label of ['Choose Your Sauce','Salad Inside']){
+   assert.equal((await checkoutBasket([{productId,quantity:1,options:options.filter(o=>o.label!==label)}])).result.status,400);
+   assert.equal((await checkoutBasket([{productId,quantity:1,options:[...options,options.find(o=>o.label===label)]}])).result.status,400);
+  }
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:options.map(o=>o.label==='Salad Inside'?{...o,value:'Separate salad'}:o)}])).result.status,400);
+  assert.equal((await checkoutBasket([{productId,quantity:1,options:options.map(o=>o.label==='Choose Your Sauce'?{...o,value:'Invalid sauce'}:o)}])).result.status,400);
+  assert.equal(calls.length,before);
  }
 });

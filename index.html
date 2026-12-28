@@ -1964,7 +1964,10 @@
       const extraField = (name, pence, label) =>
         `<label class="block"><input type="checkbox" data-menu-option="${label}" data-pence="${pence}" value="${esc(name)}"> ${esc(name)} (+${formatGBP(pence / 100)})</label>`;
       if (CRISPY_BUNDLES.has(id)) {
-        return select('Wings or Tenders', {'3 Fried Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') + seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
+        const bundleSauces = {'No Sauce':0,'Plain Mayo':0,'Burger Sauce':0,'BBQ':0,'Tomato Ketchup':0,'Sweet Chilli':0,'Hot Chilli':0,'Spicy Mayo':0,'Naga':30};
+        return select('Choose Your Sauce', bundleSauces, 'Choose one sauce') +
+          select('Salad Inside', {'With Salad Inside':0,'No Salad':0}, 'Choose salad preference') +
+          select('Wings or Tenders', {'3 Fried Wings':0,'2 Chicken Tenders':0}, 'Choose wings or tenders') + seasoning() + select('Dip 1', Object.fromEntries(DIP_OPTIONS.map(name => [name,0]))) + select('Drink 1', drinks);
       }
       if (LOADED_SIDES.has(id)) {
         return seasoning() + (id === 'FRS012' ? '' : '<fieldset class="space-y-2"><legend>Choose your loaded extras (required — select one or both)</legend>' +
