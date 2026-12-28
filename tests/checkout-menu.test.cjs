@@ -36,7 +36,7 @@ for(const [name,label] of [['BREAD_OPTIONS','Bread Choice'],['BUNDLE_SIDES','Bun
   for(const option of array(name)){
    const value=typeof option==='string'?option:option.name;
    const expected=typeof option==='string'?0:Math.round(option.price*100);
-   assert.equal(serverOptionPricePence(name==='BOTTLED_DRINKS'?'PLT008':name==='BUNDLE_SIDES'?'BDL002':'FEA005',{label,value}),expected,value);
+   assert.equal(serverOptionPricePence(name==='BOTTLED_DRINKS'?'PLT008':name==='BUNDLE_SIDES'?'BDL002':name==='BREAD_OPTIONS'&&value==='Plain Paratha'?'FEA003':'FEA005',{label,value}),expected,value);
   }
  });
 }
@@ -157,17 +157,18 @@ test('new portions, rice, side and roll prices match the website choices',()=>{
   assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value}),price,value);
  }
  assert.equal(serverOptionPricePence('FEA003',{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'}),119);
- for(const [value,price] of Object.entries({'No Extras':0,'Extra Cheese Slice':79,'Hash Brown (1 Pcs)':99,'Extra Chicken Fillet':null,'Extra Crispy Chicken Strips':null})){
+ for(const [value,price] of Object.entries({'No Extras':null,'Extra Cheese Slice':null,'Hash Brown (1 Pcs)':null,'Extra Chicken Fillet':null,'Extra Crispy Chicken Strips':null})){
   assert.equal(serverOptionPricePence('WRP003',{label:'Extra',value}),price,value);
  }
- assert.equal(serverOptionPricePence('WRP003',{label:'Choose Your Sauce',value:'Hot Honey Sriracha'}),0);
+ assert.equal(serverOptionPricePence('WRP003',{label:'Choose Your Sauce',value:'Burger Sauce'}),0);
+ assert.equal(serverOptionPricePence('WRP003',{label:'Choose Your Sauce',value:'Hot Honey Sriracha'}),null);
  for(const dip of ['Plain Mayo','Garlic Mayo','BBQ','Tomato Ketchup','Peri Mayo','Spicy Mayo','Sweet Chilli','Hot Chilli']){
   assert.equal(serverOptionPricePence('WRP003',{label:'Extra Dip 1',value:dip}),30);
  }
 });
 
 test('all three doners apply the customer menu add-on and drink charges',()=>{
- const adds={'No Add-on':0,'Fries':99,'Plain Naan':99,'Garlic Naan':99,'Plain Pitta Bread':99,'Peri Peri Pitta Bread':129};
+ const adds={'No Add-on':0,'Fries':99,'Plain Naan':99,'Garlic Naan':99,'Plain Pitta Bread':99,'Peri Peri Pitta Bread':129,'Plain Paratha':99};
  assert.deepEqual(array('DONER_ADD_ON_PRICES'),adds);
  const drinks=array('DONER_DRINK_PRICES');
  assert.equal(Object.keys(drinks).length,19);
@@ -251,4 +252,25 @@ test('Garlic Parmesan drizzle costs 50p only on the Wings & Loaded Fries Bundle'
  assert.equal(serverOptionPricePence('FEA009',{label:'Drizzle',value:'Garlic Parmesan (Classic)'}),50);
  for (const id of ['FEA010','FEA011','RIC002']) assert.equal(serverOptionPricePence(id,{label:'Drizzle',value:'Garlic Parmesan (Classic)'}),0);
  for (const value of ['No Drizzle','Buffalo (Mild)','Sticky BBQ (Classic)']) assert.equal(serverOptionPricePence('FEA009',{label:'Drizzle',value}),0);
+});
+
+test('standalone sauces match bundle sauces and are correctly priced',()=>{
+ const expected={'No Sauce':0,'Plain Mayo':0,'Burger Sauce':0,'BBQ':0,'Tomato Ketchup':0,'Sweet Chilli':0,'Hot Chilli':0,'Spicy Mayo':0,'Naga':30};
+ assert.deepEqual(array('NEW_MENU_OPTIONS').sauce,expected);
+ for(const id of ['BGR001','BGR003','BGR004','WRP001','WRP002','WRP003']){
+  for(const [value,price] of Object.entries(expected))assert.equal(serverOptionPricePence(id,{label:'Choose Your Sauce',value}),price,id);
+  assert.equal(serverOptionPricePence(id,{label:'Choose Your Sauce',value:'Hot Honey Sriracha'}),null,id);
+ }
+});
+test('paratha has the correct catalogue price and allowed bread/side connections',()=>{
+ assert.deepEqual(MENU.BRD010,['Plain Paratha',0.99]);
+ assert.equal(array('BREAD_OPTIONS').find(x=>x.name==='Plain Paratha').price,0);
+ for(const id of ['FEA003','BWL001','BWL004','BWL005'])assert.equal(serverOptionPricePence(id,{label:'Bread Choice',value:'Plain Paratha'}),0,id);
+ for(const id of ['BWL002','BWL004'])assert.equal(serverOptionPricePence(id,{label:'Premium Side',value:'Plain Paratha'}),0,id);
+ assert.equal(serverOptionPricePence('BWL003',{label:'Premium Side',value:'Plain Paratha'}),null);
+ for(const id of ['FEA001','FEA002','BDL002','BDL004'])assert.equal(serverOptionPricePence(id,{label:'Bundle Side',value:'Plain Paratha'}),0,id);
+ const roll=Function('MENU',priceFunction+';return validNewMenuItemOptions')(MENU);
+ const choices=[{label:'Choose Your Sauce',value:'Burger Sauce'},{label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'}];
+ assert.equal(roll('WRP003',choices),true);
+ assert.equal(roll('WRP003',[...choices,{label:'Extra',value:'Extra Cheese Slice'}]),false);
 });
