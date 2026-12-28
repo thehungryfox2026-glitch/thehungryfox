@@ -53,6 +53,8 @@ function newFeastOptionPrice(id,label,value){
 
 function serverOptionPricePence(productId,option){
  const label=String(option?.label||"").trim(),value=String(option?.value||"").trim();
+ // Temporary stock block; applies to any flavour or drizzle option until manually restored.
+ if(value==="Smoky Cajun (Mild)")return null;
  if(productId==="SAL001")return label==="Choose Your Sauce"&&(value==="No Sauce"||INCLUDED_DIP_CHOICES.has(value))?0:null;
  if(["BDL009","KEB001","KEB002"].includes(productId))return newFeastOptionPrice(productId,label,value);
  if(label==="Wing Cooking"&&Object.hasOwn(WING_PORTION_COUNTS,productId)){const n=WING_PORTION_COUNTS[productId];return ["Baked","Fried",n+" Baked Wings",n+" Fried Wings"].includes(value)?0:null;}
@@ -205,7 +207,7 @@ function validNewMenuItemOptions(id,options){
 const FIRST_WINGS_REWARD_NAME="6 free fried wings";
 function hungryFoxOrderingOpen(now=new Date()){if(now>=new Date('2026-12-14T23:38:00Z')&&now<new Date('2026-12-15T00:00:00Z'))return true;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour').value),minute=Number(parts.find(p=>p.type==='minute').value);return hour*60+minute>=600&&hour*60+minute<1350;}
 async function create(req,env,o){if(!hungryFoxOrderingOpen())return out({error:'Online ordering is currently closed. We reopen at 10:00 AM UK time.'},403,o);if(!env.STRIPE_SECRET_KEY)return out({error:"Stripe secret key is not configured on this Worker."},503,o);let b;try{b=await req.json();}catch{return out({error:"Invalid order details."},400,o);}const c=b.customer||{},items=b.items;if(!c.name||!c.phone||!c.email||!c.postcode||!c.address||!Array.isArray(items)||!items.length)return out({error:"Complete your delivery details and basket."},400,o);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))return out({error:"Enter a valid email address."},400,o);
-let subtotal=0,rows=[];for(const it of items){const p=MENU[it.productId],q=Number(it.quantity);if(!p||!Number.isInteger(q)||q<1||q>30)return out({error:"An item in your basket could not be verified. Refresh and try again."},400,o);let extra=0;const pricedOptions=[];const opts=Array.isArray(it.options)?it.options:[];if(it.options!==undefined&&!Array.isArray(it.options))return out({error:"Item options could not be verified."},400,o);if(!validNewMenuItemOptions(it.productId,opts)){
+let subtotal=0,rows=[];for(const it of items){const p=MENU[it.productId],q=Number(it.quantity);if(!p||!Number.isInteger(q)||q<1||q>30)return out({error:"An item in your basket could not be verified. Refresh and try again."},400,o);let extra=0;const pricedOptions=[];const opts=Array.isArray(it.options)?it.options:[];if(it.options!==undefined&&!Array.isArray(it.options))return out({error:"Item options could not be verified."},400,o);if(opts.some(option=>String(option?.value||"").trim()==="Smoky Cajun (Mild)"))return out({error:"Smoky Cajun sauce is currently out of stock. Please remove it from your basket and choose another flavour."},400,o);if(!validNewMenuItemOptions(it.productId,opts)){
  if(CRISPY_BUNDLES.has(it.productId)&&opts.some(option=>option?.label==="Wings or Tenders"&&option.value==="3 Wings")&&!opts.some(option=>option?.label==="Wings Type")){
   return out({error:"Please remove and re-add your crispy chicken bundle, then choose baked or fried wings."},400,o);
  }
