@@ -274,3 +274,24 @@ test('paratha has the correct catalogue price and allowed bread/side connections
  assert.equal(roll('WRP003',choices),true);
  assert.equal(roll('WRP003',[...choices,{label:'Extra',value:'Extra Cheese Slice'}]),false);
 });
+
+
+test('Chicken Salad is £8.49 with exactly one included regular sauce choice and no other options',()=>{
+ const id='SAL001', valid=Function('MENU',priceFunction+';return validNewMenuItemOptions')(MENU);
+ const choices=['No Sauce',...array('DIP_OPTIONS')];
+ assert.deepEqual(MENU[id],['Chicken Salad',8.49]);
+ assert.equal(choices.length,9);
+ for(const value of choices){
+  const option={label:'Choose Your Sauce',value};
+  assert.equal(serverOptionPricePence(id,option),0,value);
+  assert.equal(valid(id,[option]),true,value);
+ }
+ assert.equal(valid(id,[]),false);
+ assert.equal(valid(id,choices.slice(0,2).map(value=>({label:'Choose Your Sauce',value}))),false);
+ for(const option of [{label:'Choose Your Sauce',value:'Sticky BBQ (Classic)'},{label:'Choose Your Sauce',value:'Burger Sauce'},{label:'Extra Dip 1',value:'Garlic Mayo'},{label:'Meal Upgrade',value:'Fries & Drink (+£1.99)'}]){
+  assert.equal(serverOptionPricePence(id,option),null);
+  assert.equal(valid(id,[option]),false);
+ }
+ assert.ok(index.includes("if (id === 'SAL001') return pricedChoice('Choose Your Sauce', Object.fromEntries(['No Sauce', ...DIP_OPTIONS].map(name => [name,0])), 'Choose one sauce');"));
+ assert.ok(index.includes("SAL001:['TND001']"),'salad must inherit tender allergen profile');
+});
