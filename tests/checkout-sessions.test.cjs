@@ -20,6 +20,7 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
 );
 const mealItems=new Set(['WRP004','WRP005']);
 function basketOptions(id,variant){
+ if(id==='SAL001')return {options:[{label:'Choose Your Sauce',value:['No Sauce','Garlic Mayo','Hot Chilli'][variant]}],extra:0};
  if(id==='BDL009') return {options:[
   {label:'Doner Meat 1',value:'Chicken Doner'},{label:'Doner Meat 2',value:'Chicken Doner'},
   {label:'Doner Spice 1',value:'Mild'},{label:'Doner Spice 2',value:'Hot Naga'},
@@ -375,4 +376,19 @@ test('paratha roll retains required meat/sauce, meal and dip choices without ext
   assert.equal(result.status,200);assert.equal(Number(form.get('line_items[0][price_data][unit_amount]')),price);
  }
  for(const value of ['No Extras','Extra Cheese Slice','Hash Brown (1 Pcs)'])assert.equal((await checkoutBasket([{productId:'WRP003',quantity:1,options:[...choices,{label:'Extra',value}]}])).result.status,400);
+});
+
+
+test('Chicken Salad accepts exactly one free sauce at checkout and rejects invalid choices before Stripe',async()=>{
+ for(const value of ['No Sauce','Plain Mayo','Garlic Mayo','BBQ','Tomato Ketchup','Peri Mayo','Spicy Mayo','Sweet Chilli','Hot Chilli']){
+  const {result,form}=await checkoutBasket([{productId:'SAL001',quantity:1,options:[{label:'Choose Your Sauce',value}]}]);
+  assert.equal(result.status,200,value);
+  assert.equal(form.get('line_items[0][price_data][unit_amount]'),'849');
+ }
+ const before=calls.length;
+ for(const options of [[],[{label:'Choose Your Sauce',value:'Sticky BBQ (Classic)'}],[{label:'Choose Your Sauce',value:'BBQ'},{label:'Choose Your Sauce',value:'Garlic Mayo'}],[{label:'Choose Your Sauce',value:'No Sauce'},{label:'Extra Dip 1',value:'Garlic Mayo'}]]){
+  const {result}=await checkoutBasket([{productId:'SAL001',quantity:1,options}]);
+  assert.equal(result.status,400);
+ }
+ assert.equal(calls.length,before);
 });
