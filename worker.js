@@ -145,7 +145,7 @@ function validNewMenuItemOptions(id,options){
  if(["BDL009","KEB001","KEB002"].includes(id)){const expected=id==="BDL009"?FEAST_LABELS:Object.keys(NEW_KEBAB_OPTION_PRICES);return options.length===expected.length&&expected.every(label=>options.filter(o=>o?.label===label).length===1)&&options.every(o=>Number.isInteger(newFeastOptionPrice(id,o.label,o.value)));}
  const labels=options.map(option=>option?.label);
  if(CRISPY_BUNDLES.has(id)){
-  const expected=labels.includes("Choose Your Sauce")||labels.includes("Salad Inside")?["Choose Your Sauce","Salad Inside","Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"]:["Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"];
+  const expected=["Choose Your Sauce","Salad Inside","Wings or Tenders","Fries Seasoning","Dip 1","Drink 1"];
   return options.length===expected.length&&expected.every(label=>labels.includes(label))&&INCLUDED_DIP_CHOICES.has(options.find(option=>option.label==="Dip 1")?.value);
  }
  if(LOADED_SIDES.has(id)){
