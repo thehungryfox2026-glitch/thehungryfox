@@ -18,7 +18,7 @@ const create=Function('out','quote','hungryFoxOrderingOpen','fetch','splitReceip
   value=>value?[value]:[],
   URLSearchParams
 );
-const mealItems=new Set(['BGR006','WRP004','WRP005','WRP006']);
+const mealItems=new Set(['WRP004','WRP005']);
 function basketOptions(id,variant){
  if(id==='BDL009') return {options:[
   {label:'Doner Meat 1',value:'Chicken Doner'},{label:'Doner Meat 2',value:'Chicken Doner'},
@@ -130,12 +130,21 @@ test('invalid paid options fail before Stripe is contacted',async()=>{
  assert.equal(calls.length,before);
 });
 
-test('direct promo burgers, Volcano Wrap and the chicken rice bowl use a single £8.49 item at checkout',async()=>{
- for(const productId of ['BGR006','WRP006','RIC002']){
+test('the chicken rice bowl uses a single £8.49 item at checkout',async()=>{
+ for(const productId of ['RIC002']){
   const {result,form}=await checkoutBasket([{productId,quantity:1,options:[]}]);
   assert.equal(result.status,200,productId);
   assert.equal(form.get('line_items[0][price_data][unit_amount]'),'849');
   assert.equal(form.get('line_items[0][quantity]'),'1');
+ }
+});
+
+test('retired Volcano Burger and Wrap are rejected before Stripe is contacted',async()=>{
+ const before=calls.length;
+ for(const productId of ['BGR006','WRP006']){
+  const {result}=await checkoutBasket([{productId,quantity:1,options:[]}]);
+  assert.equal(result.status,400,productId);
+  assert.equal(calls.length,before);
  }
 });
 
