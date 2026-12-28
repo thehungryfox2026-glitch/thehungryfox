@@ -201,6 +201,10 @@ test('December menu alignment preserves approved choices and charges',()=>{
   for(const value of ['3 Fried Wings','2 Chicken Tenders'])assert.equal(combo(id,{label:'Wings or Tenders',value}),0);
   assert.equal(combo(id,{label:'Wings or Tenders',value:'3 Baked Wings'}),null);
   assert.equal(combo(id,{label:'Wings or Tenders',value:'3 Wings'}),null);
+  for(const [value,price] of Object.entries({'No Sauce':0,'Plain Mayo':0,'Burger Sauce':0,'BBQ':0,'Tomato Ketchup':0,'Sweet Chilli':0,'Hot Chilli':0,'Spicy Mayo':0,'Naga':30}))assert.equal(combo(id,{label:'Choose Your Sauce',value}),price);
+  for(const value of ['With Salad Inside','No Salad'])assert.equal(combo(id,{label:'Salad Inside',value}),0);
+  assert.equal(combo(id,{label:'Choose Your Sauce',value:'Invalid sauce'}),null);
+  assert.equal(combo(id,{label:'Salad Inside',value:'Separate salad'}),null);
  }
  for(const id of ['BDL008','BWL001','BWL005'])for(const [value,price] of array('SIDE_CHOICES')){
   assert.equal(combo(id,{label:'Meal Side 1',value}),Math.round(price*100));
