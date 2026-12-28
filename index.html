@@ -1567,25 +1567,11 @@
     "Description": "A warm wrap filled with spiced chicken, onion, pickles, shredded lettuce, crispy fries and garlic mayo."
   },
   {
-    "Product_ID": "WRP006",
-    "Product_Name": "Volcano Wrap",
-    "Category": "WRAPS & ROLLS",
-    "Price": 8.49,
-    "Description": "Crispy battered chicken strips tossed in Volcano sauce, wrapped in a warm tortilla with melted cheese and crisp iceberg lettuce."
-  },
-  {
     "Product_ID": "BGR004",
     "Product_Name": "Crispy Chicken Strip Burger",
     "Category": "BURGERS",
     "Price": 7.99,
     "Description": "Crispy chicken strips in a toasted bun with shredded lettuce and sauce."
-  },
-  {
-    "Product_ID": "BGR006",
-    "Product_Name": "Volcano Burger",
-    "Category": "BURGERS",
-    "Price": 8.49,
-    "Description": "Crispy 120g battered chicken breast fillet with Volcano sauce, a melted cheese slice and crisp iceberg lettuce in a toasted bun."
   },
   {
     "Product_ID": "SD016",
@@ -1811,7 +1797,7 @@
     }
 
     // Render Menu
-    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR006","BGR004","WRP004","WRP005","WRP006","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008","BDL009"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003","KEB001","KEB002"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["RIC008","RIC007","RIC001","FRS001","FRS002","FRS005","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES004","DES005","DES009","DES010"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
+    const MENU_ITEM_ORDER = {"🔥 Meals for One":["BDL008","FEA002","FEA001","FEA003","FEA005","FEA009","FEA010","FEA011","RIC002","FEA014","FEA015"],"🍔 Burgers & Wraps":["BGR001","BGR003","BGR004","WRP004","WRP005","WRP002","WRP001","WRP003"],"🍗 Wings, Tenders & Baked Chicken":["CHK001","CHK002","WNG001","WNG002","TND001","CHK005"],"💥 Meals for Two & Family Sharing":["BDL005","BDL006","BND004","BDL002","BDL004","PLT002","PLT004","PLT005","PLT006","PLT007","PLT001","PLT003","PLT010","PLT009","PLT008","BDL009"],"🥙 Doner, Kebabs & Halloumi":["BWL001","BWL005","BWL002","BWL004","BWL003","DON001","DON002","DON003","KEB001","KEB002"],"🧀 Dirty Loaded Fries & Wedges":["FRS010","FRS011","FRS012"],"🍟 Sides":["RIC008","RIC007","RIC001","FRS001","FRS002","FRS005","BRD003","SD015","SD011","BRD004","BRD006","BRD005","BRD002","BRD007","SD003","SD012","SD013","SD001","SD002","BRD009","BRD001","BRD008","SD010","SD009","SD007","SD008","SD014","SD016","SD004"],"🧒 Kids’ Meals":["KID001","KID002","KID003","KID004","KID006","KID007","KID005"],"🍰 Desserts":["DES004","DES005","DES009","DES010"],"🥤 Drinks":["DRK001","DRK003","DRK004","DRK005","DRK006","DRK007","DRK008","DRK009","DRK010","DRK011","DRK020","DRK021","DRK018","DRK019","DRK012","DRK013","DRK014","DRK015","DRK016","DRK017"]};
     function renderMenu() {
       const rawCategories = CATEGORY_ORDER.slice();
       const sortedCategories = rawCategories.sort((a, b) => getCategoryRank(a) - getCategoryRank(b));
