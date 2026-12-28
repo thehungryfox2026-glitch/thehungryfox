@@ -31,8 +31,8 @@ test('every visible menu product appears once and matches checkout pricing',()=>
   assert.deepEqual(serverMenu[id],[item.name,item.price],id+' checkout mismatch');
  }
 });
-test('all thirteen chicken flavours are present in Uber order',()=>{
- assert.deepEqual(constant('CHICKEN_FLAVOURS'),['Plain','Garlic Parmesan (Classic)','Sticky BBQ (Classic)','Peri Peri (Mild)','Buffalo (Mild)','Honey Sriracha (Mild)','Smoky Cajun (Mild)','Spicy Algerian (Mild)','Mango Habanero (Hot)','Volcano (Hot)','Spicy BBQ (Hot)','Peri Peri (Hot)','Naga Sauce (Extra Hot)']);
+test('all twelve chicken flavours are present in Uber order without Volcano',()=>{
+ assert.deepEqual(constant('CHICKEN_FLAVOURS'),['Plain','Garlic Parmesan (Classic)','Sticky BBQ (Classic)','Peri Peri (Mild)','Buffalo (Mild)','Honey Sriracha (Mild)','Smoky Cajun (Mild)','Spicy Algerian (Mild)','Mango Habanero (Hot)','Spicy BBQ (Hot)','Peri Peri (Hot)','Naga Sauce (Extra Hot)']);
 });
 test('kids drink choices do not contain generic Fruit Shoot or fizzy drinks',()=>{
  const drinks=constant('KIDS_DRINKS');
@@ -51,8 +51,8 @@ test('checkout continues to validate prices on server and use UK timezone',()=>{
  assert.ok(worker.includes("timeZone:'Europe/London'"));
 });
 
-test('drizzle matches Uber order, excluding Peri Peri Hot, and retired Hot Hot is absent',()=>{
- assert.deepEqual(constant('DRIZZLE_OPTIONS'),['No Drizzle','Garlic Parmesan (Classic)','Sticky BBQ (Classic)','Peri Peri (Mild)','Honey Sriracha (Mild)','Smoky Cajun (Mild)','Buffalo (Mild)','Spicy Algerian (Mild)','Mango Habanero (Hot)','Spicy BBQ (Hot)','Volcano (Hot)','Naga Sauce (Extra Hot)']);
+test('drizzle matches Uber order, excluding Peri Peri Hot and Volcano, and retired Hot Hot is absent',()=>{
+ assert.deepEqual(constant('DRIZZLE_OPTIONS'),['No Drizzle','Garlic Parmesan (Classic)','Sticky BBQ (Classic)','Peri Peri (Mild)','Honey Sriracha (Mild)','Smoky Cajun (Mild)','Buffalo (Mild)','Spicy Algerian (Mild)','Mango Habanero (Hot)','Spicy BBQ (Hot)','Naga Sauce (Extra Hot)']);
  assert.ok(!/Hot Hot/i.test(html));
 });
 test('all sheekh kebab options and descriptions include mixed kebab',()=>{
