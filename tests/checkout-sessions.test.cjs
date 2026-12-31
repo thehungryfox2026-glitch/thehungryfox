@@ -408,3 +408,16 @@ test('temporarily unavailable Smoky Cajun sauce is rejected before payment; Caju
  assert.equal(result.status,200);
  assert.equal(calls.length,before+1);
 });
+
+
+test('retired Volcano sauce is rejected in saved baskets before payment',async()=>{
+ const before=calls.length;
+ for(const [productId,label] of [['CHK001','Flavour 1'],['BDL002','Flavour 2'],['RIC002','Chicken Flavour'],['FEA009','Drizzle'],['BDL002','Chicken 1 Flavour']]){
+  const options=basketOptions(productId,0).options.filter(o=>o.label!==label);
+  options.push({label,value:'Volcano (Hot)'});
+  const {result}=await checkoutBasket([{productId,quantity:1,options}]);
+  assert.equal(result.status,400,productId+' '+label);
+  assert.match(result.data.error,/Volcano sauce is no longer available/);
+  assert.equal(calls.length,before);
+ }
+});
