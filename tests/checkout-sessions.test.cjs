@@ -53,12 +53,12 @@ function basketOptions(id,variant){
   return {options,extra:variant===2&&['BDL005','BDL006','BND004'].includes(id)?150:50};
  }
  if(id==='BWL004')return {options:[
-  {label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Doner Type',value:'Mixed Doner'},{label:'Doner Spice',value:'NAGA'},{label:'Bread Choice',value:'Garlic Naan'},{label:'Seasoning 1',value:'No Seasoning'},
+  {label:'Sheekh Kebab Type',value:'Mixed Sheekh Kebab'},{label:'Doner Type',value:'Mixed Doner'},{label:'Doner Spice',value:'NAGA'},{label:'Bread Choice',value:'Plain Naan'},{label:'Seasoning 1',value:'No Seasoning'},
   {label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},{label:'Premium Side',value:'Vegetable Samosa (3 Pcs)'},
   {label:'Dip 1',value:'Garlic Mayo'},{label:'Dip 2',value:'Hot Chilli'}
  ],extra:0};
  if(['FEA001','FEA002','FEA005'].includes(id))return {options:[{label:'Meal Side 1',value:'Wedges'},{label:'Meal Side 1 Seasoning',value:'Regular Salt'}],extra:49};
- if(id==='FEA003')return {options:[{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'},{label:'Bread Choice',value:'Garlic Naan'}],extra:119};
+ if(id==='FEA003')return {options:[{label:'Snack Choice',value:'Vegetable Medium Singara (6 Pcs)'},{label:'Bread Choice',value:'Plain Naan'}],extra:119};
  if(['FRS001','FRS002','FRS005','FEA009','FEA010','FEA011','BDL008','BWL001','BWL002','BWL003','BWL005'].includes(id)){
   const options=[{label:'Seasoning 1',value:'Chipotle Chilli Salt'}];
   if(['BDL008','BWL001','BWL005'].includes(id))options.unshift({label:'Meal Side 1',value:'Fries'});
@@ -92,7 +92,7 @@ function basketOptions(id,variant){
   if(id==='PLT008')options.push({label:'Wings Flavour 1',value:'Plain'},{label:'Wings Flavour 2',value:'Naga Sauce (Extra Hot)'});
   return {options,extra:0};
  }
- if(variant===1)return {options:[{label:'Bread Choice',value:'Garlic Naan'}],extra:['BWL001','BWL004','BWL005'].includes(id)?0:99};
+ if(variant===1)return {options:[{label:'Bread Choice',value:'Peri Peri Pitta Bread'}],extra:['BWL001','BWL004','BWL005'].includes(id)?0:49};
  if(variant===2){
   if(['PLT002','PLT008','BDL001','BDL002','BDL003','BDL004'].includes(id)){
    return {options:[{label:'Drink 1',value:'Bottle Coke'}],extra:0};
@@ -420,4 +420,20 @@ test('retired Volcano sauce is rejected in saved baskets before payment',async()
   assert.match(result.data.error,/Volcano sauce is no longer available/);
   assert.equal(calls.length,before);
  }
+});
+
+
+test('retired Garlic Naan item and all stale choice variants fail before payment',async()=>{
+ const before=calls.length;
+ const standalone=await checkoutBasket([{productId:'BRD007',quantity:1,options:[]}]);
+ assert.equal(standalone.result.status,400);
+ for(const [productId,label,value] of [['BWL004','Bread Choice','Garlic Naan'],['PLT002','Bread 2 Choice','Garlic Naan'],['BWL002','Premium Side','Garlic Naan'],['FEA002','Bundle Side','Garlic Naan'],['DON001','Doner Add-on','Garlic Naan'],['DON001','Optional Add-on','2 x Garlic Naan'],['FEA003','Bread Choice','Garlic Naan'],['CHK001','Side','Garlic Naan']]) {
+  const options=basketOptions(productId,0).options.filter(o=>o.label!==label);
+  options.push({label,value});
+  const {result}=await checkoutBasket([{productId,quantity:1,options}]);
+  assert.equal(result.status,400,productId+' '+label);
+  assert.match(result.data.error,/Garlic Naan is no longer available/);
+  assert.equal(calls.length,before);
+ }
+ assert.equal(calls.length,before);
 });
