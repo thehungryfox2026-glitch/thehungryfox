@@ -100,7 +100,7 @@ test('quarter and half chicken side prices match the options shown',()=>{
  for(const id of ['FEA001','FEA002'])for(const [value,price] of Object.entries(choices)){
   assert.equal(serverOptionPricePence(id,{label:'Bundle Side',value}),price,id+': '+value);
  }
- for(const id of ['BWL001','BWL004','BWL005'])for(const value of ['Plain Naan','Plain Pitta Bread','Garlic Naan','Peri Peri Pitta Bread']){
+ for(const id of ['BWL001','BWL004','BWL005'])for(const value of ['Plain Naan','Plain Pitta Bread','Peri Peri Pitta Bread']){
   assert.equal(serverOptionPricePence(id,{label:'Bread Choice',value}),0);
  }
 });
@@ -168,7 +168,7 @@ test('new portions, rice, side and roll prices match the website choices',()=>{
 });
 
 test('all three doners apply the customer menu add-on and drink charges',()=>{
- const adds={'No Add-on':0,'Fries':99,'Plain Naan':99,'Garlic Naan':99,'Plain Pitta Bread':99,'Peri Peri Pitta Bread':129,'Plain Paratha':99};
+ const adds={'No Add-on':0,'Fries':99,'Plain Naan':99,'Plain Pitta Bread':99,'Peri Peri Pitta Bread':129,'Plain Paratha':99};
  assert.deepEqual(array('DONER_ADD_ON_PRICES'),adds);
  const drinks=array('DONER_DRINK_PRICES');
  assert.equal(Object.keys(drinks).length,19);
@@ -216,7 +216,7 @@ test('December menu alignment preserves approved choices and charges',()=>{
  assert.ok(!index.includes('5 Baked Wings'));
  assert.deepEqual(array('MENU_ITEM_ORDER')['🍟 Sides'].slice(0,6),['RIC008','RIC007','RIC001','FRS001','FRS002','FRS005']);
  const sides=array('HALLOUMI_SIDES');
- assert.ok(sides.slice(0,6).every(value=>!/\d/.test(value)));
+ assert.deepEqual(sides.slice(0,5),['Plain Naan','Beans','Coleslaw','Plain Pitta Bread','Peri Peri Pitta Bread']);
 });
 
 test('retired chocolate fudge mochi cannot be purchased as a dessert add-on',()=>{
@@ -294,4 +294,15 @@ test('Chicken Salad is £8.49 with exactly one included regular sauce choice and
  }
  assert.ok(index.includes("if (id === 'SAL001') return pricedChoice('Choose Your Sauce', Object.fromEntries(['No Sauce', ...DIP_OPTIONS].map(name => [name,0])), 'Choose one sauce');"));
  assert.ok(index.includes("SAL001:['TND001']"),'salad must inherit tender allergen profile');
+});
+
+
+test('Garlic Naan is removed from current menu and priced options; other garlic products remain',()=>{
+ assert.ok(!MENU.BRD007);
+ assert.doesNotMatch(index,/Garlic Naan|BRD007/i);
+ const publicMenu=fs.readFileSync(path.join(__dirname,'../menu.html'),'utf8');
+ assert.doesNotMatch(publicMenu,/Garlic Naan|BRD007/i);
+ for(const [id,label,value] of [['BWL004','Bread Choice','Garlic Naan'],['FEA001','Bundle Side','Garlic Naan'],['BWL002','Premium Side','Garlic Naan'],['DON001','Doner Add-on','Garlic Naan'],['NDL001','Optional Add-on','2 x Garlic Naan']])assert.equal(serverOptionPricePence(id,{label,value}),null,id+' '+label);
+ assert.equal(serverOptionPricePence('BWL004',{label:'Bread Choice',value:'Plain Naan'}),0);
+ assert.equal(serverOptionPricePence('FEA001',{label:'Bundle Side',value:'Garlic Bread (2 Pcs)'}),99);
 });
